@@ -9,6 +9,29 @@ Stay up to date with OmniMux gateway model launches and platform changes. The fu
 
 Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
+<a id="2026-12-01-gpt-image-2-6"></a>
+
+<Update label="December 1, 2026" tags={["New models", "Image"]} rss={{ title: "Launched GPT Image 2.6 and Delisted 2.5 from Public Catalog" }}>
+
+  ## Launch and Catalog Update
+
+  Launched GPT Image 2.6 under public model ID `gpt-image-2.6`, and delisted `gpt-image-2.5` and `gpt-image-2.5-flare` from the public catalog (`gpt-image-2.5-sunburst` remains active under its separate contract).
+
+  - **Model ID**: `gpt-image-2.6` (now the recommended default for `text_to_image`)
+  - **Async Endpoints**: Submit with `POST /v1/images/generations` and poll `GET /v1/tasks/{task_id}` for completion
+  - **Capabilities**: `version` (`flare` default / `sunburst`), `resolution` (`1K` default / `2K` / `4K`), `size` / `aspect_ratio` (`auto` or 10 aspect ratios), `quality` (`auto` / `low` / `medium` / `high` / `xhigh` / `max`), `complexity` (`low` / `medium` / `high`), `output_format` (`png` / `jpeg` / `webp`), with `n=1`
+  - **Multi-Reference Editing**: 0 to 16 PNG, JPEG, or WebP references via `image_urls` and aliases (up to 20 MiB each, HTTP(S) URL or Base64 Data URL)
+  - **Fixed Per-Image Pricing (USD)**: `1K` `$0.011`, `2K` `$0.039`, `4K` `$0.052`; `flare` and `sunburst` cost the same, with no surcharge for quality, complexity, output format, or reference images
+
+  See the [GPT Image Generation Reference](/en/api-reference/image-series/gpt-image/generate) for full parameter limits.
+
+  ### Links
+
+  - [GPT Image Generation Reference](/en/api-reference/image-series/gpt-image/generate)
+  - [Public Pricing and Contracts API](/en/api-reference/account/pricing)
+
+</Update>
+
 <a id="2026-11-28-typesafe-jev"></a>
 
 <Update label="November 28, 2026" tags={["New models", "Text"]} rss={{ title: "TypeSafe Jev System One API Available" }}>
@@ -1070,29 +1093,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
   - [Security and keys](/en/faqs/security)
   - [Device Code Login](/en/api-reference/account/device-login)
-
-</Update>
-
-<a id="2026-10-04-image-routing-token-reservation"></a>
-
-<Update label="October 4, 2026" tags={["Platform", "Text", "Image"]} rss={{ title: "Image routing and token reservation" }}>
-
-  ## Release status
-
-  **Deployed on October 4, 2026.** This release updates gateway routing and reservation behavior; it does not launch additional models or claim successful paid generation.
-
-  ## Integration changes
-
-  - Image requests use `model@group` or `X-Omnimux-Group` for an allowed request-scoped group; the header takes precedence. Matching enabled image plugins can handle requests, while unclaimed requests retain compatible image processing. Published model contracts determine response and polling support.
-  - Where token precharge applies, the reservation is estimated input cost multiplied by the configured reservation multiplier, default 1. Output limits are not included. This changes reservation size, not final unit prices or actual-usage settlement; fixed per-call and task-usage billing are not affected by this multiplier.
-  - Body passthrough bypasses normal rewriting and conversion. Header passthrough can expose client information and custom headers to the upstream; explicit channel header overrides take precedence.
-
-  New built-in plugin capabilities do not automatically publish models for sale. Availability and pricing require the live catalog and effective deployed configuration; actual generated output and reconciled charges require separate acceptance evidence.
-
-  ### Links
-
-  - [Cost optimization](/en/faqs/cost-optimization)
-  - [Connection and usage](/en/faqs/connection-usage)
 
 </Update>
 

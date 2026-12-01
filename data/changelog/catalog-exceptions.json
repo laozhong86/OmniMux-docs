@@ -750,5 +750,37 @@
     "source": "https://omnimux.ai/api/pricing",
     "historical_commit": "e807fdab8cb6f1546807df82de522f19de05316d",
     "reason": "Historical launch entry names the pre-rename public id. Production renamed it to nano-banana-2-lite on 2026-11-14 (old id had zero consumption); preserve the dated record without asserting current availability."
+  },
+  {
+    "entry_id": "2026-09-10-gpt-image-25-rename",
+    "model": "gpt-image-2.5",
+    "checked_at": "2026-12-01T12:44:40Z",
+    "source": "https://omnimux.ai/api/pricing",
+    "historical_commit": "4b6101729283d60628179f197252d714e42e5985",
+    "reason": "Exact dated historical entry exists at the recorded commit. Public GET /api/pricing observed 68 current models without gpt-image-2.5 after public catalog delisting in favor of gpt-image-2.6 on 2026-12-01; preserve the historical record without asserting current availability."
+  },
+  {
+    "entry_id": "2026-09-14-image-reference-fields",
+    "model": "gpt-image-2.5",
+    "checked_at": "2026-12-01T12:44:40Z",
+    "source": "https://omnimux.ai/api/pricing",
+    "historical_commit": "28cbca8f92af863a48e8f456be951407fdcd1fee",
+    "reason": "Exact dated historical entry exists at the recorded commit. Public GET /api/pricing observed 68 current models without gpt-image-2.5 after public catalog delisting in favor of gpt-image-2.6 on 2026-12-01; preserve the historical record without asserting current availability."
+  },
+  {
+    "entry_id": "2026-10-16-gpt-image-standard-scope",
+    "model": "gpt-image-2.5",
+    "checked_at": "2026-12-01T12:44:40Z",
+    "source": "https://omnimux.ai/api/pricing",
+    "historical_commit": "c2ceca90bc3b2a582f391e76cee1026b5aad948c",
+    "reason": "Exact dated historical entry exists at the recorded commit. Public GET /api/pricing observed 68 current models without gpt-image-2.5 after public catalog delisting in favor of gpt-image-2.6 on 2026-12-01; preserve the historical record without asserting current availability."
+  },
+  {
+    "entry_id": "2026-10-21-gpt-image-seedance-pricing",
+    "model": "gpt-image-2.5",
+    "checked_at": "2026-12-01T12:44:40Z",
+    "source": "https://omnimux.ai/api/pricing",
+    "historical_commit": "cd86ca1cef92604917e2a9fd2fda83c34c16c41a",
+    "reason": "Exact dated historical entry exists at the recorded commit. Public GET /api/pricing observed 68 current models without gpt-image-2.5 after public catalog delisting in favor of gpt-image-2.6 on 2026-12-01; preserve the historical record without asserting current availability."
   }
 ]

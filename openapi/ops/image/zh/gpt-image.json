@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "GPT Image · 图像生成",
-    "version": "1.1.0"
+    "title": "GPT Image 图像生成",
+    "version": "2.6.0"
   },
   "servers": [
     {
@@ -12,9 +12,9 @@
   "paths": {
     "/v1/images/generations": {
       "post": {
-        "summary": "GPT Image · 图像生成",
+        "summary": "GPT Image 图像生成",
         "operationId": "generateGPTImage",
-        "description": "GPT Image 标准生图与既有独立型号的调用规范。",
+        "description": "GPT Image 2.6 异步图像生成与多参考图编辑接口规范及定价说明。",
         "security": [
           {
             "BearerAuth": []
@@ -27,7 +27,7 @@
               "schema": {
                 "oneOf": [
                   {
-                    "title": "标准服务",
+                    "title": "GPT Image 2.6（标准路线）",
                     "type": "object",
                     "required": [
                       "model",
@@ -38,461 +38,215 @@
                       "model": {
                         "type": "string",
                         "enum": [
-                          "gpt-image-2.5"
+                          "gpt-image-2.6"
                         ],
-                        "default": "gpt-image-2.5"
+                        "default": "gpt-image-2.6"
                       },
                       "prompt": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 8192,
-                        "description": "完整提示词须同时不超过 8192 个 Unicode 码点、16384 个 UTF-8 字节和本服务按 o200k_base 计数的 5000 个词元，空白也计入上限，且不得全为空白。这是标准服务的运营限制，不是官方独立 Flare / Sunburst 型号的 32000 字符上限；本地词元计数不代表供应商最终计费量，也不保证单次采购成本上限。超限在预留费用和发送供应商请求前明确拒绝，不截断、压缩或替换。"
+                        "maxLength": 32000,
+                        "description": "必填，非空图像生成或编辑提示词，不超过 32000 个 Unicode 字符（全空白无效）。"
+                      },
+                      "version": {
+                        "type": "string",
+                        "enum": [
+                          "flare",
+                          "sunburst"
+                        ],
+                        "default": "flare",
+                        "description": "模型变体：flare（默认，侧重生成速度）或 sunburst（侧重精细构图与多轮编辑一致性）。两者定价与参数约束一致。"
+                      },
+                      "resolution": {
+                        "type": "string",
+                        "enum": [
+                          "1K",
+                          "2K",
+                          "4K"
+                        ],
+                        "default": "1K",
+                        "description": "输出分辨率档位：1K（默认，$0.011/张）、2K（$0.039/张）或 4K（$0.052/张）；大小写均可。"
+                      },
+                      "size": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "1:1",
+                          "3:2",
+                          "2:3",
+                          "4:3",
+                          "3:4",
+                          "5:4",
+                          "4:5",
+                          "16:9",
+                          "9:16",
+                          "21:9"
+                        ],
+                        "default": "auto",
+                        "description": "输出画幅比例：支持 auto 或 10 种比例（1:1、3:2、2:3、4:3、3:4、5:4、4:5、16:9、9:16、21:9），默认 auto（文生图使用 1:1，参考图编辑匹配首图最近比例）。size 与 aspect_ratio 同时传入时必须一致；不接受像素宽高字符串（如 1024x1024）或 1:2 / 2:1 / 9:21 / 3:1 / 1:3。"
+                      },
+                      "aspect_ratio": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "1:1",
+                          "3:2",
+                          "2:3",
+                          "4:3",
+                          "3:4",
+                          "5:4",
+                          "4:5",
+                          "16:9",
+                          "9:16",
+                          "21:9"
+                        ],
+                        "description": "输出画幅比例：支持 auto 或 10 种比例（1:1、3:2、2:3、4:3、3:4、5:4、4:5、16:9、9:16、21:9），默认 auto（文生图使用 1:1，参考图编辑匹配首图最近比例）。size 与 aspect_ratio 同时传入时必须一致；不接受像素宽高字符串（如 1024x1024）或 1:2 / 2:1 / 9:21 / 3:1 / 1:3。"
+                      },
+                      "quality": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ],
+                        "description": "画质档位：auto、low、medium、high、xhigh、max；省略时由模型自动选择。不改变按张单价。"
+                      },
+                      "complexity": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high"
+                        ],
+                        "description": "画面规划复杂度：low、medium、high。不改变按张单价。"
+                      },
+                      "output_format": {
+                        "type": "string",
+                        "enum": [
+                          "png",
+                          "jpeg",
+                          "webp"
+                        ],
+                        "default": "png",
+                        "description": "静图输出格式：png（默认）、jpeg（兼容 jpg 别名）或 webp；不改变单价。暂不支持 gif 与 svg。"
                       },
                       "n": {
                         "type": "integer",
                         "enum": [
                           1
                         ],
-                        "default": 1
-                      },
-                      "size": {
-                        "type": "string",
-                        "enum": [
-                          "1:1",
-                          "2:3",
-                          "3:2",
-                          "3:4",
-                          "4:3",
-                          "9:16",
-                          "16:9",
-                          "1024x1024",
-                          "1024x1536",
-                          "1536x1024",
-                          "1024x1360",
-                          "1360x1024",
-                          "1088x1920",
-                          "1920x1088",
-                          ""
-                        ],
-                        "default": "1024x1024",
-                        "description": "仅支持所列七种画幅和精确像素。省略或空字符串使用 1024x1024；3:4 与 4:3 是近似画幅，旧 1024x1365 和 1365x1024 不再接受。size 和 aspect_ratio 同时提供时必须对应相同像素。"
-                      },
-                      "aspect_ratio": {
-                        "type": "string",
-                        "enum": [
-                          "1:1",
-                          "2:3",
-                          "3:2",
-                          "3:4",
-                          "4:3",
-                          "9:16",
-                          "16:9",
-                          "1024x1024",
-                          "1024x1536",
-                          "1536x1024",
-                          "1024x1360",
-                          "1360x1024",
-                          "1088x1920",
-                          "1920x1088",
-                          ""
-                        ],
-                        "description": "仅支持所列七种画幅和精确像素。省略或空字符串使用 1024x1024；3:4 与 4:3 是近似画幅，旧 1024x1365 和 1365x1024 不再接受。size 和 aspect_ratio 同时提供时必须对应相同像素。"
-                      },
-                      "quality": {
-                        "type": "string",
-                        "enum": [
-                          "medium"
-                        ],
-                        "default": "medium"
-                      },
-                      "output_format": {
-                        "type": "string",
-                        "enum": [
-                          "png"
-                        ],
-                        "default": "png",
-                        "description": "仅 PNG 输出。JPEG / WebP 仅为可接受的参考图格式。"
-                      },
-                      "group": {
-                        "type": "string",
-                        "description": "可选的既有授权路由覆盖字段；标准用法无需选择供应商。不会作为供应商参数发送。"
-                      },
-                      "seed": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "非负整数，须在服务接受的整数范围内。"
-                      },
-                      "metadata": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "properties": {
-                          "seed": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "description": "非负整数，须在服务接受的整数范围内。"
-                          }
-                        }
-                      },
-                      "image": {
-                        "oneOf": [
-                          {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "type": "array",
-                            "maxItems": 1,
-                            "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ],
-                        "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                      },
-                      "images": {
-                        "oneOf": [
-                          {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "type": "array",
-                            "maxItems": 1,
-                            "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ],
-                        "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
+                        "default": 1,
+                        "description": "单次生成张数：仅支持 1（省略默认 1，n 大于 1 返回 HTTP 400）。"
                       },
                       "image_urls": {
                         "oneOf": [
                           {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              }
-                            ]
+                            "type": "string",
+                            "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
                           },
                           {
                             "type": "array",
-                            "maxItems": 1,
+                            "maxItems": 16,
                             "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                }
-                              ]
+                              "type": "string",
+                              "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
                             }
                           }
                         ],
-                        "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
+                        "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                      },
+                      "image": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                            }
+                          }
+                        ],
+                        "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                      },
+                      "images": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                            }
+                          }
+                        ],
+                        "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                      },
+                      "input_image": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                            }
+                          }
+                        ],
+                        "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                      },
+                      "input_images": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
+                            }
+                          }
+                        ],
+                        "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
                       },
                       "input_reference": {
                         "oneOf": [
                           {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                  }
-                                }
-                              }
-                            ]
+                            "type": "string",
+                            "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
                           },
                           {
                             "type": "array",
-                            "maxItems": 1,
+                            "maxItems": 16,
                             "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
-                                    }
-                                  }
-                                }
-                              ]
+                              "type": "string",
+                              "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
                             }
                           }
                         ],
-                        "description": "公开 HTTPS 参考图：JPEG、PNG 或 WebP，单张最多 5 MiB（5242880 字节），解码后最多 40000000 像素，任一边最多 23170 像素。URL 不得包含凭据或片段，最终地址也必须符合公网访问检查。所有参考别名合计最多一张，重复值也计数；不接受 base64 或文件上传。"
+                        "description": "参考图输入：JPEG、PNG 或 WebP，单张最多 20 MiB（20971520 字节）；支持公网 HTTP(S) URL 或纯 Base64 Data URL（data:image/png;base64,...、data:image/jpeg;base64,...、data:image/webp;base64,...）。所有参考图字段合计 0 到 16 张；优先使用 image_urls，兼容 image、images、input_image、input_images、input_reference。暂不接受 GIF / BMP 参考图、文件上传或 multipart 表单。"
                       }
                     }
                   },
                   {
-                    "title": "其他既有独立型号",
+                    "title": "既有独立型号（gpt-image-2.5-sunburst）",
                     "type": "object",
                     "required": [
                       "model",
@@ -502,60 +256,59 @@
                       "model": {
                         "type": "string",
                         "enum": [
-                          "gpt-image-2.5-hd",
-                          "gpt-image-2.5-flare",
                           "gpt-image-2.5-sunburst"
                         ]
                       },
                       "prompt": {
                         "type": "string",
-                        "description": "独立 Flare / Sunburst 的官方提示词上限仍为 32000 字符；本次标准服务限制不修改这些型号的合同。hd 上限本页不作未经核验的承诺。"
+                        "description": "独立型号保留既有独立合同；公开目录中 gpt-image-2.5 与 gpt-image-2.5-flare 已下架，新接入请直接使用 gpt-image-2.6。"
                       },
                       "n": {
-                        "type": "integer",
-                        "description": "图像数量，受所选型号和路线限制。"
+                        "type": "integer"
                       },
                       "size": {
-                        "type": "string",
-                        "description": "尺寸受所选型号和路线限制。"
+                        "type": "string"
                       },
                       "quality": {
-                        "type": "string",
-                        "description": "质量选项受所选型号和路线限制。"
-                      },
-                      "images": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        },
-                        "description": "保留既有独立型号的参考字段合同；不由标准服务的单参考上限推导其限制。"
+                        "type": "string"
                       }
                     }
                   }
                 ]
               },
               "example": {
-                "model": "gpt-image-2.5",
-                "prompt": "成年男性角色设定板：白底，左侧面部近景，右侧完整全身，人物外观保持一致。",
-                "n": 1,
+                "model": "gpt-image-2.6",
+                "version": "flare",
+                "prompt": "一只橘猫趴在阳光窗台上，雨后城市背景，温暖电影光影",
+                "resolution": "1K",
                 "size": "16:9",
-                "quality": "medium",
-                "output_format": "png"
+                "quality": "high",
+                "output_format": "png",
+                "n": 1
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "图像结果或已受理的原异步任务。",
+            "description": "已受理的异步生图任务。",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "按实际响应读取图像结果或异步任务；任务受理不等于图片已完成。",
+                  "description": "异步提交回执：记录返回的 task_id（或 id），随后轮询 GET /v1/tasks/{task_id} 获取最终图片与状态。",
                   "properties": {
-                    "created": {
-                      "type": "integer"
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
                     },
                     "data": {
                       "type": "array",
@@ -564,25 +317,9 @@
                         "properties": {
                           "url": {
                             "type": "string"
-                          },
-                          "b64_json": {
-                            "type": "string"
                           }
                         }
                       }
-                    },
-                    "id": {
-                      "type": "string",
-                      "description": "返回时为原异步任务编号，继续查询该任务。"
-                    },
-                    "object": {
-                      "type": "string"
-                    },
-                    "model": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string"
                     }
                   }
                 }
@@ -590,7 +327,7 @@
             }
           },
           "400": {
-            "description": "输入无效或超出标准服务已审核范围。"
+            "description": "输入参数无效或超出已审核契约范围。"
           },
           "401": {
             "description": "需要身份验证。"

@@ -2,9 +2,60 @@
   "schema_version": 1,
   "page": 1,
   "page_size": 50,
-  "total": 94,
+  "total": 95,
   "total_pages": 2,
   "items": [
+    {
+      "id": "2026-12-01-gpt-image-2-6",
+      "published_at": "2026-12-01",
+      "type": "model_launch",
+      "modality": [
+        "image"
+      ],
+      "title": {
+        "zh": "上线 GPT Image 2.6 并退市公开目录 2.5 版本",
+        "en": "Launched GPT Image 2.6 and Delisted 2.5 from Public Catalog"
+      },
+      "summary": {
+        "zh": "新增 gpt-image-2.6（支持 flare/sunburst、1K/2K/4K 与最多 16 张参考图，$0.011 起/张），并下架公开目录中的 gpt-image-2.5 与 gpt-image-2.5-flare。",
+        "en": "Added gpt-image-2.6 with flare/sunburst variants, 1K/2K/4K tiers, and up to 16 reference images starting at $0.011 per image, while delisting gpt-image-2.5 and gpt-image-2.5-flare."
+      },
+      "models": [
+        "gpt-image-2.6"
+      ],
+      "tags": [
+        "gpt-image",
+        "openai",
+        "image"
+      ],
+      "links": [
+        {
+          "label": {
+            "zh": "GPT Image 图像生成文档",
+            "en": "GPT Image Generation Reference"
+          },
+          "href": {
+            "zh": "/zh/api-reference/image-series/gpt-image/generate",
+            "en": "/en/api-reference/image-series/gpt-image/generate"
+          }
+        },
+        {
+          "label": {
+            "zh": "价格与能力目录接口",
+            "en": "Public Pricing and Contracts API"
+          },
+          "href": {
+            "zh": "/zh/api-reference/account/pricing",
+            "en": "/en/api-reference/account/pricing"
+          }
+        }
+      ],
+      "body": {
+        "zh": "## 上线与目录调整\n\n新增上线 GPT Image 2.6（公开模型 ID `gpt-image-2.6`），并同步从公开目录退市 `gpt-image-2.5` 与 `gpt-image-2.5-flare`；独立型号 `gpt-image-2.5-sunburst` 维持现有路线与合同。\n\n- **Model ID**：`gpt-image-2.6`（`text_to_image` 默认推荐模型同步切换为 `gpt-image-2.6`）\n- **异步端点**：`POST /v1/images/generations` 提交任务，轮询 `GET /v1/tasks/{task_id}` 获取成品\n- **核心规格**：支持 `version`（`flare` / `sunburst`，默认 `flare`）、`resolution`（`1K` / `2K` / `4K`，默认 `1K`）、`size` / `aspect_ratio`（`auto` 或 10 种画幅比例）、`quality`（`auto` / `low` / `medium` / `high` / `xhigh` / `max`）、`complexity`（`low` / `medium` / `high`）、`output_format`（`png` / `jpeg` / `webp`），单次生成 1 张（`n=1`）\n- **多参考图编辑**：通过 `image_urls` 等别名支持 0 到 16 张 PNG / JPEG / WebP 参考图（单张不超过 20 MiB，支持 HTTP(S) URL 或 Base64 Data URL）\n- **固定按张定价（USD）**：`1K` `$0.011`、`2K` `$0.039`、`4K` `$0.052`；`flare` 与 `sunburst` 同价，画质、复杂度、输出格式及参考图均不额外加价\n\n完整参数表与拒绝范围请查阅 [GPT Image 图像生成文档](/zh/api-reference/image-series/gpt-image/generate)。",
+        "en": "## Launch and Catalog Update\n\nLaunched GPT Image 2.6 under public model ID `gpt-image-2.6`, and delisted `gpt-image-2.5` and `gpt-image-2.5-flare` from the public catalog (`gpt-image-2.5-sunburst` remains active under its separate contract).\n\n- **Model ID**: `gpt-image-2.6` (now the recommended default for `text_to_image`)\n- **Async Endpoints**: Submit with `POST /v1/images/generations` and poll `GET /v1/tasks/{task_id}` for completion\n- **Capabilities**: `version` (`flare` default / `sunburst`), `resolution` (`1K` default / `2K` / `4K`), `size` / `aspect_ratio` (`auto` or 10 aspect ratios), `quality` (`auto` / `low` / `medium` / `high` / `xhigh` / `max`), `complexity` (`low` / `medium` / `high`), `output_format` (`png` / `jpeg` / `webp`), with `n=1`\n- **Multi-Reference Editing**: 0 to 16 PNG, JPEG, or WebP references via `image_urls` and aliases (up to 20 MiB each, HTTP(S) URL or Base64 Data URL)\n- **Fixed Per-Image Pricing (USD)**: `1K` `$0.011`, `2K` `$0.039`, `4K` `$0.052`; `flare` and `sunburst` cost the same, with no surcharge for quality, complexity, output format, or reference images\n\nSee the [GPT Image Generation Reference](/en/api-reference/image-series/gpt-image/generate) for full parameter limits."
+      },
+      "schema_version": 1
+    },
     {
       "id": "2026-11-28-typesafe-jev",
       "published_at": "2026-11-28",
@@ -2164,53 +2215,6 @@
       "body": {
         "en": "**Deployed on October 4, 2026.**\n\n## Personal access tokens\n\nThe release introduces named `nap_` personal tokens with selected permissions, independent revocation, and a secret returned only once. The browser creation form defaults to 30 days; never-expiring manual tokens require an explicit selection and warning. Token creation rejects an omitted or null expires_at rather than silently issuing a permanent credential. Token and browser-session management require a logged-in browser session. These credentials do not replace `sk-` keys for billed model requests. Existing `New-Api-User` headers may remain for compatibility but do not participate in authentication.\n\n## Device login and migration\n\nDevice approval uses browser-only verification bound to the exact device, account/session, permissions, and expiry. Device tokens have a fixed 30-day expiry and personal business grants, without administrator/system or wallet-write permissions. A successful new login replaces only the device-token slot and the old single credential, preserving manual tokens. Existing CLI response fields remain unchanged. Legacy single access tokens have one shared retirement deadline, initialized once as 30 days later. The production deadline is **November 3, 2026 at 13:52:36 UTC** (`2026-11-03T13:52:36Z`); affected clients must sign in again rather than expect automatic conversion.\n\n## Small compatibility fixes\n\nThe release preserves an explicitly disabled Responses WebSocket channel setting when saved and reopened. Unchanged saved pricing expressions/overrides can be retained under the supported usage-profile narrowing conditions. When removed fields prevent a safe visual conversion, the original expression is kept rather than guessing a replacement price. This is not a new price or a claim that all charges remain equivalent.\n\nThis release does not announce model launches, paid-generation acceptance, or later moejs work.",
         "zh": "**已于 2026 年 10 月 4 日部署。**\n\n## 个人访问凭据\n\n本次发布引入可命名的 `nap_` 个人凭据，可选择权限、独立撤销，明文只返回一次。浏览器创建表单默认 30 天；手动凭据要永不过期须明确选择并看到风险提示。创建时漏填 expires_at 或传 null 会被拒绝，不会无声签发永久凭据。凭据管理和浏览器会话管理均需要已登录浏览器。这套凭据不能替代用于收费模型请求的 `sk-`。旧 `New-Api-User` 请求头可为兼容保留，但不参与鉴权。\n\n## 设备登录与迁移\n\n设备批准使用浏览器专用安全验证，绑定准确设备、账户及会话、权限和到期时间。设备凭据固定 30 天，只授予个人业务权限，不含管理员、系统或钱包写入权限。新登录成功只替换设备凭据槽及旧单凭据，保留手动凭据。原 CLI 响应字段保持不变。旧单访问凭据采用首次初始化起 30 天后的统一停用时间。生产环境截止为 **2026 年 11 月 3 日 13:52:36 UTC**（`2026-11-03T13:52:36Z`）；受影响客户端须重新登录，不能期待自动转换。\n\n## 必要兼容小修\n\n本次发布保存并重开渠道设置时保留明确关闭的 Responses WebSocket 值。符合用量范围缩窄条件时，可保留原样已保存定价表达式及覆盖价。已移除字段导致无法安全转为可视化编辑时，保留原式，不猜测替代价格。这不代表新价格，也不承诺所有场景扣费自然等价。\n\n本次发布不宣告模型上新、真实收费生成验收或后续 moejs 工作。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-04-image-routing-token-reservation",
-      "published_at": "2026-10-04",
-      "type": "platform",
-      "modality": [
-        "text",
-        "image",
-        "platform"
-      ],
-      "title": {
-        "en": "Image routing and token reservation",
-        "zh": "图片选路与文本预扣调整"
-      },
-      "summary": {
-        "en": "Deployed request-scoped image groups and input-only token reservation; final prices are unchanged. Channel passthrough precautions are documented.",
-        "zh": "已部署图片请求分组选路与仅按输入预估的文本预扣，最终价格不变，并补充渠道透传注意事项。"
-      },
-      "models": [],
-      "tags": [],
-      "links": [
-        {
-          "label": {
-            "en": "Cost optimization",
-            "zh": "成本优化"
-          },
-          "href": {
-            "en": "/en/faqs/cost-optimization",
-            "zh": "/zh/faqs/cost-optimization"
-          }
-        },
-        {
-          "label": {
-            "en": "Connection and usage",
-            "zh": "连接与使用"
-          },
-          "href": {
-            "en": "/en/faqs/connection-usage",
-            "zh": "/zh/faqs/connection-usage"
-          }
-        }
-      ],
-      "body": {
-        "en": "## Release status\n\n**Deployed on October 4, 2026.** This release updates gateway routing and reservation behavior; it does not launch additional models or claim successful paid generation.\n\n## Integration changes\n\n- Image requests use `model@group` or `X-Omnimux-Group` for an allowed request-scoped group; the header takes precedence. Matching enabled image plugins can handle requests, while unclaimed requests retain compatible image processing. Published model contracts determine response and polling support.\n- Where token precharge applies, the reservation is estimated input cost multiplied by the configured reservation multiplier, default 1. Output limits are not included. This changes reservation size, not final unit prices or actual-usage settlement; fixed per-call and task-usage billing are not affected by this multiplier.\n- Body passthrough bypasses normal rewriting and conversion. Header passthrough can expose client information and custom headers to the upstream; explicit channel header overrides take precedence.\n\nNew built-in plugin capabilities do not automatically publish models for sale. Availability and pricing require the live catalog and effective deployed configuration; actual generated output and reconciled charges require separate acceptance evidence.",
-        "zh": "## 发布状态\n\n**已于 2026 年 10 月 4 日部署。** 本次更新网关选路与预扣行为，不是新增模型上架公告，也不代表真实收费生成已经验收通过。\n\n## 接入变化\n\n- 图片请求通过 `model@group` 或 `X-Omnimux-Group` 选择有权限的单请求分组，请求头优先。匹配的已启用图片插件可承接请求，未被承接的请求保留兼容图片处理；响应与轮询能力以已发布模型合同为准。\n- 需要文本预扣时，按预计输入费用乘以配置倍率预留额度，倍率默认 1，不再加入输出长度上限。本项改变预留金额，不改变最终单价或实际用量结算；固定按次和任务用量计费不受该倍率影响。\n- 请求体透传绕过通常的改写与格式转换；请求头透传可能把客户端信息和自定义请求头交给上游，渠道明确配置的覆盖规则优先。\n\n新增内置插件能力不会自动把模型上架可售。可用性和价格须由实时目录及部署后实际生效配置确认，实际生成输出与扣费对账须另有验收证据。"
       },
       "schema_version": 1
     }

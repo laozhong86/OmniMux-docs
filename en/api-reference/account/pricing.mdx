@@ -114,20 +114,20 @@ curl --request GET \
   "pricing_version": "model-group-display-v1",
   "defaults": {
     "chat": "gemini-3.8-flash",
-    "text_to_image": "gpt-image-2.5"
+    "text_to_image": "gpt-image-2.6"
   },
   "data": [
     {
-      "model_name": "gpt-image-2.5",
+      "model_name": "gpt-image-2.6",
       "quota_type": 1,
-      "model_price": 0.013072,
+      "model_price": 0.011,
       "enable_groups": ["default"],
       "default_group": "default",
       "group_order": ["default"],
       "contract": {
-        "model_id": "gpt-image-2.5",
+        "model_id": "gpt-image-2.6",
         "schemaVersion": "2.0",
-        "contractVersion": "a5cc7f2fbe69646a",
+        "contractVersion": "1df0b225b5db4dae",
         "family": "image",
         "operations": [
           {
@@ -135,9 +135,11 @@ curl --request GET \
             "executable": true,
             "inputs": [{ "slot": "prompt", "type": "text", "required": true }],
             "parameters": [
-              { "name": "aspect_ratio", "type": "enum", "enum": ["1:1", "16:9"], "default": "1:1" }
+              { "name": "version", "type": "enum", "enum": ["flare", "sunburst"], "default": "flare" },
+              { "name": "resolution", "type": "enum", "enum": ["1K", "2K", "4K"], "default": "1K" },
+              { "name": "aspect_ratio", "type": "enum", "enum": ["auto", "1:1", "16:9"], "default": "auto" }
             ],
-            "output": { "type": "image", "formats": ["png"] }
+            "output": { "type": "image", "formats": ["png", "jpeg", "webp"], "sizes": ["1K", "2K", "4K"] }
           }
         ],
         "operation_ids": ["text_to_image", "image_to_image"],
