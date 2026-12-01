@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "GPT Image · Image generation",
-    "version": "1.1.0"
+    "title": "GPT Image Generation",
+    "version": "2.6.0"
   },
   "servers": [
     {
@@ -12,9 +12,9 @@
   "paths": {
     "/v1/images/generations": {
       "post": {
-        "summary": "GPT Image · Image generation",
+        "summary": "GPT Image Generation",
         "operationId": "generateGPTImage",
-        "description": "Request contracts for GPT Image standard generation and existing separate models.",
+        "description": "API contract and pricing for GPT Image 2.6 asynchronous image generation and multi-reference editing.",
         "security": [
           {
             "BearerAuth": []
@@ -27,7 +27,7 @@
               "schema": {
                 "oneOf": [
                   {
-                    "title": "Standard service",
+                    "title": "GPT Image 2.6 (Standard Route)",
                     "type": "object",
                     "required": [
                       "model",
@@ -38,461 +38,215 @@
                       "model": {
                         "type": "string",
                         "enum": [
-                          "gpt-image-2.5"
+                          "gpt-image-2.6"
                         ],
-                        "default": "gpt-image-2.5"
+                        "default": "gpt-image-2.6"
                       },
                       "prompt": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 8192,
-                        "description": "The complete prompt must satisfy all three limits: 8192 Unicode code points, 16384 UTF-8 bytes, and 5000 tokens counted by this service with o200k_base. Whitespace counts toward the limits, and a whitespace-only prompt is invalid. These are the standard service's operating limits, not the 32000-character vendor limit for the separate Flare / Sunburst models. The local token count does not represent final supplier billing usage or guarantee a per-request procurement cost ceiling. Over-limit prompts are rejected before reserving funds or sending a supplier request, without truncating, compressing, or replacing them."
+                        "maxLength": 32000,
+                        "description": "Required non-empty image generation or editing prompt, up to 32000 Unicode characters (whitespace-only prompts are rejected)."
+                      },
+                      "version": {
+                        "type": "string",
+                        "enum": [
+                          "flare",
+                          "sunburst"
+                        ],
+                        "default": "flare",
+                        "description": "Model variant: flare (default, built for fast iteration) or sunburst (built for editing precision and multi-round consistency). Both share identical pricing and parameter limits."
+                      },
+                      "resolution": {
+                        "type": "string",
+                        "enum": [
+                          "1K",
+                          "2K",
+                          "4K"
+                        ],
+                        "default": "1K",
+                        "description": "Output resolution tier: 1K (default, $0.011 per image), 2K ($0.039 per image), or 4K ($0.052 per image). Case-insensitive."
+                      },
+                      "size": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "1:1",
+                          "3:2",
+                          "2:3",
+                          "4:3",
+                          "3:4",
+                          "5:4",
+                          "4:5",
+                          "16:9",
+                          "9:16",
+                          "21:9"
+                        ],
+                        "default": "auto",
+                        "description": "Output aspect ratio: auto or one of 10 supported ratios (1:1, 3:2, 2:3, 4:3, 3:4, 5:4, 4:5, 16:9, 9:16, 21:9), defaulting to auto (1:1 for text-to-image, closest supported ratio to the first reference image for editing). If both size and aspect_ratio are supplied, they must match. Pixel dimensions (such as 1024x1024) and ratios 1:2, 2:1, 9:21, 3:1, 1:3 are rejected."
+                      },
+                      "aspect_ratio": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "1:1",
+                          "3:2",
+                          "2:3",
+                          "4:3",
+                          "3:4",
+                          "5:4",
+                          "4:5",
+                          "16:9",
+                          "9:16",
+                          "21:9"
+                        ],
+                        "description": "Output aspect ratio: auto or one of 10 supported ratios (1:1, 3:2, 2:3, 4:3, 3:4, 5:4, 4:5, 16:9, 9:16, 21:9), defaulting to auto (1:1 for text-to-image, closest supported ratio to the first reference image for editing). If both size and aspect_ratio are supplied, they must match. Pixel dimensions (such as 1024x1024) and ratios 1:2, 2:1, 9:21, 3:1, 1:3 are rejected."
+                      },
+                      "quality": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "low",
+                          "medium",
+                          "high",
+                          "xhigh",
+                          "max"
+                        ],
+                        "description": "Quality level: auto, low, medium, high, xhigh, or max. Chosen automatically when omitted. Does not change per-image price."
+                      },
+                      "complexity": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high"
+                        ],
+                        "description": "Scene planning complexity: low, medium, or high. Does not change per-image price."
+                      },
+                      "output_format": {
+                        "type": "string",
+                        "enum": [
+                          "png",
+                          "jpeg",
+                          "webp"
+                        ],
+                        "default": "png",
+                        "description": "Static output image format: png (default), jpeg (jpg alias accepted), or webp. Does not change price. GIF and SVG are not supported."
                       },
                       "n": {
                         "type": "integer",
                         "enum": [
                           1
                         ],
-                        "default": 1
-                      },
-                      "size": {
-                        "type": "string",
-                        "enum": [
-                          "1:1",
-                          "2:3",
-                          "3:2",
-                          "3:4",
-                          "4:3",
-                          "9:16",
-                          "16:9",
-                          "1024x1024",
-                          "1024x1536",
-                          "1536x1024",
-                          "1024x1360",
-                          "1360x1024",
-                          "1088x1920",
-                          "1920x1088",
-                          ""
-                        ],
-                        "default": "1024x1024",
-                        "description": "Only the seven listed aspect ratios and exact pixel sizes are supported. Omission or an empty string uses 1024x1024. The 3:4 and 4:3 labels are approximate; the old 1024x1365 and 1365x1024 sizes are no longer accepted. When both size and aspect_ratio are present, they must resolve to the same pixels."
-                      },
-                      "aspect_ratio": {
-                        "type": "string",
-                        "enum": [
-                          "1:1",
-                          "2:3",
-                          "3:2",
-                          "3:4",
-                          "4:3",
-                          "9:16",
-                          "16:9",
-                          "1024x1024",
-                          "1024x1536",
-                          "1536x1024",
-                          "1024x1360",
-                          "1360x1024",
-                          "1088x1920",
-                          "1920x1088",
-                          ""
-                        ],
-                        "description": "Only the seven listed aspect ratios and exact pixel sizes are supported. Omission or an empty string uses 1024x1024. The 3:4 and 4:3 labels are approximate; the old 1024x1365 and 1365x1024 sizes are no longer accepted. When both size and aspect_ratio are present, they must resolve to the same pixels."
-                      },
-                      "quality": {
-                        "type": "string",
-                        "enum": [
-                          "medium"
-                        ],
-                        "default": "medium"
-                      },
-                      "output_format": {
-                        "type": "string",
-                        "enum": [
-                          "png"
-                        ],
-                        "default": "png",
-                        "description": "PNG output only. JPEG / WebP are supported reference-input formats only."
-                      },
-                      "group": {
-                        "type": "string",
-                        "description": "An optional existing authorized routing override; ordinary standard use does not require supplier selection. It is not forwarded as a supplier parameter."
-                      },
-                      "seed": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "A nonnegative integer within the service's accepted integer range."
-                      },
-                      "metadata": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "properties": {
-                          "seed": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "description": "A nonnegative integer within the service's accepted integer range."
-                          }
-                        }
-                      },
-                      "image": {
-                        "oneOf": [
-                          {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "type": "array",
-                            "maxItems": 1,
-                            "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ],
-                        "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                      },
-                      "images": {
-                        "oneOf": [
-                          {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          {
-                            "type": "array",
-                            "maxItems": 1,
-                            "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ],
-                        "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
+                        "default": 1,
+                        "description": "Number of images per request: only 1 is supported (defaults to 1 when omitted; n > 1 returns HTTP 400)."
                       },
                       "image_urls": {
                         "oneOf": [
                           {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              }
-                            ]
+                            "type": "string",
+                            "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
                           },
                           {
                             "type": "array",
-                            "maxItems": 1,
+                            "maxItems": 16,
                             "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                }
-                              ]
+                              "type": "string",
+                              "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
                             }
                           }
                         ],
-                        "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
+                        "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                      },
+                      "image": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                            }
+                          }
+                        ],
+                        "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                      },
+                      "images": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                            }
+                          }
+                        ],
+                        "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                      },
+                      "input_image": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                            }
+                          }
+                        ],
+                        "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                      },
+                      "input_images": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
+                            }
+                          }
+                        ],
+                        "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
                       },
                       "input_reference": {
                         "oneOf": [
                           {
-                            "oneOf": [
-                              {
-                                "type": "string",
-                                "format": "uri",
-                                "pattern": "^https://",
-                                "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "required": [
-                                  "image_url"
-                                ],
-                                "additionalProperties": false,
-                                "properties": {
-                                  "image_url": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "pattern": "^https://",
-                                    "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                  }
-                                }
-                              }
-                            ]
+                            "type": "string",
+                            "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
                           },
                           {
                             "type": "array",
-                            "maxItems": 1,
+                            "maxItems": 16,
                             "items": {
-                              "oneOf": [
-                                {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "pattern": "^https://",
-                                  "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "object",
-                                  "required": [
-                                    "image_url"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "image_url": {
-                                      "type": "string",
-                                      "format": "uri",
-                                      "pattern": "^https://",
-                                      "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
-                                    }
-                                  }
-                                }
-                              ]
+                              "type": "string",
+                              "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
                             }
                           }
                         ],
-                        "description": "A public HTTPS reference image in JPEG, PNG, or WebP format, up to 5 MiB (5242880 bytes), 40000000 decoded pixels, and 23170 pixels on either edge. The URL must not contain credentials or a fragment; the final destination must also pass public-network checks. At most one reference is allowed across all aliases, including duplicate values. Base64 and file uploads are not accepted."
+                        "description": "Reference image input in JPEG, PNG, or WebP format, up to 20 MiB (20971520 bytes) per image. Accepts public HTTP(S) URLs or image Base64 Data URLs (data:image/png;base64,..., data:image/jpeg;base64,..., data:image/webp;base64,...). Supports 0 to 16 images in total across aliases; prefer image_urls (also accepts image, images, input_image, input_images, and input_reference). GIF/BMP references, file uploads, and multipart form submissions are not supported."
                       }
                     }
                   },
                   {
-                    "title": "Other existing separate models",
+                    "title": "Retained Separate Model (gpt-image-2.5-sunburst)",
                     "type": "object",
                     "required": [
                       "model",
@@ -502,60 +256,59 @@
                       "model": {
                         "type": "string",
                         "enum": [
-                          "gpt-image-2.5-hd",
-                          "gpt-image-2.5-flare",
                           "gpt-image-2.5-sunburst"
                         ]
                       },
                       "prompt": {
                         "type": "string",
-                        "description": "The vendor prompt limit for separate Flare / Sunburst models remains 32000 characters; this standard-service change does not alter their contracts. This page does not assert an unverified hd limit."
+                        "description": "Retained separate model with its own standalone contract. gpt-image-2.5 and gpt-image-2.5-flare have been delisted from the public catalog; new integrations should use gpt-image-2.6."
                       },
                       "n": {
-                        "type": "integer",
-                        "description": "Image count, subject to the selected model and route limits."
+                        "type": "integer"
                       },
                       "size": {
-                        "type": "string",
-                        "description": "Accepted sizes depend on the selected model and route."
+                        "type": "string"
                       },
                       "quality": {
-                        "type": "string",
-                        "description": "Quality options depend on the selected model and route."
-                      },
-                      "images": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        },
-                        "description": "Retains the existing separate-model reference-field contract; its limits are not derived from the standard service's one-reference limit."
+                        "type": "string"
                       }
                     }
                   }
                 ]
               },
               "example": {
-                "model": "gpt-image-2.5",
-                "prompt": "An adult male character sheet on white: a facial close-up on the left and a full-body view on the right, with a consistent appearance.",
-                "n": 1,
+                "model": "gpt-image-2.6",
+                "version": "flare",
+                "prompt": "An orange cat resting on a sunny windowsill overlooking a city after rain, warm cinematic lighting",
+                "resolution": "1K",
                 "size": "16:9",
-                "quality": "medium",
-                "output_format": "png"
+                "quality": "high",
+                "output_format": "png",
+                "n": 1
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Image results or the accepted original asynchronous task.",
+            "description": "Accepted asynchronous image generation task.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "Read image results or an asynchronous task according to the returned shape. Task acceptance does not mean an image is complete.",
+                  "description": "Asynchronous submission receipt. Record the returned task_id (or id) and poll GET /v1/tasks/{task_id} for completion status and image output.",
                   "properties": {
-                    "created": {
-                      "type": "integer"
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
                     },
                     "data": {
                       "type": "array",
@@ -564,25 +317,9 @@
                         "properties": {
                           "url": {
                             "type": "string"
-                          },
-                          "b64_json": {
-                            "type": "string"
                           }
                         }
                       }
-                    },
-                    "id": {
-                      "type": "string",
-                      "description": "The original asynchronous task ID, when returned. Continue polling that task."
-                    },
-                    "object": {
-                      "type": "string"
-                    },
-                    "model": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string"
                     }
                   }
                 }
@@ -590,7 +327,7 @@
             }
           },
           "400": {
-            "description": "Invalid input or parameters outside the standard service's reviewed scope."
+            "description": "Invalid input or parameters outside the reviewed contract."
           },
           "401": {
             "description": "Authentication required."

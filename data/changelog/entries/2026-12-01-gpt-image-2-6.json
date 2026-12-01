@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-01-gpt-image-2-6",
+  "published_at": "2026-12-01",
+  "rank": 0,
+  "type": "model_launch",
+  "modality": [
+    "image"
+  ],
+  "models": [
+    "gpt-image-2.6"
+  ],
+  "links": [
+    {
+      "label": {
+        "zh": "GPT Image 图像生成文档",
+        "en": "GPT Image Generation Reference"
+      },
+      "href": {
+        "zh": "/zh/api-reference/image-series/gpt-image/generate",
+        "en": "/en/api-reference/image-series/gpt-image/generate"
+      }
+    },
+    {
+      "label": {
+        "zh": "价格与能力目录接口",
+        "en": "Public Pricing and Contracts API"
+      },
+      "href": {
+        "zh": "/zh/api-reference/account/pricing",
+        "en": "/en/api-reference/account/pricing"
+      }
+    }
+  ],
+  "body": {
+    "zh": "## 上线与目录调整\n\n新增上线 GPT Image 2.6（公开模型 ID `gpt-image-2.6`），并同步从公开目录退市 `gpt-image-2.5` 与 `gpt-image-2.5-flare`；独立型号 `gpt-image-2.5-sunburst` 维持现有路线与合同。\n\n- **Model ID**：`gpt-image-2.6`（`text_to_image` 默认推荐模型同步切换为 `gpt-image-2.6`）\n- **异步端点**：`POST /v1/images/generations` 提交任务，轮询 `GET /v1/tasks/{task_id}` 获取成品\n- **核心规格**：支持 `version`（`flare` / `sunburst`，默认 `flare`）、`resolution`（`1K` / `2K` / `4K`，默认 `1K`）、`size` / `aspect_ratio`（`auto` 或 10 种画幅比例）、`quality`（`auto` / `low` / `medium` / `high` / `xhigh` / `max`）、`complexity`（`low` / `medium` / `high`）、`output_format`（`png` / `jpeg` / `webp`），单次生成 1 张（`n=1`）\n- **多参考图编辑**：通过 `image_urls` 等别名支持 0 到 16 张 PNG / JPEG / WebP 参考图（单张不超过 20 MiB，支持 HTTP(S) URL 或 Base64 Data URL）\n- **固定按张定价（USD）**：`1K` `$0.011`、`2K` `$0.039`、`4K` `$0.052`；`flare` 与 `sunburst` 同价，画质、复杂度、输出格式及参考图均不额外加价\n\n完整参数表与拒绝范围请查阅 [GPT Image 图像生成文档](/zh/api-reference/image-series/gpt-image/generate)。",
+    "en": "## Launch and Catalog Update\n\nLaunched GPT Image 2.6 under public model ID `gpt-image-2.6`, and delisted `gpt-image-2.5` and `gpt-image-2.5-flare` from the public catalog (`gpt-image-2.5-sunburst` remains active under its separate contract).\n\n- **Model ID**: `gpt-image-2.6` (now the recommended default for `text_to_image`)\n- **Async Endpoints**: Submit with `POST /v1/images/generations` and poll `GET /v1/tasks/{task_id}` for completion\n- **Capabilities**: `version` (`flare` default / `sunburst`), `resolution` (`1K` default / `2K` / `4K`), `size` / `aspect_ratio` (`auto` or 10 aspect ratios), `quality` (`auto` / `low` / `medium` / `high` / `xhigh` / `max`), `complexity` (`low` / `medium` / `high`), `output_format` (`png` / `jpeg` / `webp`), with `n=1`\n- **Multi-Reference Editing**: 0 to 16 PNG, JPEG, or WebP references via `image_urls` and aliases (up to 20 MiB each, HTTP(S) URL or Base64 Data URL)\n- **Fixed Per-Image Pricing (USD)**: `1K` `$0.011`, `2K` `$0.039`, `4K` `$0.052`; `flare` and `sunburst` cost the same, with no surcharge for quality, complexity, output format, or reference images\n\nSee the [GPT Image Generation Reference](/en/api-reference/image-series/gpt-image/generate) for full parameter limits."
+  },
+  "title": {
+    "zh": "上线 GPT Image 2.6 并退市公开目录 2.5 版本",
+    "en": "Launched GPT Image 2.6 and Delisted 2.5 from Public Catalog"
+  },
+  "summary": {
+    "zh": "新增 gpt-image-2.6（支持 flare/sunburst、1K/2K/4K 与最多 16 张参考图，$0.011 起/张），并下架公开目录中的 gpt-image-2.5 与 gpt-image-2.5-flare。",
+    "en": "Added gpt-image-2.6 with flare/sunburst variants, 1K/2K/4K tiers, and up to 16 reference images starting at $0.011 per image, while delisting gpt-image-2.5 and gpt-image-2.5-flare."
+  },
+  "tags": [
+    "gpt-image",
+    "openai",
+    "image"
+  ]
+}
