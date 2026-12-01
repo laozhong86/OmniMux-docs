@@ -11,7 +11,7 @@ Public catalog updated: `gpt-image-2.6` is now the standard public GPT Image mod
 
 ## Standard Specifications (`gpt-image-2.6`)
 
-Send JSON payloads only (multipart uploads are not accepted) to `POST /v1/images/generations` to submit an asynchronous task and receive a `task_id`, then poll `GET /v1/tasks/{task_id}` for the final image URL. Each request produces 1 static image (`n` omitted or `1`) in `png` (default), `jpeg` (`jpg` alias accepted), or `webp` format.
+Send JSON payloads only (multipart uploads are not accepted) to `POST /v1/images/generations` to submit an asynchronous task and receive a `task_id`, then poll `GET /v1/images/tasks/{task_id}` for completion status and image output, and download via `GET /v1/images/{task_id}/content` (or `GET /v1/tasks/{task_id}/artifacts`). Each request produces 1 static image (`n` omitted or `1`) in `png` (default), `jpeg` (`jpg` alias accepted), or `webp` format.
 
 | Ratio (`size` / `aspect_ratio`) | 1K Pixels | 2K Pixels | 4K Pixels |
 | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ Failed tasks are refunded in full automatically.
 
 ## Task Polling and Delivery
 
-HTTP `200` with a `task_id` indicates task acceptance, not immediate image completion. Poll `GET /v1/tasks/{task_id}` every 3 to 5 seconds until completion, then download the resulting image URL. On client timeout or disconnect, continue polling the original `task_id` rather than resubmitting.
+HTTP `200` with a `task_id` indicates task acceptance, not immediate image completion. Poll `GET /v1/images/tasks/{task_id}` every 3 to 5 seconds until `data.status` reaches `SUCCESS`, then fetch the resulting image URL or download with your Bearer token via `GET /v1/images/{task_id}/content` (or `GET /v1/tasks/{task_id}/artifacts`). On client timeout or disconnect, continue polling the original `task_id` rather than resubmitting.
 
 <Panel>
 <RequestExample>
@@ -83,7 +83,7 @@ curl --request POST \
 
 ```bash poll
 curl --request GET \
-  --url https://api.omnimux.ai/v1/tasks/task_01EXAMPLE \
+  --url https://api.omnimux.ai/v1/images/tasks/task_01EXAMPLE \
   --header 'Authorization: Bearer <token>'
 ```
 
@@ -91,11 +91,11 @@ curl --request GET \
 <ResponseExample>
 
 ```json 200 — task accepted
-{"task_id": "task_01EXAMPLE", "status": "submitted", "model": "gpt-image-2.6"}
+{"id": "task_01EXAMPLE", "task_id": "task_01EXAMPLE", "status": "queued", "model": "gpt-image-2.6", "created_at": 1796131420}
 ```
 
 ```json 200 — task completed
-{"task_id": "task_01EXAMPLE", "status": "SUCCESS", "model": "gpt-image-2.6", "data": [{"url": "https://cdn.omnimux.ai/images/example.png"}]}
+{"code": "success", "message": "", "data": {"task_id": "task_01EXAMPLE", "status": "SUCCESS", "progress": "100%", "result_url": "https://omnimux.ai/v1/images/task_01EXAMPLE/content"}}
 ```
 
 ```json 400
