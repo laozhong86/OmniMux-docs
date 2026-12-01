@@ -18,7 +18,7 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
   Launched GPT Image 2.6 under public model ID `gpt-image-2.6`, and delisted `gpt-image-2.5` and `gpt-image-2.5-flare` from the public catalog (`gpt-image-2.5-sunburst` remains active under its separate contract).
 
   - **Model ID**: `gpt-image-2.6` (now the recommended default for `text_to_image`)
-  - **Async Endpoints**: Submit with `POST /v1/images/generations` and poll `GET /v1/tasks/{task_id}` for completion
+  - **Async Endpoints**: Submit with `POST /v1/images/generations` and poll `GET /v1/images/tasks/{task_id}` for completion and image output (or download via `GET /v1/images/{task_id}/content`)
   - **Capabilities**: `version` (`flare` default / `sunburst`), `resolution` (`1K` default / `2K` / `4K`), `size` / `aspect_ratio` (`auto` or 10 aspect ratios), `quality` (`auto` / `low` / `medium` / `high` / `xhigh` / `max`), `complexity` (`low` / `medium` / `high`), `output_format` (`png` / `jpeg` / `webp`), with `n=1`
   - **Multi-Reference Editing**: 0 to 16 PNG, JPEG, or WebP references via `image_urls` and aliases (up to 20 MiB each, HTTP(S) URL or Base64 Data URL)
   - **Fixed Per-Image Pricing (USD)**: `1K` `$0.011`, `2K` `$0.039`, `4K` `$0.052`; `flare` and `sunburst` cost the same, with no surcharge for quality, complexity, output format, or reference images

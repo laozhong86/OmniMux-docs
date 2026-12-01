@@ -185,18 +185,15 @@ for lang in ("en", "zh"):
         "type": "object",
         "description": localized(
             zh,
-            "异步提交回执：记录返回的 task_id（或 id），随后轮询 GET /v1/tasks/{task_id} 获取最终图片与状态。",
-            "Asynchronous submission receipt. Record the returned task_id (or id) and poll GET /v1/tasks/{task_id} for completion status and image output.",
+            "异步提交回执：记录返回的 task_id（或 id），随后轮询 GET /v1/images/tasks/{task_id} 获取状态与结果，并通过 result_url、GET /v1/images/{task_id}/content 或 GET /v1/tasks/{task_id}/artifacts 下载成品图片。",
+            "Asynchronous submission receipt. Record the returned task_id (or id), poll GET /v1/images/tasks/{task_id} for completion status and image output, and download via result_url, GET /v1/images/{task_id}/content, or GET /v1/tasks/{task_id}/artifacts.",
         ),
         "properties": {
-            "task_id": {"type": "string"},
             "id": {"type": "string"},
+            "task_id": {"type": "string"},
             "status": {"type": "string"},
             "model": {"type": "string"},
-            "data": {
-                "type": "array",
-                "items": {"type": "object", "properties": {"url": {"type": "string"}}},
-            },
+            "created_at": {"type": "integer"},
         },
     }
     op = {
@@ -249,8 +246,8 @@ for lang in ("en", "zh"):
     heading = localized(zh, "## 标准规格（`gpt-image-2.6`）", "## Standard Specifications (`gpt-image-2.6`)")
     introduction = localized(
         zh,
-        "标准路线仅接受 JSON 提交（不支持 multipart 文件上传），通过 `POST /v1/images/generations` 创建异步任务并返回 `task_id`，随后轮询 `GET /v1/tasks/{task_id}` 获取生成结果。每次固定生成 1 张静态图片（`n` 省略或为 `1`），支持 `png`（默认）、`jpeg`（含 `jpg` 别名）或 `webp`。",
-        "Send JSON payloads only (multipart uploads are not accepted) to `POST /v1/images/generations` to submit an asynchronous task and receive a `task_id`, then poll `GET /v1/tasks/{task_id}` for the final image URL. Each request produces 1 static image (`n` omitted or `1`) in `png` (default), `jpeg` (`jpg` alias accepted), or `webp` format.",
+        "标准路线仅接受 JSON 提交（不支持 multipart 文件上传），通过 `POST /v1/images/generations` 创建异步任务并返回 `task_id`，随后轮询 `GET /v1/images/tasks/{task_id}` 获取生成状态与图片结果，并可通过 `GET /v1/images/{task_id}/content`（或 `GET /v1/tasks/{task_id}/artifacts`）下载成品。每次固定生成 1 张静态图片（`n` 省略或为 `1`），支持 `png`（默认）、`jpeg`（含 `jpg` 别名）或 `webp`。",
+        "Send JSON payloads only (multipart uploads are not accepted) to `POST /v1/images/generations` to submit an asynchronous task and receive a `task_id`, then poll `GET /v1/images/tasks/{task_id}` for completion status and image output, and download via `GET /v1/images/{task_id}/content` (or `GET /v1/tasks/{task_id}/artifacts`). Each request produces 1 static image (`n` omitted or `1`) in `png` (default), `jpeg` (`jpg` alias accepted), or `webp` format.",
     )
     res_header = localized(
         zh,
@@ -285,8 +282,8 @@ for lang in ("en", "zh"):
     )
     completion = localized(
         zh,
-        "## 任务查询与结果读取\n\n创建请求返回 `200` 与 `task_id` 表示任务已受理，请每隔 3 至 5 秒查询 `GET /v1/tasks/{task_id}`，直到 `status` 变为 `completed`（或 `SUCCESS`）并从返回数据读取成品图片 URL。请求超时或断连时应继续轮询原 `task_id`，勿盲目重发造成重复扣费。",
-        "## Task Polling and Delivery\n\nHTTP `200` with a `task_id` indicates task acceptance, not immediate image completion. Poll `GET /v1/tasks/{task_id}` every 3 to 5 seconds until completion, then download the resulting image URL. On client timeout or disconnect, continue polling the original `task_id` rather than resubmitting.",
+        "## 任务查询与结果读取\n\n创建请求返回 `200` 与 `task_id` 表示任务已受理，请每隔 3 至 5 秒查询 `GET /v1/images/tasks/{task_id}`，直到 `data.status` 变为 `SUCCESS`（或终态）并从返回数据获取结果；也可直接使用同一 Bearer Token 请求 `GET /v1/images/{task_id}/content`（或通过 `GET /v1/tasks/{task_id}/artifacts` 查询产物地址）下载成品图片。请求超时或断连时应继续轮询原 `task_id`，勿盲目重发造成重复扣费。",
+        "## Task Polling and Delivery\n\nHTTP `200` with a `task_id` indicates task acceptance, not immediate image completion. Poll `GET /v1/images/tasks/{task_id}` every 3 to 5 seconds until `data.status` reaches `SUCCESS`, then fetch the resulting image URL or download with your Bearer token via `GET /v1/images/{task_id}/content` (or `GET /v1/tasks/{task_id}/artifacts`). On client timeout or disconnect, continue polling the original `task_id` rather than resubmitting.",
     )
     body = "\n\n".join(
         (
@@ -303,15 +300,25 @@ for lang in ("en", "zh"):
         )
     )
     task_example = json.dumps(
-        {"task_id": "task_01EXAMPLE", "status": "submitted", "model": STANDARD_MODEL},
+        {
+            "id": "task_01EXAMPLE",
+            "task_id": "task_01EXAMPLE",
+            "status": "queued",
+            "model": STANDARD_MODEL,
+            "created_at": 1796131420,
+        },
         ensure_ascii=False,
     )
     poll_example = json.dumps(
         {
-            "task_id": "task_01EXAMPLE",
-            "status": "SUCCESS",
-            "model": STANDARD_MODEL,
-            "data": [{"url": "https://cdn.omnimux.ai/images/example.png"}],
+            "code": "success",
+            "message": "",
+            "data": {
+                "task_id": "task_01EXAMPLE",
+                "status": "SUCCESS",
+                "progress": "100%",
+                "result_url": "https://omnimux.ai/v1/images/task_01EXAMPLE/content",
+            },
         },
         ensure_ascii=False,
     )
@@ -340,7 +347,7 @@ curl --request POST \\
 
 ```bash poll
 curl --request GET \\
-  --url https://api.omnimux.ai/v1/tasks/task_01EXAMPLE \\
+  --url https://api.omnimux.ai/v1/images/tasks/task_01EXAMPLE \\
   --header 'Authorization: Bearer <token>'
 ```
 

@@ -296,12 +296,12 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "Asynchronous submission receipt. Record the returned task_id (or id) and poll GET /v1/tasks/{task_id} for completion status and image output.",
+                  "description": "Asynchronous submission receipt. Record the returned task_id (or id), poll GET /v1/images/tasks/{task_id} for completion status and image output, and download via result_url, GET /v1/images/{task_id}/content, or GET /v1/tasks/{task_id}/artifacts.",
                   "properties": {
-                    "task_id": {
+                    "id": {
                       "type": "string"
                     },
-                    "id": {
+                    "task_id": {
                       "type": "string"
                     },
                     "status": {
@@ -310,16 +310,8 @@
                     "model": {
                       "type": "string"
                     },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "url": {
-                            "type": "string"
-                          }
-                        }
-                      }
+                    "created_at": {
+                      "type": "integer"
                     }
                   }
                 }

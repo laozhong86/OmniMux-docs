@@ -296,12 +296,12 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "异步提交回执：记录返回的 task_id（或 id），随后轮询 GET /v1/tasks/{task_id} 获取最终图片与状态。",
+                  "description": "异步提交回执：记录返回的 task_id（或 id），随后轮询 GET /v1/images/tasks/{task_id} 获取状态与结果，并通过 result_url、GET /v1/images/{task_id}/content 或 GET /v1/tasks/{task_id}/artifacts 下载成品图片。",
                   "properties": {
-                    "task_id": {
+                    "id": {
                       "type": "string"
                     },
-                    "id": {
+                    "task_id": {
                       "type": "string"
                     },
                     "status": {
@@ -310,16 +310,8 @@
                     "model": {
                       "type": "string"
                     },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "url": {
-                            "type": "string"
-                          }
-                        }
-                      }
+                    "created_at": {
+                      "type": "integer"
                     }
                   }
                 }
