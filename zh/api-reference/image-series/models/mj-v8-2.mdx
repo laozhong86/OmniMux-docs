@@ -1,0 +1,108 @@
+---
+title: "Midjourney 8.2 生图"
+sidebarTitle: "Midjourney 8.2 生图"
+description: "Midjourney 8.2 文生图接口（model `mj-v8-2`）"
+api: "POST https://api.omnimux.ai/v1/images/generations"
+---
+
+- 调用 `POST /v1/images/generations`，`model` 为 `mj-v8-2`
+- 仅接受 `application/json` 请求体，至少包含 `model` 与 `prompt`
+- 异步任务：创建响应返回 `task_id`，可通过任务查询接口轮询最终出图结果
+
+## 身份
+
+| 字段 | 值 |
+| --- | --- |
+| 系列 | 图像系列 |
+| 品牌 | Midjourney |
+| model | `mj-v8-2` |
+
+## 接口
+
+| 方法 | 路径 |
+| --- | --- |
+| `POST` | `/v1/images/generations` |
+
+Base URL：`https://api.omnimux.ai`
+
+## 鉴权
+
+| 名称 | 位置 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `Authorization` | header | string | 是 | `Bearer sk-...`（API Key） |
+
+## 请求体
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `model` | string | 是 | 固定为 `mj-v8-2` |
+| `prompt` | string | 是 | 图像描述（UTF-8 非空字符串） |
+| `aspect_ratio` | string | 否 | 画幅比例：`1:1`（默认）、`16:9`、`9:16`、`4:3`、`3:4`、`21:9` |
+| `size` | string | 否 | `aspect_ratio` 等价别名；两者同时传入时须保持一致 |
+| `resolution` | string | 否 | 固定支持 `1080p`（未传默认 `1080p`） |
+| `n` | integer | 否 | **固定为 1**，不支持单次生成多张 |
+
+### 能力边界（当前公开线路）
+
+| 项目 | 值 |
+| --- | --- |
+| 文生图 | 支持（1080p，6 种画幅比例） |
+| 参考图 / 图生图 / 编辑 | 暂不支持：调用 `/v1/images/edits`、上传 `multipart/form-data`，或传入非空 `image`、`image_urls`、`images`、`input_reference`、`model_params`、`layer_decomposition` 将被网关直接拒绝（400） |
+| 生成张数 | 1 |
+
+## 计费
+
+固定按张计费：**$0.025 / 张**（`12,500` 配额）。`n` 固定为 1，失败任务自动全额退款。
+
+## 响应
+
+### 200
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `task_id` / `id` | string | 异步任务 id |
+| `status` | string | 任务状态（如 `queued` / `in_progress` / `completed`） |
+
+错误形态见右栏示例；异步结果可在控制台日志或任务状态接口读取。
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.omnimux.ai/v1/images/generations \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "model": "mj-v8-2",
+  "prompt": "minimal architectural ceramic sculpture in soft morning light",
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "n": 1
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "task_id": "task_xxx", "status": "queued", "model": "mj-v8-2" }
+```
+
+```json 400
+{ "error": { "message": "mj-v8-2 aspect_ratio must be one of 1:1, 16:9, 9:16, 4:3, 3:4, 21:9", "type": "invalid_request_error", "code": "invalid_request" } }
+```
+
+```json 401
+{ "error": { "message": "Invalid token", "type": "authentication_error", "code": "unauthorized" } }
+```
+
+```json 402
+{ "error": { "message": "Insufficient quota. Please top up your account.", "type": "insufficient_quota", "code": "insufficient_quota" } }
+```
+
+</ResponseExample>
+
+</Panel>

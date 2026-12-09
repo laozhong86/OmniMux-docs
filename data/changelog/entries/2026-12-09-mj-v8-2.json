@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-09-mj-v8-2",
+  "published_at": "2026-12-09",
+  "rank": 0,
+  "type": "model_launch",
+  "modality": [
+    "image"
+  ],
+  "models": [
+    "mj-v8-2"
+  ],
+  "links": [
+    {
+      "label": {
+        "zh": "Midjourney 8.2 接口文档",
+        "en": "Midjourney 8.2 API Reference"
+      },
+      "href": {
+        "zh": "/zh/api-reference/image-series/models/mj-v8-2",
+        "en": "/en/api-reference/image-series/models/mj-v8-2"
+      }
+    }
+  ],
+  "title": {
+    "zh": "Midjourney 8.2 文生图上线",
+    "en": "Midjourney 8.2 text-to-image is live"
+  },
+  "summary": {
+    "zh": "新增上线 Midjourney 8.2（公开模型 ID `mj-v8-2`），支持 1080p 与 6 种画幅比例文生图，固定 $0.025 / 张。",
+    "en": "Launched Midjourney 8.2 under public model ID `mj-v8-2`, offering 1080p text-to-image across 6 aspect ratios at $0.025 per image."
+  },
+  "body": {
+    "zh": "## Midjourney 8.2\n\n新增上线 **Midjourney 8.2**（公开模型 ID `mj-v8-2`）。\n\n- **Model ID**：`mj-v8-2`\n- **接口与参数**：通过 `POST /v1/images/generations`（仅 JSON）异步提交，支持 `aspect_ratio` / `size`（`1:1` 默认、`16:9`、`9:16`、`4:3`、`3:4`、`21:9`）与固定 `1080p` 分辨率，单次固定 `n=1`\n- **能力边界**：当前公开线路仅支持文生图；参考图输入、`/v1/images/edits` 与 `model_params` 暂未开放（携带将返回 `400`）\n- **计费**：固定 **$0.025 / 张**（`12,500` 配额），失败任务全额自动退费\n\n完整请求参数与错误示例请参阅 [Midjourney 8.2 接口文档](/zh/api-reference/image-series/models/mj-v8-2)。",
+    "en": "## Midjourney 8.2\n\nLaunched **Midjourney 8.2** under public model ID `mj-v8-2`.\n\n- **Model ID**: `mj-v8-2`\n- **Endpoint & Parameters**: Async JSON submission via `POST /v1/images/generations`, supporting `aspect_ratio` / `size` (`1:1` default, `16:9`, `9:16`, `4:3`, `3:4`, `21:9`) and `1080p` output resolution with `n=1`\n- **Capability Scope**: Text-to-image only on the current route; reference images, `/v1/images/edits`, and `model_params` are not enabled (`400`)\n- **Billing**: Fixed **$0.025 per image** (`12,500` credits); failed tasks are automatically refunded in full\n\nSee the [Midjourney 8.2 API Reference](/en/api-reference/image-series/models/mj-v8-2) for full request parameters and examples."
+  },
+  "tags": [
+    "midjourney",
+    "image"
+  ]
+}

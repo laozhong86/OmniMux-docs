@@ -1,0 +1,108 @@
+---
+title: "Midjourney 8.2 Image Generation"
+sidebarTitle: "Midjourney 8.2 Image Generation"
+description: "Midjourney 8.2 text-to-image API reference (model `mj-v8-2`)"
+api: "POST https://api.omnimux.ai/v1/images/generations"
+---
+
+- Call `POST /v1/images/generations` with `model` set to `mj-v8-2`
+- Accepts `application/json` only, requiring at least `model` and `prompt`
+- Async: returns `task_id` on submission; poll task status or inspect console logs for the final PNG output
+
+## Identity
+
+| Field | Value |
+| --- | --- |
+| Series | Image series |
+| Brand | Midjourney |
+| model | `mj-v8-2` |
+
+## Endpoint
+
+| Method | Path |
+| --- | --- |
+| `POST` | `/v1/images/generations` |
+
+Base URL: `https://api.omnimux.ai`
+
+## Authorizations
+
+| Name | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `Authorization` | header | string | yes | `Bearer sk-...` (API key) |
+
+## Body
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `model` | string | yes | Must be `mj-v8-2` |
+| `prompt` | string | yes | Text prompt (non-empty valid UTF-8 string) |
+| `aspect_ratio` | string | no | Aspect ratio: `1:1` (default), `16:9`, `9:16`, `4:3`, `3:4`, `21:9` |
+| `size` | string | no | Alias of `aspect_ratio`; must match when both are provided |
+| `resolution` | string | no | Fixed `1080p` when set (defaults to `1080p`) |
+| `n` | integer | no | **Fixed at 1**; batch generation is not supported |
+
+### Capability Scope (Current Route)
+
+| Item | Value |
+| --- | --- |
+| Text-to-image | Supported (`1080p`, 6 aspect ratios) |
+| Reference image / image-to-image / edit | Not supported on this route: `/v1/images/edits`, `multipart/form-data`, non-empty `image`, `image_urls`, `images`, `input_reference`, `model_params`, or `layer_decomposition=true` is rejected (`400`) |
+| Images per request | 1 |
+
+## Billing
+
+Fixed per-image rate: **$0.025 per image** (`12,500` quota credits). `n` is fixed at 1, and failed tasks are automatically refunded in full.
+
+## Response
+
+### 200
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `task_id` / `id` | string | Async task id |
+| `status` | string | Task status (`queued` / `in_progress` / `completed`) |
+
+See right-rail examples for error formats. Poll the task status endpoint or inspect console logs for the delivered image URL.
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.omnimux.ai/v1/images/generations \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "model": "mj-v8-2",
+  "prompt": "minimal architectural ceramic sculpture in soft morning light",
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "n": 1
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "task_id": "task_xxx", "status": "queued", "model": "mj-v8-2" }
+```
+
+```json 400
+{ "error": { "message": "mj-v8-2 aspect_ratio must be one of 1:1, 16:9, 9:16, 4:3, 3:4, 21:9", "type": "invalid_request_error", "code": "invalid_request" } }
+```
+
+```json 401
+{ "error": { "message": "Invalid token", "type": "authentication_error", "code": "unauthorized" } }
+```
+
+```json 402
+{ "error": { "message": "Insufficient quota. Please top up your account.", "type": "insufficient_quota", "code": "insufficient_quota" } }
+```
+
+</ResponseExample>
+
+</Panel>

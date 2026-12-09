@@ -9,6 +9,27 @@ Stay up to date with OmniMux gateway model launches and platform changes. The fu
 
 Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
+<a id="2026-12-09-mj-v8-2"></a>
+
+<Update label="December 9, 2026" tags={["New models", "Image"]} rss={{ title: "Midjourney 8.2 text-to-image is live" }}>
+
+  ## Midjourney 8.2
+
+  Launched **Midjourney 8.2** under public model ID `mj-v8-2`.
+
+  - **Model ID**: `mj-v8-2`
+  - **Endpoint & Parameters**: Async JSON submission via `POST /v1/images/generations`, supporting `aspect_ratio` / `size` (`1:1` default, `16:9`, `9:16`, `4:3`, `3:4`, `21:9`) and `1080p` output resolution with `n=1`
+  - **Capability Scope**: Text-to-image only on the current route; reference images, `/v1/images/edits`, and `model_params` are not enabled (`400`)
+  - **Billing**: Fixed **$0.025 per image** (`12,500` credits); failed tasks are automatically refunded in full
+
+  See the [Midjourney 8.2 API Reference](/en/api-reference/image-series/models/mj-v8-2) for full request parameters and examples.
+
+  ### Links
+
+  - [Midjourney 8.2 API Reference](/en/api-reference/image-series/models/mj-v8-2)
+
+</Update>
+
 <a id="2026-12-01-gpt-image-2-6"></a>
 
 <Update label="December 1, 2026" tags={["New models", "Image"]} rss={{ title: "Launched GPT Image 2.6 and Delisted 2.5 from Public Catalog" }}>
@@ -1066,33 +1087,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
   ### Links
 
   - [Security and keys](/en/faqs/security)
-
-</Update>
-
-<a id="2026-10-04-scoped-personal-access-tokens"></a>
-
-<Update label="October 4, 2026" tags={["Platform"]} rss={{ title: "Scoped personal access tokens and device login" }}>
-
-  **Deployed on October 4, 2026.**
-
-  ## Personal access tokens
-
-  The release introduces named `nap_` personal tokens with selected permissions, independent revocation, and a secret returned only once. The browser creation form defaults to 30 days; never-expiring manual tokens require an explicit selection and warning. Token creation rejects an omitted or null expires_at rather than silently issuing a permanent credential. Token and browser-session management require a logged-in browser session. These credentials do not replace `sk-` keys for billed model requests. Existing `New-Api-User` headers may remain for compatibility but do not participate in authentication.
-
-  ## Device login and migration
-
-  Device approval uses browser-only verification bound to the exact device, account/session, permissions, and expiry. Device tokens have a fixed 30-day expiry and personal business grants, without administrator/system or wallet-write permissions. A successful new login replaces only the device-token slot and the old single credential, preserving manual tokens. Existing CLI response fields remain unchanged. Legacy single access tokens have one shared retirement deadline, initialized once as 30 days later. The production deadline is **November 3, 2026 at 13:52:36 UTC** (`2026-11-03T13:52:36Z`); affected clients must sign in again rather than expect automatic conversion.
-
-  ## Small compatibility fixes
-
-  The release preserves an explicitly disabled Responses WebSocket channel setting when saved and reopened. Unchanged saved pricing expressions/overrides can be retained under the supported usage-profile narrowing conditions. When removed fields prevent a safe visual conversion, the original expression is kept rather than guessing a replacement price. This is not a new price or a claim that all charges remain equivalent.
-
-  This release does not announce model launches, paid-generation acceptance, or later moejs work.
-
-  ### Links
-
-  - [Security and keys](/en/faqs/security)
-  - [Device Code Login](/en/api-reference/account/device-login)
 
 </Update>
 
