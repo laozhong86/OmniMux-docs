@@ -176,7 +176,8 @@
                   {
                     "group": "Midjourney",
                     "pages": [
-                      "en/api-reference/image-series/models/midjourney"
+                      "en/api-reference/image-series/models/midjourney",
+                      "en/api-reference/image-series/models/mj-v8-2"
                     ],
                     "icon": "image"
                   }
@@ -708,7 +709,8 @@
                   {
                     "group": "Midjourney",
                     "pages": [
-                      "zh/api-reference/image-series/models/midjourney"
+                      "zh/api-reference/image-series/models/midjourney",
+                      "zh/api-reference/image-series/models/mj-v8-2"
                     ],
                     "icon": "image"
                   }
