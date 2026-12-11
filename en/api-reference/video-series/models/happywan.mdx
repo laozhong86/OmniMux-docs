@@ -1,0 +1,168 @@
+---
+title: "HappyWan Video Generation"
+sidebarTitle: "HappyWan Video Generation"
+description: "Call Alibaba HappyWan (happywan) all-in-one video generation via POST /v1/video/generations on OmniMux with 480P/720P/1080P per-second tiers, 2-45s or auto duration, frame control, multimodal references, video edit, and video extend."
+api: "POST https://api.omnimux.ai/v1/video/generations"
+---
+
+- Create: `POST /v1/video/generations` with `model` set to `happywan`
+- Async: poll [Video task](/en/api-reference/tasks/video-task) with returned `task_id`
+- All-in-one video generation (Standard): supports `text_to_video`, `first_frame`, `end_frame`, `first_last_frame`, `video_multi_ref`, `video_edit`, and `video_extend`
+- Supports `480P` / `720P` / `1080P` resolutions (default `1080P`), `2`–`45`s integer duration or `-1` auto duration, and synchronized audio via `generate_audio` / `audio` (default `true`, same rate on or off)
+- Persist output URLs promptly (upstream links may expire)
+
+## Identity
+
+| Field | Value |
+| --- | --- |
+| Series | Video series |
+| Brand | Wan |
+| model | `happywan` |
+| Billing unit | Per second |
+
+## Supported Modes
+
+| Mode (`operation`) | Input Requirements | Aspect Ratio & Limits |
+| --- | --- | --- |
+| `text_to_video` | `prompt` | `adaptive` (default), `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16` |
+| `first_frame` | `prompt` + first frame image | Fixed `adaptive` (single image `<= 30 MB`) |
+| `end_frame` | `prompt` + last frame image (`image_with_roles` with `last` / `last_frame`) | `adaptive` (default), `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16` |
+| `first_last_frame` | `prompt` + first and last frame images | Fixed `adaptive` (each image `<= 30 MB`) |
+| `video_multi_ref` | `prompt` + reference images / videos / audios | Up to 50 images (`<= 30 MB` each), 10 videos (`<= 200 MB` each, `<= 45s` total), 10 audios (`<= 15 MB` each, `<= 45s` total), `<= 70` total items |
+| `video_edit` | `prompt` + source video (`video_urls`) | Fixed `adaptive`, `duration` fixed at `-1` (defaults to `-1` when omitted), `omni_reference_task_type: "edit"` |
+| `video_extend` | `prompt` + source video (`video_urls`, no image or audio inputs) | Fixed `adaptive`, `duration` `2`–`45`s or `-1`, `omni_reference_task_type: "extend"` |
+
+## Endpoint
+
+| Method | Path |
+| --- | --- |
+| `POST` | `/v1/video/generations` |
+| `GET` | `/v1/video/generations/{task_id}` |
+
+Base URL: `https://api.omnimux.ai`
+
+## Authorizations
+
+| Name | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `Authorization` | header | string | yes | `Bearer sk-...` (API key) |
+
+## Body
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `model` | string | yes | Must be `happywan` |
+| `prompt` | string | conditional | Prompt text up to `20,000` chars (reference items via `图1`, `视频1`, `音频1`) |
+| `resolution` | string | no | Output tier: `480P`, `720P`, or `1080P` (default `1080P`) |
+| `duration` | integer | no | Output seconds (`2`–`45` integer or `-1` auto; `video_edit` accepts only `-1` or omitted) |
+| `seconds` | string | no | OpenAI-compatible string duration (e.g. `"5"`); alternative to `duration` |
+| `aspect_ratio` / `size` | string | no | `adaptive` (default), `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16` (fixed `adaptive` for `first_frame`, `first_last_frame`, `video_edit`, `video_extend`) |
+| `generate_audio` / `audio` | boolean | no | Generate synchronized audio track, default `true` (no surcharge) |
+| `operation` | string | no | Explicit mode name; pass `video_multi_ref`, `video_edit`, or `video_extend` when supplying reference videos |
+| `omni_reference_task_type` | string | no | Multimodal subtype: `auto` (default), `reference`, `edit`, or `extend` |
+| `generation_type` | string | no | Role assignment for `image_urls`: `frame` or `reference` (set `reference` for image-only references) |
+| `image_with_roles` | array | no | Role-tagged images (`url` + `role`: `first`/`first_frame`, `last`/`last_frame`, `reference`/`reference_image`) |
+| `image_urls` | array | no | Image URL list (JPEG/JPG/PNG/BMP/WEBP/HEIC/HEIF/TIFF/GIF, `<= 30 MB` each) |
+| `video_urls` | array | no | Video URL list (MP4/QuickTime, `2`–`45s` per clip, `<= 45s` combined, `<= 200 MB` each) |
+| `audio_urls` / `audio_url` | array / string | no | Audio URL list (WAV/MP3, `2`–`45s` per clip, `<= 45s` combined, `<= 15 MB` each) |
+| `return_last_frame` | boolean | no | Return final frame image when supported, default `false` |
+| `watermark` | boolean | no | Add watermark to output video, default `false` |
+
+- `output_format` only allows `mp4`; `file_url`, `link_url`, `prompt_extend`, `draft`, `draft_task_id`, and `seed` values other than `-1` are rejected (`400`).
+
+## Billing
+
+Charged by **(output video duration + total input video duration)** multiplied by the output resolution rate (image and audio inputs are free, audio toggle carries no surcharge, failed tasks are refunded automatically):
+
+| Resolution Tier | Rate (USD / second) | Notes |
+| --- | --- | --- |
+| `480P` | **$0.05/second** | `0.25x` of default tier |
+| `720P` | **$0.10/second** | `0.5x` of default tier |
+| `1080P` (default) | **$0.20/second** | `1.0x` default when `resolution` is omitted |
+
+- Requests omitting `duration` or passing `-1` (including `video_edit`) pre-authorize the maximum duration hold (`45s` output, plus `45s` when input video is supplied); final platform quotes remain authoritative.
+
+## Response
+
+### 200 (create)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `task_id` | string | Task id for polling |
+| `status` | string | e.g. `pending` / `processing` / `completed` |
+
+See [Video task](/en/api-reference/tasks/video-task). Errors: right rail and [Error codes](/en/faqs/connection-usage).
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL (text-to-video)
+curl --request POST \
+  --url https://api.omnimux.ai/v1/video/generations \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "model": "happywan",
+  "prompt": "A kitten runs across a moonlit roof as city lights glow in the distance",
+  "resolution": "720P",
+  "duration": 5,
+  "aspect_ratio": "16:9",
+  "generate_audio": true
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "task_id": "task_01HXYZABCDEF",
+  "status": "queued"
+}
+```
+
+```json 400
+{
+  "error": { "message": "Invalid request", "type": "invalid_request_error", "code": "bad_request" }
+}
+```
+
+```json 401
+{
+  "error": { "message": "Invalid token", "type": "authentication_error", "code": "unauthorized" }
+}
+```
+
+```json 402
+{
+  "error": {
+    "message": "Insufficient quota. Please top up your account.",
+    "type": "insufficient_quota",
+    "code": "insufficient_quota"
+  }
+}
+```
+
+```json 403
+{
+  "error": { "message": "Model not allowed", "type": "permission_error", "code": "forbidden" }
+}
+```
+
+```json 429
+{
+  "error": { "message": "Rate limit exceeded", "type": "rate_limit_error", "code": "rate_limit_exceeded" }
+}
+```
+
+```json 500
+{
+  "error": { "message": "Internal server error", "type": "server_error", "code": "internal_error" }
+}
+```
+
+</ResponseExample>
+
+</Panel>

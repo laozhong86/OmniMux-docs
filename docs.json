@@ -278,7 +278,8 @@
                   {
                     "group": "Wan",
                     "pages": [
-                      "en/api-reference/video-series/models/wan-3.0"
+                      "en/api-reference/video-series/models/wan-3.0",
+                      "en/api-reference/video-series/models/happywan"
                     ],
                     "icon": "video"
                   },
@@ -811,7 +812,8 @@
                   {
                     "group": "Wan",
                     "pages": [
-                      "zh/api-reference/video-series/models/wan-3.0"
+                      "zh/api-reference/video-series/models/wan-3.0",
+                      "zh/api-reference/video-series/models/happywan"
                     ],
                     "icon": "video"
                   },

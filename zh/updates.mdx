@@ -9,6 +9,27 @@ rss: true
 
 分页：**第 1 页** · [第 2 页](/zh/updates/page-2)
 
+<a id="2026-12-11-happywan"></a>
+
+<Update label="2026 年 12 月 11 日" tags={["新模型", "视频"]} rss={{ title: "HappyWan（happywan）全能视频生成上线" }}>
+
+  ## HappyWan
+
+  新增上线 **HappyWan**（公开模型 ID `happywan`）。
+
+  - **Model ID**：`happywan`
+  - **接口路径**：`POST /v1/video/generations` 与 `GET /v1/video/generations/{task_id}`
+  - **核心能力**：支持 `text_to_video`、`first_frame`、`end_frame`、`first_last_frame`、`video_multi_ref`、`video_edit` 与 `video_extend` 共 7 种模式，支持 `2`–`45` 秒整数时长与 `-1` 自动时长、原生有声输出（开关音轨同价）
+  - **分档计费**：按输出分辨率与输入输出视频总时长计费，`480P` **$0.05/秒**、`720P` **$0.10/秒**、`1080P` **$0.20/秒**（默认 `1080P`，失败任务全额自动退费）
+
+  完整参数与素材规格请参阅 [HappyWan 视频生成文档](/zh/api-reference/video-series/models/happywan)。
+
+  ### 链接
+
+  - [HappyWan 视频生成文档](/zh/api-reference/video-series/models/happywan)
+
+</Update>
+
 <a id="2026-12-09-mj-v8-2"></a>
 
 <Update label="2026 年 12 月 9 日" tags={["新模型", "图像"]} rss={{ title: "Midjourney 8.2 文生图上线" }}>
@@ -1061,32 +1082,6 @@ rss: true
   ### 链接
 
   - [Nano Banana 2](/zh/api-reference/image-series/models/gemini-3.1-flash-image)
-
-</Update>
-
-<a id="2026-10-05-batch4-moejs-auth"></a>
-
-<Update label="2026 年 10 月 5 日" tags={["平台"]} rss={{ title: "个人令牌权限动态调整与 MoeJS 任务插件引擎" }}>
-
-  **已于 2026 年 10 月 5 日部署。**
-
-  ## 个人访问令牌动态调整
-
-  个人访问令牌（`nap_`）现已支持名称修改与权限矩阵更新（`PATCH /api/user/access_tokens/:id`）。纯名称修改无需额外验证；调整令牌权限时，必须通过与该令牌 ID 及新权限集合严格绑定的二次安全验证，杜绝证明重放攻击。控制台安全设置中的权限矩阵提供按个人（Personal）与管理（Administration）分类的分组折叠面板，支持一键全部选择与语义切换按钮交互。
-
-  ## MoeJS 任务插件引擎升级
-
-  JavaScript 任务插件执行引擎全面由 Sobek 迁移至 `github.com/Calcium-Ion/moejs v0.1.0-alpha.3`。新引擎消除了反射包装开销，实现主机数据的零拷贝高效传输与原生 JSON 状态直通，并在沙箱内严格禁止动态 `eval` 与 `Function` 构造函数，杜绝任意代码执行风险。
-
-  ## 控制台与网关体验优化
-
-  - **渠道管理**：渠道列表顶部新增独立的手动表格刷新按钮，与 5 秒自动刷新机制互补；优化了自动禁用状态提示框的文字换行排版。
-  - **任务插件**：豆包 Ark 任务插件更新，支持 Seedream 5.0 Flash 图像生成与各模型分档阶梯定价。
-  - **协议转换**：完善 Responses 协议中自定义工具定义向 Chat Completions、Claude Messages 与 Gemini Chat 上游代理时的完整透传。
-
-  ### 链接
-
-  - [安全与密钥](/zh/faqs/security)
 
 </Update>
 
