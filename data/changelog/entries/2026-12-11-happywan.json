@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-11-happywan",
+  "published_at": "2026-12-11",
+  "rank": 0,
+  "type": "model_launch",
+  "modality": [
+    "video"
+  ],
+  "models": [
+    "happywan"
+  ],
+  "links": [
+    {
+      "label": {
+        "zh": "HappyWan 视频生成文档",
+        "en": "HappyWan Video API Reference"
+      },
+      "href": {
+        "zh": "/zh/api-reference/video-series/models/happywan",
+        "en": "/en/api-reference/video-series/models/happywan"
+      }
+    }
+  ],
+  "title": {
+    "zh": "HappyWan（happywan）全能视频生成上线",
+    "en": "HappyWan (happywan) all-in-one video generation is live"
+  },
+  "summary": {
+    "zh": "新增上线 Alibaba HappyWan（公开模型 ID `happywan`），支持文生、首尾帧、全模态参考、视频编辑与视频延长，按 `480P` $0.05/s、`720P` $0.10/s、`1080P` $0.20/s 计费。",
+    "en": "Launched Alibaba HappyWan (`happywan`) on POST /v1/video/generations with text, frame control, multimodal references, video edit, and video extend at $0.05/s (480P), $0.10/s (720P), and $0.20/s (1080P)."
+  },
+  "body": {
+    "zh": "## HappyWan\n\n新增上线 **HappyWan**（公开模型 ID `happywan`）。\n\n- **Model ID**：`happywan`\n- **接口路径**：`POST /v1/video/generations` 与 `GET /v1/video/generations/{task_id}`\n- **核心能力**：支持 `text_to_video`、`first_frame`、`end_frame`、`first_last_frame`、`video_multi_ref`、`video_edit` 与 `video_extend` 共 7 种模式，支持 `2`–`45` 秒整数时长与 `-1` 自动时长、原生有声输出（开关音轨同价）\n- **分档计费**：按输出分辨率与输入输出视频总时长计费，`480P` **$0.05/秒**、`720P` **$0.10/秒**、`1080P` **$0.20/秒**（默认 `1080P`，失败任务全额自动退费）\n\n完整参数与素材规格请参阅 [HappyWan 视频生成文档](/zh/api-reference/video-series/models/happywan)。",
+    "en": "## HappyWan\n\nLaunched **HappyWan** under public model ID `happywan`.\n\n- **Model ID**: `happywan`\n- **Endpoint**: `POST /v1/video/generations` and `GET /v1/video/generations/{task_id}`\n- **Capabilities**: Supports 7 operations (`text_to_video`, `first_frame`, `end_frame`, `first_last_frame`, `video_multi_ref`, `video_edit`, `video_extend`), `2`–`45`s or `-1` auto duration, and synchronized audio generation at no extra charge\n- **Tiered Pricing**: Billed per second on `(input_video_duration + output_video_duration)` at **$0.05/s** (`480P`), **$0.10/s** (`720P`), and **$0.20/s** (`1080P`, default); failed tasks are automatically refunded in full\n\nSee the [HappyWan Video API Reference](/en/api-reference/video-series/models/happywan) for full parameters and media limits."
+  },
+  "tags": [
+    "video",
+    "alibaba",
+    "wan",
+    "happywan"
+  ]
+}

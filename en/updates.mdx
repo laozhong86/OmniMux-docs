@@ -9,6 +9,27 @@ Stay up to date with OmniMux gateway model launches and platform changes. The fu
 
 Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
+<a id="2026-12-11-happywan"></a>
+
+<Update label="December 11, 2026" tags={["New models", "Video"]} rss={{ title: "HappyWan (happywan) all-in-one video generation is live" }}>
+
+  ## HappyWan
+
+  Launched **HappyWan** under public model ID `happywan`.
+
+  - **Model ID**: `happywan`
+  - **Endpoint**: `POST /v1/video/generations` and `GET /v1/video/generations/{task_id}`
+  - **Capabilities**: Supports 7 operations (`text_to_video`, `first_frame`, `end_frame`, `first_last_frame`, `video_multi_ref`, `video_edit`, `video_extend`), `2`–`45`s or `-1` auto duration, and synchronized audio generation at no extra charge
+  - **Tiered Pricing**: Billed per second on `(input_video_duration + output_video_duration)` at **$0.05/s** (`480P`), **$0.10/s** (`720P`), and **$0.20/s** (`1080P`, default); failed tasks are automatically refunded in full
+
+  See the [HappyWan Video API Reference](/en/api-reference/video-series/models/happywan) for full parameters and media limits.
+
+  ### Links
+
+  - [HappyWan Video API Reference](/en/api-reference/video-series/models/happywan)
+
+</Update>
+
 <a id="2026-12-09-mj-v8-2"></a>
 
 <Update label="December 9, 2026" tags={["New models", "Image"]} rss={{ title: "Midjourney 8.2 text-to-image is live" }}>
@@ -1061,32 +1082,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
   ### Links
 
   - [Nano Banana 2](/en/api-reference/image-series/models/gemini-3.1-flash-image)
-
-</Update>
-
-<a id="2026-10-05-batch4-moejs-auth"></a>
-
-<Update label="October 5, 2026" tags={["Platform"]} rss={{ title: "Scoped personal access token editing and MoeJS plugin engine" }}>
-
-  **Deployed on October 5, 2026.**
-
-  ## Scoped personal access token editing
-
-  Personal access tokens (`nap_`) now support editing names and updating granted permissions via `PATCH /api/user/access_tokens/:id`. Renaming a token does not require verification. Updating the permission grant requires step-up security verification bound to the token ID and the exact new normalized permissions set, preventing proof replay attacks. The permission matrix in the dashboard UI provides categorized collapsible groups (Personal and Administration) with granular toggle buttons.
-
-  ## MoeJS task plugin engine upgrade
-
-  The JavaScript task plugin execution engine has been migrated from Sobek to `github.com/Calcium-Ion/moejs v0.1.0-alpha.3`. The upgraded runtime eliminates reflection-based overhead, provides zero-copy host value transmission, passes raw JSON protocol states directly to handlers, and strictly prohibits dynamic `eval` and `Function` constructors to prevent arbitrary code execution.
-
-  ## Console and gateway enhancements
-
-  - **Channels management**: Added a dedicated table refresh button alongside the 5-second automatic refresh mechanism, and resolved status tooltip text wrapping issues.
-  - **Task plugins**: Doubao Ark task plugin updated to support Seedream 5.0 Flash with per-model tiered pricing definitions.
-  - **Relay conversion**: Preserved custom tools in OpenAI Responses format when proxying to Chat Completions, Claude Messages, and Gemini Chat backends.
-
-  ### Links
-
-  - [Security and keys](/en/faqs/security)
 
 </Update>
 
