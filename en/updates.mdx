@@ -9,6 +9,26 @@ Stay up to date with OmniMux gateway model launches and platform changes. The fu
 
 Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
+<a id="2026-12-13-happywan-series"></a>
+
+<Update label="December 13, 2026" tags={["New models", "Video"]} rss={{ title: "HappyWan economy tiers and HappyWan Task per-request video generation are live" }}>
+
+  ## HappyWan Task & Economy Tiers
+
+  Launched two HappyWan OpenAI `/v1/videos` options:
+
+  - **HappyWan Task (`happywan-task`)**: Flat per-request billing by output tier (`480P` **$1.176471**, `720P` **$2.205882**, `1080P` **$3.676471** per request) for `text_to_video`, `first_frame`, `first_last_frame`, and `video_multi_ref` with `4`–`45`s integer duration and automatic tier routing by `resolution`.
+  - **HappyWan Economy Groups (`happywan`)**: Alongside `default`, added `happywan-480p` (**$0.042017/s**), `happywan-720p` (**$0.052521/s**), and `happywan-1080p` (**$0.121849/s**).
+
+  See [HappyWan](/en/api-reference/video-series/models/happywan) and [HappyWan Task](/en/api-reference/video-series/models/happywan-task) for full specifications.
+
+  ### Links
+
+  - [HappyWan Video API Reference](/en/api-reference/video-series/models/happywan)
+  - [HappyWan Task API Reference](/en/api-reference/video-series/models/happywan-task)
+
+</Update>
+
 <a id="2026-12-11-happywan"></a>
 
 <Update label="December 11, 2026" tags={["New models", "Video"]} rss={{ title: "HappyWan (happywan) all-in-one video generation is live" }}>
@@ -1060,28 +1080,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
   ### Links
 
   - [Features and compatibility](/en/faqs/features)
-
-</Update>
-
-<a id="2026-10-05-nanobanana-2"></a>
-
-<Update label="October 5, 2026" tags={["New models", "Image"]} rss={{ title: "Google Nano Banana 2 & 2 Lite Models" }}>
-
-  ## Google Nano Banana 2 Series
-
-  Google official Nano Banana 2 series image generation models are now live on OmniMux.
-
-  ### Model Details
-
-  - **Nano Banana 2 (Standard):** `gemini-3.1-flash-image` ($0.067 / image at 1K)
-  - **Nano Banana 2 Lite (Economy):** `gemini-3.1-flash-lite-image` ($0.0336 / image at 1K)
-  - **Endpoint:** `POST /v1/images/generations`
-
-  High-speed generation with up to 4K resolution support and multi-aspect-ratio outputs.
-
-  ### Links
-
-  - [Nano Banana 2](/en/api-reference/image-series/models/gemini-3.1-flash-image)
 
 </Update>
 

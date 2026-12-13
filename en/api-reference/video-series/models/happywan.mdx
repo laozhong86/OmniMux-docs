@@ -82,6 +82,18 @@ Charged by **(output video duration + total input video duration)** multiplied b
 
 - Requests omitting `duration` or passing `-1` (including `video_edit`) pre-authorize the maximum duration hold (`45s` output, plus `45s` when input video is supplied); final platform quotes remain authoritative.
 
+## Economy Resolution Groups (OpenAI Video Route)
+
+Alongside the `default` group, `happywan` offers three resolution-specific economy groups on `POST /v1/videos`:
+
+| Group | Resolution | Rate (USD / second) | Supported Modes |
+| --- | --- | --- | --- |
+| `happywan-480p` | `480P` | **$0.042017/second** | `text_to_video` / `first_frame` / `first_last_frame` / `video_multi_ref` |
+| `happywan-720p` | `720P` | **$0.052521/second** | Same as above |
+| `happywan-1080p` | `1080P` | **$0.121849/second** | Same as above |
+
+- Economy groups accept `4`–`45`s integer duration, up to `50` reference images and `10` reference audios (no reference video input), and include native audio without a `generate_audio` switch. `text_to_video` and `video_multi_ref` support `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, and `9:16`, while frame-guided modes follow the input frame aspect ratio. Target a tier group via the `X-Omnimux-Group` header; for flat per-request pricing, use `happywan-task`.
+
 ## Response
 
 ### 200 (create)

@@ -2,9 +2,63 @@
   "schema_version": 1,
   "page": 1,
   "page_size": 50,
-  "total": 97,
+  "total": 98,
   "total_pages": 2,
   "items": [
+    {
+      "id": "2026-12-13-happywan-series",
+      "published_at": "2026-12-13",
+      "type": "model_launch",
+      "modality": [
+        "video"
+      ],
+      "title": {
+        "zh": "HappyWan 经济分档与 HappyWan Task 按次视频生成上线",
+        "en": "HappyWan economy tiers and HappyWan Task per-request video generation are live"
+      },
+      "summary": {
+        "zh": "上线按次计费模型 `happywan-task`（480P $1.176471/次、720P $2.205882/次、1080P $3.676471/次），并为 `happywan` 新增 OpenAI `/v1/videos` 经济分组（$0.042017 / $0.052521 / $0.121849 每秒）。",
+        "en": "Launched per-request model `happywan-task` ($1.176471 / $2.205882 / $3.676471 per request) and added resolution-tier economy groups (`happywan-480p`, `happywan-720p`, `happywan-1080p`) on `happywan` ($0.042017 / $0.052521 / $0.121849 per second)."
+      },
+      "models": [
+        "happywan",
+        "happywan-task"
+      ],
+      "tags": [
+        "video",
+        "alibaba",
+        "wan",
+        "happywan",
+        "happywan-task"
+      ],
+      "links": [
+        {
+          "label": {
+            "zh": "HappyWan 视频生成文档",
+            "en": "HappyWan Video API Reference"
+          },
+          "href": {
+            "zh": "/zh/api-reference/video-series/models/happywan",
+            "en": "/en/api-reference/video-series/models/happywan"
+          }
+        },
+        {
+          "label": {
+            "zh": "HappyWan Task 按次文档",
+            "en": "HappyWan Task API Reference"
+          },
+          "href": {
+            "zh": "/zh/api-reference/video-series/models/happywan-task",
+            "en": "/en/api-reference/video-series/models/happywan-task"
+          }
+        }
+      ],
+      "body": {
+        "zh": "## HappyWan Task 与经济分档\n\n本次上线两类 HappyWan OpenAI 视频生成接入能力：\n\n- **HappyWan Task（`happywan-task`）**：按输出分辨率固定单价按次结算（`480P` **$1.176471/次**、`720P` **$2.205882/次**、`1080P` **$3.676471/次**），支持 `4`–`45` 秒整数时长、文生/首帧/首尾帧/参考图音 4 模式，支持按 `resolution` 自动路由分组。\n- **HappyWan 经济分档（`happywan`）**：在保留 `default` 原生能力的同时，新增 `happywan-480p`（**$0.042017/秒**）、`happywan-720p`（**$0.052521/秒**）、`happywan-1080p`（**$0.121849/秒**）三个 OpenAI `/v1/videos` 分组。\n\n详情请参阅 [HappyWan 文档](/zh/api-reference/video-series/models/happywan) 与 [HappyWan Task 文档](/zh/api-reference/video-series/models/happywan-task)。",
+        "en": "## HappyWan Task & Economy Tiers\n\nLaunched two HappyWan OpenAI `/v1/videos` options:\n\n- **HappyWan Task (`happywan-task`)**: Flat per-request billing by output tier (`480P` **$1.176471**, `720P` **$2.205882**, `1080P` **$3.676471** per request) for `text_to_video`, `first_frame`, `first_last_frame`, and `video_multi_ref` with `4`–`45`s integer duration and automatic tier routing by `resolution`.\n- **HappyWan Economy Groups (`happywan`)**: Alongside `default`, added `happywan-480p` (**$0.042017/s**), `happywan-720p` (**$0.052521/s**), and `happywan-1080p` (**$0.121849/s**).\n\nSee [HappyWan](/en/api-reference/video-series/models/happywan) and [HappyWan Task](/en/api-reference/video-series/models/happywan-task) for full specifications."
+      },
+      "schema_version": 1
+    },
     {
       "id": "2026-12-11-happywan",
       "published_at": "2026-12-11",
@@ -2169,47 +2223,6 @@
       "body": {
         "en": "Create influencer accepts one optional JPEG, PNG or WebP style-reference image, up to 5 MiB (5,242,880 bytes). This limit belongs to the website flow, not to public image-generation APIs.\n\nThe image guides silhouette, styling, colors, clothing and mood; it does not lock identity. A new character or a different person is allowed. Explicit description takes priority over selected traits; selected traits take priority over image inspiration. The selected exaggeration level still applies.\n\nA reference image alone, without a description or traits, is valid. This path requests one full-body character on a plain white background without copying reference backgrounds, text or logos. Checks covering image-only input, an image with text and traits, and the same text and traits without an image all completed successfully. These results do not guarantee success on every request. Other modes, including multi-view output, are not promised.\n\nThe website uses the internal session path `/pg/influencer/sheet`, not a public gateway Bearer or `/v1` API. No public generation endpoint request shape changes.",
         "zh": "创建网红支持一张可选的 JPEG、PNG 或 WebP 风格参考图，大小不超过 5 MiB（5,242,880 字节）。这是网站流程的限制，不是公开生图接口的限制。\n\n图片用于借鉴轮廓、造型、配色、服装和整体气质，不锁定身份，允许生成新角色或不同人物。明确文字描述优先于所选特征，所选特征优先于图片参考，所选夸张程度仍然适用。\n\n只提供参考图、不填写描述或选择特征，也可以提交。这一路径要求白底单人全身图，不照搬参考图的背景、文字或标志，仅图、图片加文字及特征、同样文字及特征但不带图片的三类核验均生成成功；这不代表每次请求都保证成功。不承诺多视图等其他模式效果。\n\n网站使用内部登录会话路径 `/pg/influencer/sheet`，不是公开网关 Bearer 或 `/v1` 接口。公开生成接口的请求格式不变。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-05-nanobanana-2",
-      "published_at": "2026-10-05",
-      "type": "model_launch",
-      "modality": [
-        "image"
-      ],
-      "title": {
-        "en": "Google Nano Banana 2 & 2 Lite Models",
-        "zh": "Google Nano Banana 2 与 2 Lite 生图模型上线"
-      },
-      "summary": {
-        "en": "Google official Nano Banana 2 (gemini-3.1-flash-image) and Nano Banana 2 Lite (gemini-3.1-flash-lite-image) are now available on OmniMux.",
-        "zh": "Google 官方新一代生图模型 Nano Banana 2（gemini-3.1-flash-image）与 Nano Banana 2 Lite（gemini-3.1-flash-lite-image）已正式上线 OmniMux。"
-      },
-      "models": [
-        "gemini-3.1-flash-image",
-        "gemini-3.1-flash-lite-image"
-      ],
-      "tags": [
-        "image",
-        "google"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "Nano Banana 2",
-            "zh": "Nano Banana 2"
-          },
-          "href": {
-            "en": "/en/api-reference/image-series/models/gemini-3.1-flash-image",
-            "zh": "/zh/api-reference/image-series/models/gemini-3.1-flash-image"
-          }
-        }
-      ],
-      "body": {
-        "en": "## Google Nano Banana 2 Series\n\nGoogle official Nano Banana 2 series image generation models are now live on OmniMux.\n\n### Model Details\n\n- **Nano Banana 2 (Standard):** `gemini-3.1-flash-image` ($0.067 / image at 1K)\n- **Nano Banana 2 Lite (Economy):** `gemini-3.1-flash-lite-image` ($0.0336 / image at 1K)\n- **Endpoint:** `POST /v1/images/generations`\n\nHigh-speed generation with up to 4K resolution support and multi-aspect-ratio outputs.",
-        "zh": "## Google Nano Banana 2 系列生图模型\n\nGoogle 官方新一代 Nano Banana 2 系列生图模型已正式在 OmniMux 上线。\n\n### 模型规格\n\n- **Nano Banana 2 稳定版：** `gemini-3.1-flash-image`（官方 1K 基准价 $0.067/张）\n- **Nano Banana 2 Lite 低价跑量版：** `gemini-3.1-flash-lite-image`（官方 1K 基准价 $0.0336/张）\n- **调用端点：** `POST /v1/images/generations`\n\n支持极速超清出图与多种自由长宽比。"
       },
       "schema_version": 1
     }

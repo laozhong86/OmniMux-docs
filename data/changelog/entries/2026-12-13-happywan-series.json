@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-13-happywan-series",
+  "published_at": "2026-12-13",
+  "rank": 0,
+  "type": "model_launch",
+  "modality": [
+    "video"
+  ],
+  "models": [
+    "happywan",
+    "happywan-task"
+  ],
+  "links": [
+    {
+      "label": {
+        "zh": "HappyWan 视频生成文档",
+        "en": "HappyWan Video API Reference"
+      },
+      "href": {
+        "zh": "/zh/api-reference/video-series/models/happywan",
+        "en": "/en/api-reference/video-series/models/happywan"
+      }
+    },
+    {
+      "label": {
+        "zh": "HappyWan Task 按次文档",
+        "en": "HappyWan Task API Reference"
+      },
+      "href": {
+        "zh": "/zh/api-reference/video-series/models/happywan-task",
+        "en": "/en/api-reference/video-series/models/happywan-task"
+      }
+    }
+  ],
+  "title": {
+    "zh": "HappyWan 经济分档与 HappyWan Task 按次视频生成上线",
+    "en": "HappyWan economy tiers and HappyWan Task per-request video generation are live"
+  },
+  "summary": {
+    "zh": "上线按次计费模型 `happywan-task`（480P $1.176471/次、720P $2.205882/次、1080P $3.676471/次），并为 `happywan` 新增 OpenAI `/v1/videos` 经济分组（$0.042017 / $0.052521 / $0.121849 每秒）。",
+    "en": "Launched per-request model `happywan-task` ($1.176471 / $2.205882 / $3.676471 per request) and added resolution-tier economy groups (`happywan-480p`, `happywan-720p`, `happywan-1080p`) on `happywan` ($0.042017 / $0.052521 / $0.121849 per second)."
+  },
+  "body": {
+    "zh": "## HappyWan Task 与经济分档\n\n本次上线两类 HappyWan OpenAI 视频生成接入能力：\n\n- **HappyWan Task（`happywan-task`）**：按输出分辨率固定单价按次结算（`480P` **$1.176471/次**、`720P` **$2.205882/次**、`1080P` **$3.676471/次**），支持 `4`–`45` 秒整数时长、文生/首帧/首尾帧/参考图音 4 模式，支持按 `resolution` 自动路由分组。\n- **HappyWan 经济分档（`happywan`）**：在保留 `default` 原生能力的同时，新增 `happywan-480p`（**$0.042017/秒**）、`happywan-720p`（**$0.052521/秒**）、`happywan-1080p`（**$0.121849/秒**）三个 OpenAI `/v1/videos` 分组。\n\n详情请参阅 [HappyWan 文档](/zh/api-reference/video-series/models/happywan) 与 [HappyWan Task 文档](/zh/api-reference/video-series/models/happywan-task)。",
+    "en": "## HappyWan Task & Economy Tiers\n\nLaunched two HappyWan OpenAI `/v1/videos` options:\n\n- **HappyWan Task (`happywan-task`)**: Flat per-request billing by output tier (`480P` **$1.176471**, `720P` **$2.205882**, `1080P` **$3.676471** per request) for `text_to_video`, `first_frame`, `first_last_frame`, and `video_multi_ref` with `4`–`45`s integer duration and automatic tier routing by `resolution`.\n- **HappyWan Economy Groups (`happywan`)**: Alongside `default`, added `happywan-480p` (**$0.042017/s**), `happywan-720p` (**$0.052521/s**), and `happywan-1080p` (**$0.121849/s**).\n\nSee [HappyWan](/en/api-reference/video-series/models/happywan) and [HappyWan Task](/en/api-reference/video-series/models/happywan-task) for full specifications."
+  },
+  "tags": [
+    "video",
+    "alibaba",
+    "wan",
+    "happywan",
+    "happywan-task"
+  ]
+}

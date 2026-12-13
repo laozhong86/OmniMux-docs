@@ -9,6 +9,26 @@ rss: true
 
 分页：**第 1 页** · [第 2 页](/zh/updates/page-2)
 
+<a id="2026-12-13-happywan-series"></a>
+
+<Update label="2026 年 12 月 13 日" tags={["新模型", "视频"]} rss={{ title: "HappyWan 经济分档与 HappyWan Task 按次视频生成上线" }}>
+
+  ## HappyWan Task 与经济分档
+
+  本次上线两类 HappyWan OpenAI 视频生成接入能力：
+
+  - **HappyWan Task（`happywan-task`）**：按输出分辨率固定单价按次结算（`480P` **$1.176471/次**、`720P` **$2.205882/次**、`1080P` **$3.676471/次**），支持 `4`–`45` 秒整数时长、文生/首帧/首尾帧/参考图音 4 模式，支持按 `resolution` 自动路由分组。
+  - **HappyWan 经济分档（`happywan`）**：在保留 `default` 原生能力的同时，新增 `happywan-480p`（**$0.042017/秒**）、`happywan-720p`（**$0.052521/秒**）、`happywan-1080p`（**$0.121849/秒**）三个 OpenAI `/v1/videos` 分组。
+
+  详情请参阅 [HappyWan 文档](/zh/api-reference/video-series/models/happywan) 与 [HappyWan Task 文档](/zh/api-reference/video-series/models/happywan-task)。
+
+  ### 链接
+
+  - [HappyWan 视频生成文档](/zh/api-reference/video-series/models/happywan)
+  - [HappyWan Task 按次文档](/zh/api-reference/video-series/models/happywan-task)
+
+</Update>
+
 <a id="2026-12-11-happywan"></a>
 
 <Update label="2026 年 12 月 11 日" tags={["新模型", "视频"]} rss={{ title: "HappyWan（happywan）全能视频生成上线" }}>
@@ -1060,28 +1080,6 @@ rss: true
   ### 链接
 
   - [能力与兼容性](/zh/faqs/features)
-
-</Update>
-
-<a id="2026-10-05-nanobanana-2"></a>
-
-<Update label="2026 年 10 月 5 日" tags={["新模型", "图像"]} rss={{ title: "Google Nano Banana 2 与 2 Lite 生图模型上线" }}>
-
-  ## Google Nano Banana 2 系列生图模型
-
-  Google 官方新一代 Nano Banana 2 系列生图模型已正式在 OmniMux 上线。
-
-  ### 模型规格
-
-  - **Nano Banana 2 稳定版：** `gemini-3.1-flash-image`（官方 1K 基准价 $0.067/张）
-  - **Nano Banana 2 Lite 低价跑量版：** `gemini-3.1-flash-lite-image`（官方 1K 基准价 $0.0336/张）
-  - **调用端点：** `POST /v1/images/generations`
-
-  支持极速超清出图与多种自由长宽比。
-
-  ### 链接
-
-  - [Nano Banana 2](/zh/api-reference/image-series/models/gemini-3.1-flash-image)
 
 </Update>
 
