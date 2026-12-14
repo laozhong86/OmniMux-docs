@@ -19,6 +19,12 @@ openapi: "openapi/ops/chat/gpt.json POST /v1/chat/completions"
 | `gpt-5.6-luna` |
 | `gpt-5.6-sol` |
 | `gpt-5.6-terra` |
+| `gpt-6.3-astra` |
 
 
 Base URL：`https://api.omnimux.ai`
+
+## 可选推理强度与分组档位
+
+- `gpt-6.3-astra` 同时兼容 `POST /v1/chat/completions` 与 `POST /v1/responses`（上下文上限 `1,050,000` tokens，最大输出 `128,000` tokens），支持通过 `reasoning_effort` 指定 `low`、`medium`、`high`、`xhigh`、`max`。
+- 公开可选分组包括：`gpt-codex-lite`（经济档 `0.15x`）、`gpt-codex-pro`（高速档 `0.25x`）与 `gpt-standard`（标准档 `1.0x`）。

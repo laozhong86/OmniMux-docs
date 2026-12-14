@@ -2,9 +2,52 @@
   "schema_version": 1,
   "page": 1,
   "page_size": 50,
-  "total": 98,
+  "total": 99,
   "total_pages": 2,
   "items": [
+    {
+      "id": "2026-12-14-gpt-6-3-astra",
+      "published_at": "2026-12-14",
+      "type": "model_launch",
+      "modality": [
+        "text"
+      ],
+      "title": {
+        "zh": "新增 GPT 6.3 Astra 多模态推理模型与三档分组路由",
+        "en": "Added GPT 6.3 Astra Reasoning Model Across Three Public Groups"
+      },
+      "summary": {
+        "zh": "上线 gpt-6.3-astra（1.05M 上下文 / 128K 输出），兼容 Chat Completions 与 Responses 接口，提供经济档（0.15x）、高速档（0.25x）与标准档（1.0x）三个公开分组。",
+        "en": "Launched gpt-6.3-astra (1.05M context / 128K max output) across Chat Completions and Responses APIs with three public groups: gpt-codex-lite (0.15x), gpt-codex-pro (0.25x), and gpt-standard (1.0x)."
+      },
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "tags": [
+        "gpt",
+        "openai",
+        "reasoning",
+        "chat",
+        "text"
+      ],
+      "links": [
+        {
+          "label": {
+            "zh": "GPT 接口文档",
+            "en": "GPT API Reference"
+          },
+          "href": {
+            "zh": "/zh/api-reference/text-series/gpt/complete",
+            "en": "/en/api-reference/text-series/gpt/complete"
+          }
+        }
+      ],
+      "body": {
+        "zh": "新增上线 `gpt-6.3-astra` 推理与多模态文本生成模型，支持文本、图像与音频输入，总上下文窗口 `1,050,000` tokens（最大输入 `922,000`、最大输出 `128,000`）。\n\n- **兼容接口**：支持 `POST /v1/chat/completions` 与 `POST /v1/responses`，支持 `low`、`medium`、`high`、`xhigh`、`max` 五档推理强度。\n- **标准基准价（每百万 Tokens，USD）**：输入 `<= 272K` 为输入 `$8.00` / 输出 `$40.00` / 缓存读取 `$0.40` / 缓存写入（30m）`$10.00`；输入超过 `272K` 后整请求应用长上下文费率（输入 `$16.00` / 输出 `$60.00` / 缓存读取 `$0.80` / 缓存写入 `$20.00`）。\n- **公开分组与倍率**：`gpt-codex-lite`（GPT 经济档，`0.15x`）、`gpt-codex-pro`（GPT 高速档，`0.25x`）与 `gpt-standard`（GPT 标准档，`1.0x`）。\n\n详见 [GPT 接口文档](/zh/api-reference/text-series/gpt/complete)。",
+        "en": "Launched `gpt-6.3-astra` for complex coding, visual design, and multi-step reasoning with text, image, and audio inputs (`1,050,000` context window, `922,000` max input, `128,000` max output tokens).\n\n- **Endpoints & Reasoning**: Supports `POST /v1/chat/completions` and `POST /v1/responses` with `low`, `medium`, `high`, `xhigh`, and `max` reasoning effort levels.\n- **Official Standard Baseline (per 1M tokens, USD)**: Up to `272K` input tokens: `$8.00` input / `$40.00` output / `$0.40` cached input / `$10.00` cache write (30m). Requests exceeding `272K` input tokens bill at long-context rates (`$16.00` / `$60.00` / `$0.80` / `$20.00`).\n- **Public Routing Groups**: `gpt-codex-lite` (`0.15x`), `gpt-codex-pro` (`0.25x`), and `gpt-standard` (`1.0x`).\n\nSee the [GPT API Reference](/en/api-reference/text-series/gpt/complete) for full usage details."
+      },
+      "schema_version": 1
+    },
     {
       "id": "2026-12-13-happywan-series",
       "published_at": "2026-12-13",
@@ -2188,41 +2231,6 @@
       "body": {
         "en": "The checks are scoped to reference-video preparation in the character workbench, not all generic video API requests. The workbench checks the complete actual media for a duration of 4 to 30 seconds, without trimming an overlong video or audio tail or speeding it up. Submitted integer duration must match the rounded actual media duration; an explicit aspect ratio must match the displayed frame.\n\nThe intake ceiling remains 100 MiB (104857600 bytes), not a verified limit shared by every supplier option. Complete supplier input contracts remain unverified. Valid small files do not require compression; automatic compression is not enabled.\n\nGeneration uses a copy of the same validated video bytes without transcoding and keeps the complete embedded audio. A separate optional audio reference is attached only for a fully extractable reference of at most 15 seconds; longer references are not replaced with shortened audio. Original-sound reproduction is not guaranteed.\n\nMedia-preparation rejection precedes generation billing. Safe 400/408/503 preparation errors distinguish invalid media, mismatched submitted fields, cancellation or timeout, and temporary unavailability without reflecting signed URLs or raw diagnostics. This does not promise free failures after generation submission.\n\nUploads keep the original filename, including spaces or `#`, without requiring you to rename a valid file. Upload and preparation errors show the safe reason returned by the service rather than automatically suggesting a smaller file. If the actual duration exceeds 30 seconds, generation does not start and the message explains that the video will not be shortened automatically. File and media checks still apply.",
         "zh": "这些检查仅针对角色工作台的参考视频准备，不代表所有通用视频接口请求。检查完整实际媒体，严格限定 4 至 30 秒；视频或尾部音轨超长不自动裁切或加速。填写的整数时长须与实际时长四舍五入后的值一致；明确画面比例须匹配实际呈现画面。\n\n接收上限仍为 100 MiB（104857600 字节），不是各供应商选项共同验证的限制，完整供应商输入契约仍未核实。合法小文件不强制压缩，自动压缩尚未启用。\n\n生成使用已验视频的相同字节副本，不重新编码，保留完整内置音轨。仅不超过 15 秒且能完整提取的参考素材附加可选的单独音频；较长素材不替换为剪短音频。不保证生成结果完整复现原声。\n\n媒体准备拒绝在生成扣费前发生。安全的 400/408/503 准备错误区分非法媒体、填写字段不匹配、取消或超时及暂不可用，不回显签名链接或原始诊断。本条不承诺提交生成后所有失败都不收费。\n\n上传保留原始文件名，包括空格或 `#`，合法文件无需先改名。上传或准备失败时，页面优先显示服务返回的安全原因，不会一律建议换更小的文件。实际时长超过 30 秒时，生成不会开始，提示会说明视频不会自动剪短。文件和媒体检查仍然适用。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-10-influencer-style-reference",
-      "published_at": "2026-10-10",
-      "type": "capability",
-      "modality": [
-        "image"
-      ],
-      "title": {
-        "en": "Style-reference image for Create influencer",
-        "zh": "创建网红支持风格参考图"
-      },
-      "summary": {
-        "en": "Create influencer accepts one optional JPEG, PNG or WebP image up to 5 MiB as style inspiration, not an identity lock. Public generation request shapes are unchanged.",
-        "zh": "创建网红支持一张不超过 5 MiB 的可选 JPEG、PNG 或 WebP 图片，用于风格借鉴，不锁定身份。公开生成接口的请求格式不变。"
-      },
-      "models": [],
-      "tags": [],
-      "links": [
-        {
-          "label": {
-            "en": "Features and compatibility",
-            "zh": "能力与兼容性"
-          },
-          "href": {
-            "en": "/en/faqs/features",
-            "zh": "/zh/faqs/features"
-          }
-        }
-      ],
-      "body": {
-        "en": "Create influencer accepts one optional JPEG, PNG or WebP style-reference image, up to 5 MiB (5,242,880 bytes). This limit belongs to the website flow, not to public image-generation APIs.\n\nThe image guides silhouette, styling, colors, clothing and mood; it does not lock identity. A new character or a different person is allowed. Explicit description takes priority over selected traits; selected traits take priority over image inspiration. The selected exaggeration level still applies.\n\nA reference image alone, without a description or traits, is valid. This path requests one full-body character on a plain white background without copying reference backgrounds, text or logos. Checks covering image-only input, an image with text and traits, and the same text and traits without an image all completed successfully. These results do not guarantee success on every request. Other modes, including multi-view output, are not promised.\n\nThe website uses the internal session path `/pg/influencer/sheet`, not a public gateway Bearer or `/v1` API. No public generation endpoint request shape changes.",
-        "zh": "创建网红支持一张可选的 JPEG、PNG 或 WebP 风格参考图，大小不超过 5 MiB（5,242,880 字节）。这是网站流程的限制，不是公开生图接口的限制。\n\n图片用于借鉴轮廓、造型、配色、服装和整体气质，不锁定身份，允许生成新角色或不同人物。明确文字描述优先于所选特征，所选特征优先于图片参考，所选夸张程度仍然适用。\n\n只提供参考图、不填写描述或选择特征，也可以提交。这一路径要求白底单人全身图，不照搬参考图的背景、文字或标志，仅图、图片加文字及特征、同样文字及特征但不带图片的三类核验均生成成功；这不代表每次请求都保证成功。不承诺多视图等其他模式效果。\n\n网站使用内部登录会话路径 `/pg/influencer/sheet`，不是公开网关 Bearer 或 `/v1` 接口。公开生成接口的请求格式不变。"
       },
       "schema_version": 1
     }
