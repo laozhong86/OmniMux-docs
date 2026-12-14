@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-14-gpt-6-3-astra",
+  "published_at": "2026-12-14",
+  "rank": 0,
+  "type": "model_launch",
+  "modality": [
+    "text"
+  ],
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "links": [
+    {
+      "label": {
+        "zh": "GPT 接口文档",
+        "en": "GPT API Reference"
+      },
+      "href": {
+        "zh": "/zh/api-reference/text-series/gpt/complete",
+        "en": "/en/api-reference/text-series/gpt/complete"
+      }
+    }
+  ],
+  "title": {
+    "zh": "新增 GPT 6.3 Astra 多模态推理模型与三档分组路由",
+    "en": "Added GPT 6.3 Astra Reasoning Model Across Three Public Groups"
+  },
+  "summary": {
+    "zh": "上线 gpt-6.3-astra（1.05M 上下文 / 128K 输出），兼容 Chat Completions 与 Responses 接口，提供经济档（0.15x）、高速档（0.25x）与标准档（1.0x）三个公开分组。",
+    "en": "Launched gpt-6.3-astra (1.05M context / 128K max output) across Chat Completions and Responses APIs with three public groups: gpt-codex-lite (0.15x), gpt-codex-pro (0.25x), and gpt-standard (1.0x)."
+  },
+  "body": {
+    "zh": "新增上线 `gpt-6.3-astra` 推理与多模态文本生成模型，支持文本、图像与音频输入，总上下文窗口 `1,050,000` tokens（最大输入 `922,000`、最大输出 `128,000`）。\n\n- **兼容接口**：支持 `POST /v1/chat/completions` 与 `POST /v1/responses`，支持 `low`、`medium`、`high`、`xhigh`、`max` 五档推理强度。\n- **标准基准价（每百万 Tokens，USD）**：输入 `<= 272K` 为输入 `$8.00` / 输出 `$40.00` / 缓存读取 `$0.40` / 缓存写入（30m）`$10.00`；输入超过 `272K` 后整请求应用长上下文费率（输入 `$16.00` / 输出 `$60.00` / 缓存读取 `$0.80` / 缓存写入 `$20.00`）。\n- **公开分组与倍率**：`gpt-codex-lite`（GPT 经济档，`0.15x`）、`gpt-codex-pro`（GPT 高速档，`0.25x`）与 `gpt-standard`（GPT 标准档，`1.0x`）。\n\n详见 [GPT 接口文档](/zh/api-reference/text-series/gpt/complete)。",
+    "en": "Launched `gpt-6.3-astra` for complex coding, visual design, and multi-step reasoning with text, image, and audio inputs (`1,050,000` context window, `922,000` max input, `128,000` max output tokens).\n\n- **Endpoints & Reasoning**: Supports `POST /v1/chat/completions` and `POST /v1/responses` with `low`, `medium`, `high`, `xhigh`, and `max` reasoning effort levels.\n- **Official Standard Baseline (per 1M tokens, USD)**: Up to `272K` input tokens: `$8.00` input / `$40.00` output / `$0.40` cached input / `$10.00` cache write (30m). Requests exceeding `272K` input tokens bill at long-context rates (`$16.00` / `$60.00` / `$0.80` / `$20.00`).\n- **Public Routing Groups**: `gpt-codex-lite` (`0.15x`), `gpt-codex-pro` (`0.25x`), and `gpt-standard` (`1.0x`).\n\nSee the [GPT API Reference](/en/api-reference/text-series/gpt/complete) for full usage details."
+  },
+  "tags": [
+    "gpt",
+    "openai",
+    "reasoning",
+    "chat",
+    "text"
+  ]
+}

@@ -9,6 +9,24 @@ Stay up to date with OmniMux gateway model launches and platform changes. The fu
 
 Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
+<a id="2026-12-14-gpt-6-3-astra"></a>
+
+<Update label="December 14, 2026" tags={["New models", "Text"]} rss={{ title: "Added GPT 6.3 Astra Reasoning Model Across Three Public Groups" }}>
+
+  Launched `gpt-6.3-astra` for complex coding, visual design, and multi-step reasoning with text, image, and audio inputs (`1,050,000` context window, `922,000` max input, `128,000` max output tokens).
+
+  - **Endpoints & Reasoning**: Supports `POST /v1/chat/completions` and `POST /v1/responses` with `low`, `medium`, `high`, `xhigh`, and `max` reasoning effort levels.
+  - **Official Standard Baseline (per 1M tokens, USD)**: Up to `272K` input tokens: `$8.00` input / `$40.00` output / `$0.40` cached input / `$10.00` cache write (30m). Requests exceeding `272K` input tokens bill at long-context rates (`$16.00` / `$60.00` / `$0.80` / `$20.00`).
+  - **Public Routing Groups**: `gpt-codex-lite` (`0.15x`), `gpt-codex-pro` (`0.25x`), and `gpt-standard` (`1.0x`).
+
+  See the [GPT API Reference](/en/api-reference/text-series/gpt/complete) for full usage details.
+
+  ### Links
+
+  - [GPT API Reference](/en/api-reference/text-series/gpt/complete)
+
+</Update>
+
 <a id="2026-12-13-happywan-series"></a>
 
 <Update label="December 13, 2026" tags={["New models", "Video"]} rss={{ title: "HappyWan economy tiers and HappyWan Task per-request video generation are live" }}>
@@ -1062,24 +1080,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
   ### Links
 
   - [Reference-video requirements](/en/faqs/features)
-
-</Update>
-
-<a id="2026-10-10-influencer-style-reference"></a>
-
-<Update label="October 10, 2026" tags={["Improvements", "Image"]} rss={{ title: "Style-reference image for Create influencer" }}>
-
-  Create influencer accepts one optional JPEG, PNG or WebP style-reference image, up to 5 MiB (5,242,880 bytes). This limit belongs to the website flow, not to public image-generation APIs.
-
-  The image guides silhouette, styling, colors, clothing and mood; it does not lock identity. A new character or a different person is allowed. Explicit description takes priority over selected traits; selected traits take priority over image inspiration. The selected exaggeration level still applies.
-
-  A reference image alone, without a description or traits, is valid. This path requests one full-body character on a plain white background without copying reference backgrounds, text or logos. Checks covering image-only input, an image with text and traits, and the same text and traits without an image all completed successfully. These results do not guarantee success on every request. Other modes, including multi-view output, are not promised.
-
-  The website uses the internal session path `/pg/influencer/sheet`, not a public gateway Bearer or `/v1` API. No public generation endpoint request shape changes.
-
-  ### Links
-
-  - [Features and compatibility](/en/faqs/features)
 
 </Update>
 
