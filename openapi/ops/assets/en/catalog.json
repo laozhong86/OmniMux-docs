@@ -21,6 +21,9 @@
             "$ref": "#/components/parameters/Surface"
           },
           {
+            "$ref": "#/components/parameters/AppMarket"
+          },
+          {
             "$ref": "#/components/parameters/Version"
           },
           {
@@ -111,6 +114,17 @@
                           "items": {
                             "$ref": "#/components/schemas/Preset"
                           }
+                        },
+                        "markets": {
+                          "type": "array",
+                          "description": "Published language groups present in this client’s visible catalog.",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "cn",
+                              "non-cn"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -121,7 +135,8 @@
                         "collections",
                         "usages",
                         "media_types",
-                        "presets"
+                        "presets",
+                        "markets"
                       ]
                     }
                   },
@@ -163,10 +178,13 @@
       "get": {
         "operationId": "ListPublicAssets",
         "summary": "List Public Assets",
-        "description": "Search public assets by category, media type, usage, or facet.",
+        "description": "Search public assets by language group, category, media type, usage, or facet.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/MarketFilter"
           },
           {
             "$ref": "#/components/parameters/Version"
@@ -425,6 +443,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/AppMarket"
+          },
+          {
             "$ref": "#/components/parameters/Surface"
           },
           {
@@ -515,6 +536,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/AppMarket"
           },
           {
             "$ref": "#/components/parameters/Version"
@@ -698,6 +722,11 @@
         "operationId": "ResolveAssetMedia",
         "summary": "Resolve Asset Media",
         "description": "Resolve saved asset revisions and variants for the intended usage.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AppMarket"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -707,7 +736,7 @@
                 "properties": {
                   "surface": {
                     "type": "string",
-                    "description": "Client using the selected assets.",
+                    "description": "Client using the selected assets. App resolution is limited to the cn language group.",
                     "enum": [
                       "web",
                       "desktop",
@@ -1266,6 +1295,14 @@
           "meta": {
             "type": "object",
             "additionalProperties": true
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "cn",
+              "non-cn"
+            ],
+            "description": "Language group assigned during publication. Older unassigned assets are non-cn."
           }
         },
         "required": [
@@ -1284,7 +1321,8 @@
           "aspect",
           "safety",
           "origin",
-          "sort_order"
+          "sort_order",
+          "market"
         ]
       },
       "Collection": {
@@ -1418,6 +1456,18 @@
           "requested_asset_id": {
             "type": "string",
             "description": "Submitted alias. Present only when it differs from the canonical asset_id."
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "cn",
+              "non-cn"
+            ],
+            "description": "Language group assigned during publication. Older unassigned assets are non-cn."
+          },
+          "usage": {
+            "type": "string",
+            "description": "The usage requested for this reference."
           }
         },
         "required": [
@@ -1425,7 +1475,9 @@
           "revision",
           "variant",
           "url",
-          "title"
+          "title",
+          "market",
+          "usage"
         ]
       },
       "Preset": {
@@ -1677,6 +1729,31 @@
           "type": "string",
           "enum": [
             "desktop"
+          ]
+        }
+      },
+      "MarketFilter": {
+        "name": "market",
+        "in": "query",
+        "required": false,
+        "description": "Exact match on the published language group. The app surface accepts only cn. Other surfaces include both groups when omitted.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "cn",
+            "non-cn"
+          ]
+        }
+      },
+      "AppMarket": {
+        "name": "market",
+        "in": "query",
+        "required": false,
+        "description": "Optional for the app surface only. The app surface uses the cn language group by default.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "cn"
           ]
         }
       }

@@ -3927,7 +3927,7 @@
               "cli"
             ],
             "default": "cli",
-            "description": "Catalog view for validating references. Use app for the mobile-app catalog."
+            "description": "Catalog view for validating references. Select cn assets from the App catalog when using app."
           },
           "model": {
             "type": "string",

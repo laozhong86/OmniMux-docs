@@ -7,6 +7,8 @@ openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/collections"
 
 This public catalog endpoint accepts requests without account credentials.
 
+App collections include only `cn` assets. Collections with no visible entries are omitted.
+
 Items in a collection are ordered. An entry can specify a different display title or a preferred variant and usage for that collection. Fetch the asset for its revision and media details before using it. A collection with `surface=app` can have its own choices and ordering.
 
 [Get a Public Asset](/en/api-reference/account/assets/get-item)
@@ -17,7 +19,7 @@ Items in a collection are ordered. An entry can specify a different display titl
 
 ```bash cURL
 curl --request GET \
-  --url 'https://omnimux.ai/api/assets/v1/collections?surface=app'
+  --url 'https://omnimux.ai/api/assets/v1/collections?surface=app&market=cn'
 ```
 
 </RequestExample>

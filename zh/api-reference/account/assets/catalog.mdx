@@ -7,6 +7,8 @@ openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/catalog"
 
 访问公共素材接口无需账号凭据。
 
+目录发布时用 `market` 将素材分为 `cn` 和 `non-cn`，素材标题和界面译文独立维护。`markets` 列出当前消费端可见的分组。App 目录仅显示 `cn` 素材，保留有可见条目的集合，并且只返回全部引用均可解析的预设。旧版本未分组的素材归为 `non-cn`。
+
 接入素材选择器时，先获取目录。筛选使用 `categories[].id` 和 `sub_categories[].id`，显示时按语言选用 `zh` 或 `en`。`slots` 提供创作参考筛选项及可选值。分类、媒体类型和素材用途分别管理。
 
 后续请求使用相同的 `surface`。`version` 标识整套目录，在分页时随请求发送可避免混用不同版本。素材的 `revision` 标识单条素材的内容修订，解析选中素材时使用。
@@ -27,7 +29,7 @@ openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/catalog"
 
 ```bash cURL
 curl --request GET \
-  --url 'https://omnimux.ai/api/assets/v1/catalog?surface=web'
+  --url 'https://omnimux.ai/api/assets/v1/catalog?surface=app&market=cn'
 ```
 
 </RequestExample>
@@ -39,6 +41,7 @@ curl --request GET \
   "success": true,
   "data": {
     "version": "<catalog-version>",
+    "markets": ["cn"],
     "categories": [
       {
         "id": "costume",
@@ -88,7 +91,7 @@ curl --request GET \
         "id": "example-chinese-editorial",
         "title": "新中式杂志人像",
         "surfaces": [
-          "web"
+          "app"
         ],
         "framing": "half_body",
         "aspect_ratio": "3:4",

@@ -7,6 +7,8 @@ openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/catalog"
 
 This public catalog endpoint accepts requests without account credentials.
 
+The published `market` field groups assets as `cn` or `non-cn`, independently of display titles and translated labels. `markets` lists the groups visible to the requested client. The App view shows only `cn` assets, collections with visible entries, and presets whose media references can all be resolved in that view. Records from older releases without a group are treated as `non-cn`.
+
 Get the catalog first when building a picker. Use `categories[].id` and `sub_categories[].id` for filtering. Display `zh` or `en` for the current language. `slots` describes filters for creative reference pickers, with facet keys and options. Category, media type, and permitted usage are independent.
 
 Keep `surface` consistent for subsequent requests. `version` identifies the whole published directory. Pass it to paginated requests to avoid mixing releases. The item’s `revision` identifies the content of one asset and is used when resolving a selection.
@@ -27,7 +29,7 @@ Four built-in presets keep their bundled `cover_url` when the preset ID and full
 
 ```bash cURL
 curl --request GET \
-  --url 'https://omnimux.ai/api/assets/v1/catalog?surface=web'
+  --url 'https://omnimux.ai/api/assets/v1/catalog?surface=app&market=cn'
 ```
 
 </RequestExample>
@@ -39,6 +41,7 @@ curl --request GET \
   "success": true,
   "data": {
     "version": "<catalog-version>",
+    "markets": ["cn"],
     "categories": [
       {
         "id": "costume",
@@ -88,7 +91,7 @@ curl --request GET \
         "id": "example-chinese-editorial",
         "title": "New-Chinese editorial portrait",
         "surfaces": [
-          "web"
+          "app"
         ],
         "framing": "half_body",
         "aspect_ratio": "3:4",

@@ -21,6 +21,9 @@
             "$ref": "#/components/parameters/Surface"
           },
           {
+            "$ref": "#/components/parameters/AppMarket"
+          },
+          {
             "$ref": "#/components/parameters/Version"
           },
           {
@@ -111,6 +114,17 @@
                           "items": {
                             "$ref": "#/components/schemas/Preset"
                           }
+                        },
+                        "markets": {
+                          "type": "array",
+                          "description": "当前消费端可见素材所包含的语言分组。",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "cn",
+                              "non-cn"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -121,7 +135,8 @@
                         "collections",
                         "usages",
                         "media_types",
-                        "presets"
+                        "presets",
+                        "markets"
                       ]
                     }
                   },
@@ -163,10 +178,13 @@
       "get": {
         "operationId": "ListPublicAssets",
         "summary": "查询公共素材",
-        "description": "按分类、媒体类型、用途或属性查询公共素材。",
+        "description": "按语言分组、分类、媒体类型、用途或属性查询公共素材。",
         "parameters": [
           {
             "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/MarketFilter"
           },
           {
             "$ref": "#/components/parameters/Version"
@@ -425,6 +443,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/AppMarket"
+          },
+          {
             "$ref": "#/components/parameters/Surface"
           },
           {
@@ -515,6 +536,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/AppMarket"
           },
           {
             "$ref": "#/components/parameters/Version"
@@ -698,6 +722,11 @@
         "operationId": "ResolveAssetMedia",
         "summary": "解析素材媒体引用",
         "description": "按创作用途解析保存的素材修订和变体。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AppMarket"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -707,7 +736,7 @@
                 "properties": {
                   "surface": {
                     "type": "string",
-                    "description": "使用素材的消费端。",
+                    "description": "使用素材的消费端。App 仅可解析 cn 语言分组的素材。",
                     "enum": [
                       "web",
                       "desktop",
@@ -1266,6 +1295,14 @@
           "meta": {
             "type": "object",
             "additionalProperties": true
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "cn",
+              "non-cn"
+            ],
+            "description": "发布时指定的语言分组。缺少分组的旧素材归为 non-cn。"
           }
         },
         "required": [
@@ -1284,7 +1321,8 @@
           "aspect",
           "safety",
           "origin",
-          "sort_order"
+          "sort_order",
+          "market"
         ]
       },
       "Collection": {
@@ -1418,6 +1456,18 @@
           "requested_asset_id": {
             "type": "string",
             "description": "请求中提交的别名，仅当它与规范 asset_id 不同时返回。"
+          },
+          "market": {
+            "type": "string",
+            "enum": [
+              "cn",
+              "non-cn"
+            ],
+            "description": "发布时指定的语言分组。缺少分组的旧素材归为 non-cn。"
+          },
+          "usage": {
+            "type": "string",
+            "description": "本条引用请求的素材用途。"
           }
         },
         "required": [
@@ -1425,7 +1475,9 @@
           "revision",
           "variant",
           "url",
-          "title"
+          "title",
+          "market",
+          "usage"
         ]
       },
       "Preset": {
@@ -1677,6 +1729,31 @@
           "type": "string",
           "enum": [
             "desktop"
+          ]
+        }
+      },
+      "MarketFilter": {
+        "name": "market",
+        "in": "query",
+        "required": false,
+        "description": "按发布时指定的语言分组精确筛选。App 仅接受 cn。其他消费端省略此参数时可查询两个分组。",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "cn",
+            "non-cn"
+          ]
+        }
+      },
+      "AppMarket": {
+        "name": "market",
+        "in": "query",
+        "required": false,
+        "description": "仅 App 可传此参数。App 默认使用 cn 语言分组。",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "cn"
           ]
         }
       }

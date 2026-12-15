@@ -9,7 +9,7 @@ openapi: "openapi/ops/influencer/zh/creation.json POST /api/influencer/v1/stylin
 
 提交前在[查询创作选项](/zh/api-reference/account/influencer/options)中检查 `creation_enabled`、`availability.styling` 和模型限制。提供 1–3 张主体图片的地址。上传图片和可复用任务成品须属于当前账号。另需提供提示词、造型选项或参考图。
 
-App 传 `surface: "app"`，并从同一消费端的目录选择素材。省略 `surface` 时使用 `cli`。固定引用公共素材时，将素材用途填入 `references[].slot`，素材 ID 填入 `references[].template_id`，同时传入所选 `revision` 和可选的 `variant`。每个槽位只接收一条引用。服务端在提交和执行前重新解析媒体。
+App 传 `surface: "app"`，并从 App 目录选择 `cn` 素材。省略 `surface` 时使用 `cli`。固定引用公共素材时，将素材用途填入 `references[].slot`，素材 ID 填入 `references[].template_id`，同时传入所选 `revision` 和可选的 `variant`。每个槽位只接收一条引用。服务端在提交和执行前重新解析媒体。
 
 固定引用可以省略 `url`。若提供，须与[解析素材媒体引用](/zh/api-reference/account/assets/resolve)返回的地址完全一致。使用预设时，显式传入造型选项和素材引用。`preset_id` 仅记录预设标识。
 

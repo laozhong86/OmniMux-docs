@@ -1,11 +1,13 @@
 ---
 title: "List Public Assets"
 sidebarTitle: "List Public Assets"
-description: "Search public assets by category, media type, usage, or facet."
+description: "Search public assets by language group, category, media type, usage, or facet."
 openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/items"
 ---
 
 This public catalog endpoint accepts requests without account credentials.
+
+Use `market=cn` or `market=non-cn` to filter by language group. The App view returns only `cn` assets even if `market` is omitted. App requests for `non-cn` return HTTP 400.
 
 Filters can be combined. Use `usage` for a creative reference slot and `media_type=image` when the editor accepts only images. `facet.<key>` applies an exact facet match. For example, `facet.gender=female` filters by the stored value returned for that facet. For list previews, use `thumb_url`.
 
@@ -21,7 +23,7 @@ The default page size is 24. Values outside 1–60 return `400`. The `modality=a
 
 ```bash cURL
 curl --request GET \
-  --url 'https://omnimux.ai/api/assets/v1/items?surface=app&usage=costume&media_type=image&facet.gender=female&page=1&page_size=24'
+  --url 'https://omnimux.ai/api/assets/v1/items?surface=app&market=cn&usage=costume&media_type=image&facet.gender=female&page=1&page_size=24'
 ```
 
 </RequestExample>
@@ -40,6 +42,7 @@ curl --request GET \
     "items": [
       {
         "id": "costume-new-chinese",
+        "market": "cn",
         "revision": "<asset-revision>",
         "title": "New-Chinese silk jacket",
         "category": "costume",

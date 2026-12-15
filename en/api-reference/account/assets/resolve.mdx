@@ -7,6 +7,8 @@ openapi: "openapi/ops/assets/en/catalog.json POST /api/assets/v1/resolve"
 
 This public catalog endpoint accepts requests without account credentials.
 
+For App selections, send `surface: "app"` in the request body. Only `cn` references resolve in this view. Each result contains the pinned asset’s `market` and the requested `usage`.
+
 Send one reference per selection with `asset_id`, `revision`, and `usage`. Set `variant` to the chosen key. Omitting it selects the revision's default variant. Successful results follow the request order. Use the returned `url` for the operation you requested. Resolve relative paths against the API origin.
 
 The resolved `asset_id` is canonical. When a submitted alias resolves to a different ID, `requested_asset_id` contains the submitted alias. The field is omitted when the submitted ID already matches the canonical ID.
@@ -23,7 +25,7 @@ Send 1–60 references and keep the JSON body within 64 KiB (65,536 bytes). Use 
 
 ```bash cURL
 curl --request POST \
-  --url 'https://omnimux.ai/api/assets/v1/resolve' \
+  --url 'https://omnimux.ai/api/assets/v1/resolve?market=cn' \
   --header 'Content-Type: application/json' \
   --data '{"surface":"app","items":[{"asset_id":"<asset-alias>","revision":"<asset-revision>","variant":"back","usage":"costume"}]}'
 ```
@@ -42,6 +44,8 @@ curl --request POST \
         "asset_id": "costume-new-chinese",
         "revision": "<asset-revision>",
         "variant": "back",
+        "market": "cn",
+        "usage": "costume",
         "url": "/api/reference-templates/costume-new-chinese/asset/back",
         "title": "New-Chinese silk jacket",
         "requested_asset_id": "<asset-alias>"

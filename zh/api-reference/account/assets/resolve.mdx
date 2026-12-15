@@ -7,6 +7,8 @@ openapi: "openapi/ops/assets/zh/catalog.json POST /api/assets/v1/resolve"
 
 访问公共素材接口无需账号凭据。
 
+解析 App 的素材时，在请求体中传入 `surface: "app"`。该视图仅解析 `cn` 素材。每条结果返回固定素材的 `market` 和请求的 `usage`。
+
 每条引用提交 `asset_id`、`revision` 和 `usage`，并用 `variant` 指定选中的变体键。省略时使用该修订的默认变体。成功结果与请求顺序一致。将返回的 `url` 用于指定用途，相对路径按 API 源站解析。
 
 解析结果的 `asset_id` 是规范 ID。提交别名且解析为不同 ID 时，`requested_asset_id` 会保留原别名。提交值与规范 ID 一致时省略此字段。
@@ -23,7 +25,7 @@ openapi: "openapi/ops/assets/zh/catalog.json POST /api/assets/v1/resolve"
 
 ```bash cURL
 curl --request POST \
-  --url 'https://omnimux.ai/api/assets/v1/resolve' \
+  --url 'https://omnimux.ai/api/assets/v1/resolve?market=cn' \
   --header 'Content-Type: application/json' \
   --data '{"surface":"app","items":[{"asset_id":"<asset-alias>","revision":"<asset-revision>","variant":"back","usage":"costume"}]}'
 ```
@@ -42,6 +44,8 @@ curl --request POST \
         "asset_id": "costume-new-chinese",
         "revision": "<asset-revision>",
         "variant": "back",
+        "market": "cn",
+        "usage": "costume",
         "url": "/api/reference-templates/costume-new-chinese/asset/back",
         "title": "New-Chinese silk jacket",
         "requested_asset_id": "<asset-alias>"

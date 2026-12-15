@@ -3927,7 +3927,7 @@
               "cli"
             ],
             "default": "cli",
-            "description": "用于校验素材引用的目录视图。查询和使用移动端素材时传 app。"
+            "description": "校验引用时使用的目录视图。选择 app 时，请从 App 目录选取 cn 素材。"
           },
           "model": {
             "type": "string",

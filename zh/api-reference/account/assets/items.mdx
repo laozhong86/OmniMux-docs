@@ -1,11 +1,13 @@
 ---
 title: "查询公共素材"
 sidebarTitle: "查询公共素材"
-description: "按分类、媒体类型、用途或属性查询公共素材。"
+description: "按语言分组、分类、媒体类型、用途或属性查询公共素材。"
 openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/items"
 ---
 
 访问公共素材接口无需账号凭据。
+
+使用 `market=cn` 或 `market=non-cn` 按语言分组筛选。App 即使省略 `market` 也只返回 `cn` 素材。App 请求 `non-cn` 时返回 HTTP 400。
 
 支持组合筛选。`usage` 指定创作用途，如编辑器只接受图片，再传 `media_type=image`。`facet.<key>` 按属性值精确筛选，例如 `facet.gender=female`。列表预览使用 `thumb_url`。
 
@@ -21,7 +23,7 @@ openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/items"
 
 ```bash cURL
 curl --request GET \
-  --url 'https://omnimux.ai/api/assets/v1/items?surface=app&usage=costume&media_type=image&facet.gender=female&page=1&page_size=24'
+  --url 'https://omnimux.ai/api/assets/v1/items?surface=app&market=cn&usage=costume&media_type=image&facet.gender=female&page=1&page_size=24'
 ```
 
 </RequestExample>
@@ -40,6 +42,7 @@ curl --request GET \
     "items": [
       {
         "id": "costume-new-chinese",
+        "market": "cn",
         "revision": "<asset-revision>",
         "title": "New-Chinese silk jacket",
         "category": "costume",

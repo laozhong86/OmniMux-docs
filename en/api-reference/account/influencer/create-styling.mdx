@@ -9,7 +9,7 @@ Use a personal access token with the `influencer_creation:write` permission. See
 
 Check `creation_enabled`, `availability.styling`, and the model limits in [Get Creation Options](/en/api-reference/account/influencer/options) before submitting. Provide 1–3 subject image URLs. Uploads and reusable task artifacts must belong to the current account. Include a prompt, a styling selection, or a reference image.
 
-App clients set `surface` to `app` and select assets from the same catalog view. Omitting `surface` selects `cli`. For a pinned catalog item, copy its usage into `references[].slot` and its asset ID into `references[].template_id`. Include the selected `revision` and optional `variant`. Each slot accepts one reference. The server resolves the media again at submission and before dispatch.
+App clients set `surface` to `app` and select `cn` assets from the App catalog. Omitting `surface` selects `cli`. For a pinned catalog item, copy its usage into `references[].slot` and its asset ID into `references[].template_id`. Include the selected `revision` and optional `variant`. Each slot accepts one reference. The server resolves the media again at submission and before dispatch.
 
 A pinned reference can omit `url`. If supplied, it must match the URL returned by [Resolve Asset Media](/en/api-reference/account/assets/resolve) exactly. For a selected preset, send its styling options and references explicitly. `preset_id` records the preset identifier.
 

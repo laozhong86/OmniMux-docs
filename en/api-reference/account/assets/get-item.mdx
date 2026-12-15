@@ -7,6 +7,8 @@ openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/items/{id}"
 
 This public catalog endpoint accepts requests without account credentials.
 
+App requests return HTTP 404 for assets outside the `cn` group.
+
 Read `item.variants` to display available views. `default_variant` identifies the default view. Persist the selected `item.id`, its `revision`, and the selected variant `key`. For use in a creation request, resolve the saved selection for the intended usage.
 
 Media URLs may be absolute HTTPS URLs or paths relative to the API origin. An item may have no image variant, for example a text-only style or an audio listing without a playable sample.
@@ -19,7 +21,7 @@ Media URLs may be absolute HTTPS URLs or paths relative to the API origin. An it
 
 ```bash cURL
 curl --request GET \
-  --url 'https://omnimux.ai/api/assets/v1/items/costume-new-chinese?surface=app'
+  --url 'https://omnimux.ai/api/assets/v1/items/costume-new-chinese?surface=app&market=cn'
 ```
 
 </RequestExample>
@@ -33,6 +35,7 @@ curl --request GET \
     "version": "<catalog-version>",
     "item": {
       "id": "costume-new-chinese",
+      "market": "cn",
       "revision": "<asset-revision>",
       "title": "New-Chinese silk jacket",
       "category": "costume",
