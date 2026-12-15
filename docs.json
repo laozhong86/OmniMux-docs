@@ -460,7 +460,8 @@
                       "en/api-reference/account/assets/get-item",
                       "en/api-reference/account/assets/collections",
                       "en/api-reference/account/assets/snapshot",
-                      "en/api-reference/account/assets/resolve"
+                      "en/api-reference/account/assets/resolve",
+                      "en/api-reference/account/assets/legacy-styles"
                     ]
                   },
                   {
@@ -1008,7 +1009,8 @@
                       "zh/api-reference/account/assets/get-item",
                       "zh/api-reference/account/assets/collections",
                       "zh/api-reference/account/assets/snapshot",
-                      "zh/api-reference/account/assets/resolve"
+                      "zh/api-reference/account/assets/resolve",
+                      "zh/api-reference/account/assets/legacy-styles"
                     ]
                   },
                   {

@@ -813,6 +813,152 @@
           }
         }
       }
+    },
+    "/api/influencer/styles": {
+      "get": {
+        "operationId": "ListLegacyStylingPresets",
+        "summary": "List Legacy Styling Presets",
+        "description": "Read the current Web styling presets and motion styles in the legacy response format.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Select preset groups to return.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "styling",
+                "motion"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current styling presets or motion styles in the requested legacy representation.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "integer",
+                          "const": 1
+                        },
+                        "styling_presets": {
+                          "type": "array",
+                          "description": "Current Web catalog styling presets. Omitted for kind=motion.",
+                          "items": {
+                            "$ref": "#/components/schemas/LegacyStylingPreset"
+                          }
+                        },
+                        "motion_styles": {
+                          "type": "array",
+                          "description": "Motion styles. Omitted for kind=styling.",
+                          "items": {
+                            "$ref": "#/components/schemas/MotionVisualStyle"
+                          }
+                        }
+                      },
+                      "required": [
+                        "version"
+                      ],
+                      "anyOf": [
+                        {
+                          "required": [
+                            "styling_presets"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "motion_styles"
+                          ]
+                        }
+                      ]
+                    },
+                    "etag": {
+                      "type": "string",
+                      "description": "Same validator as the ETag response header."
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "etag"
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "description": "The supplied kind is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "null"
+                        },
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type",
+                        "param",
+                        "code"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1356,7 +1502,7 @@
           },
           "cover_url": {
             "type": "string",
-            "description": "Thumbnail of the first referenced asset, when present. A path may be relative to the API origin."
+            "description": "Matches to a built-in look ID and its exact reference list retain the bundled cover. Other presets use the thumbnail of the first referenced asset. Resolve paths beginning with / against the API origin."
           }
         },
         "required": [
@@ -1367,6 +1513,123 @@
           "aspect_ratio",
           "selection",
           "references"
+        ]
+      },
+      "LegacyStylingPreset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cover_url": {
+            "type": "string",
+            "description": "Matches to a built-in look ID and its exact reference list retain the bundled cover. Other presets use the thumbnail of the first referenced asset. Resolve paths beginning with / against the API origin."
+          },
+          "framing": {
+            "type": "string"
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "references": {
+            "type": "object",
+            "description": "Resolved references keyed by styling slot.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "string"
+                },
+                "template_id": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "variant": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "HTTPS address or a path relative to the API origin."
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slot",
+                "url"
+              ]
+            }
+          },
+          "selection": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Styling option IDs grouped by category ID.",
+            "additionalProperties": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "cover_url",
+          "framing",
+          "aspect_ratio",
+          "references",
+          "selection"
+        ]
+      },
+      "MotionVisualStyle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "preview_image_url": {
+            "type": "string"
+          },
+          "preview_video_url": {
+            "type": "string"
+          },
+          "use_prompt_only": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "summary",
+          "mode",
+          "prompt",
+          "preview_image_url",
+          "preview_video_url",
+          "use_prompt_only"
         ]
       }
     },

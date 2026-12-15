@@ -813,6 +813,152 @@
           }
         }
       }
+    },
+    "/api/influencer/styles": {
+      "get": {
+        "operationId": "ListLegacyStylingPresets",
+        "summary": "查询兼容造型预设",
+        "description": "以兼容格式查询当前 Web 造型预设和视频风格。",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "选择要返回的预设类型。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "styling",
+                "motion"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "按请求类型返回当前造型预设或视频风格。",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "integer",
+                          "const": 1
+                        },
+                        "styling_presets": {
+                          "type": "array",
+                          "description": "当前 Web 目录的造型预设。kind=motion 时省略。",
+                          "items": {
+                            "$ref": "#/components/schemas/LegacyStylingPreset"
+                          }
+                        },
+                        "motion_styles": {
+                          "type": "array",
+                          "description": "视频风格。kind=styling 时省略。",
+                          "items": {
+                            "$ref": "#/components/schemas/MotionVisualStyle"
+                          }
+                        }
+                      },
+                      "required": [
+                        "version"
+                      ],
+                      "anyOf": [
+                        {
+                          "required": [
+                            "styling_presets"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "motion_styles"
+                          ]
+                        }
+                      ]
+                    },
+                    "etag": {
+                      "type": "string",
+                      "description": "与 ETag 响应头相同的缓存校验值。"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "etag"
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "description": "kind 取值无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "null"
+                        },
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "type",
+                        "param",
+                        "code"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1356,7 +1502,7 @@
           },
           "cover_url": {
             "type": "string",
-            "description": "第一条引用素材的缩略图地址，存在时返回。相对路径以 API 源站为准。"
+            "description": "预设 ID 和完整引用列表均与内置组合一致时，继续使用内置封面。其他预设使用首项引用素材的缩略图。以 / 开头的地址按 API 源站解析。"
           }
         },
         "required": [
@@ -1367,6 +1513,123 @@
           "aspect_ratio",
           "selection",
           "references"
+        ]
+      },
+      "LegacyStylingPreset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cover_url": {
+            "type": "string",
+            "description": "预设 ID 和完整引用列表均与内置组合一致时，继续使用内置封面。其他预设使用首项引用素材的缩略图。以 / 开头的地址按 API 源站解析。"
+          },
+          "framing": {
+            "type": "string"
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "references": {
+            "type": "object",
+            "description": "按造型槽位索引的已解析素材引用。",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "string"
+                },
+                "template_id": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "variant": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "HTTPS 地址或相对 API 源站的路径。"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slot",
+                "url"
+              ]
+            }
+          },
+          "selection": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "按分类 ID 分组的造型选项 ID。",
+            "additionalProperties": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "cover_url",
+          "framing",
+          "aspect_ratio",
+          "references",
+          "selection"
+        ]
+      },
+      "MotionVisualStyle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "preview_image_url": {
+            "type": "string"
+          },
+          "preview_video_url": {
+            "type": "string"
+          },
+          "use_prompt_only": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "summary",
+          "mode",
+          "prompt",
+          "preview_image_url",
+          "preview_video_url",
+          "use_prompt_only"
         ]
       }
     },
