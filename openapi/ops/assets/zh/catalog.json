@@ -1,0 +1,1492 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OmniMux 公共素材",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "https://omnimux.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/assets/v1/catalog": {
+      "get": {
+        "operationId": "GetAssetCatalog",
+        "summary": "查询公共素材目录",
+        "description": "查询指定消费端的当前目录版本、分类、筛选项和造型预设。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/Version"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "description": "当前目录版本，作为不透明字符串传递。"
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Category"
+                          }
+                        },
+                        "slots": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Slot"
+                          }
+                        },
+                        "slot_counts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "collections": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Collection"
+                          }
+                        },
+                        "usages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "preview",
+                              "save",
+                              "share",
+                              "download",
+                              "scene",
+                              "costume",
+                              "style",
+                              "hair",
+                              "pose",
+                              "portrait",
+                              "animal",
+                              "furniture",
+                              "accessory",
+                              "browse"
+                            ]
+                          }
+                        },
+                        "media_types": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "image",
+                              "video",
+                              "audio",
+                              "other"
+                            ]
+                          }
+                        },
+                        "presets": {
+                          "type": "array",
+                          "description": "该消费端可见的造型预设。任一引用素材被撤销时，整个预设会从目录移除。",
+                          "items": {
+                            "$ref": "#/components/schemas/Preset"
+                          }
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "categories",
+                        "slots",
+                        "slot_counts",
+                        "collections",
+                        "usages",
+                        "media_types",
+                        "presets"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "$ref": "#/components/responses/CatalogChanged"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
+    },
+    "/api/assets/v1/items": {
+      "get": {
+        "operationId": "ListPublicAssets",
+        "summary": "查询公共素材",
+        "description": "按分类、媒体类型、用途或属性查询公共素材。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/Version"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "一级分类 ID。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subcategory",
+            "in": "query",
+            "required": false,
+            "description": "二级分类 ID。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "usage",
+            "in": "query",
+            "required": false,
+            "description": "所需的创作用途或媒体操作。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "preview",
+                "save",
+                "share",
+                "download",
+                "scene",
+                "costume",
+                "style",
+                "hair",
+                "pose",
+                "portrait",
+                "animal",
+                "furniture",
+                "accessory",
+                "browse"
+              ]
+            }
+          },
+          {
+            "name": "media_type",
+            "in": "query",
+            "required": false,
+            "description": "媒体类型。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video",
+                "audio",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "搜索关键词。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facet.gender",
+            "in": "query",
+            "required": false,
+            "description": "主体属性。其他属性同样使用 facet.<key> 形式。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modality",
+            "in": "query",
+            "required": false,
+            "description": "变体模态，例如 depth。all 表示包含全部模态。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "description": "变体键。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "description": "精选集合 ID。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码，从 1 开始。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "每页条数，最多 60。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "description": "当前目录版本，作为不透明字符串传递。"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Asset"
+                          }
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "page": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "page_size": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 60
+                        },
+                        "has_more": {
+                          "type": "boolean"
+                        },
+                        "slots": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Slot"
+                          }
+                        },
+                        "slot_counts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "modalities": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/FacetOption"
+                          }
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "items",
+                        "total",
+                        "page",
+                        "page_size",
+                        "has_more",
+                        "slots",
+                        "slot_counts",
+                        "modalities"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "$ref": "#/components/responses/CatalogChanged"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
+    },
+    "/api/assets/v1/items/{id}": {
+      "get": {
+        "operationId": "GetPublicAsset",
+        "summary": "查询公共素材详情",
+        "description": "按 ID 查询素材详情及其可选变体。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "目录返回的素材 ID。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/Version"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "description": "当前目录版本，作为不透明字符串传递。"
+                        },
+                        "item": {
+                          "$ref": "#/components/schemas/Asset"
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "item"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "description": "请求的素材或变体不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/CatalogChanged"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
+    },
+    "/api/assets/v1/collections": {
+      "get": {
+        "operationId": "ListAssetCollections",
+        "summary": "查询素材精选集合",
+        "description": "获取指定消费端的素材精选。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Surface"
+          },
+          {
+            "$ref": "#/components/parameters/Version"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "description": "当前目录版本，作为不透明字符串传递。"
+                        },
+                        "collections": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Collection"
+                          }
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "collections"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "$ref": "#/components/responses/CatalogChanged"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
+    },
+    "/api/assets/v1/snapshot": {
+      "get": {
+        "operationId": "GetAssetSnapshot",
+        "summary": "获取公共素材快照",
+        "description": "获取桌面端可见的完整目录快照，用于本地缓存。",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DesktopSurface"
+          },
+          {
+            "$ref": "#/components/parameters/Version"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "description": "当前目录版本，作为不透明字符串传递。"
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Category"
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Asset"
+                          }
+                        },
+                        "collections": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Collection"
+                          }
+                        },
+                        "presets": {
+                          "type": "array",
+                          "description": "该消费端可见的造型预设。任一引用素材被撤销时，整个预设会从目录移除。",
+                          "items": {
+                            "$ref": "#/components/schemas/Preset"
+                          }
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "categories",
+                        "items",
+                        "collections",
+                        "presets"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "409": {
+            "$ref": "#/components/responses/CatalogChanged"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
+    },
+    "/api/assets/v1/resolve": {
+      "post": {
+        "operationId": "ResolveAssetMedia",
+        "summary": "解析素材媒体引用",
+        "description": "按创作用途解析保存的素材修订和变体。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "surface": {
+                    "type": "string",
+                    "description": "使用素材的消费端。",
+                    "enum": [
+                      "web",
+                      "desktop",
+                      "app",
+                      "cli"
+                    ],
+                    "default": "web"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AssetReference"
+                    },
+                    "minItems": 1,
+                    "maxItems": 60
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          },
+          "description": "JSON 请求体上限为 64 KiB（65,536 字节）。"
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "string",
+                          "description": "当前目录版本，作为不透明字符串传递。"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ResolvedAsset"
+                          }
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "items"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                },
+                "description": "再次使用前需重新解析。"
+              }
+            }
+          },
+          "400": {
+            "description": "JSON 无效、超过 64 KiB、批量条数无效、缺少引用字段或消费端不受支持。网关拦截时响应正文可能为空。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "请求的素材或变体不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体在网关的匿名请求大小限制处被拦截。"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/CatalogUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": false
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ]
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          },
+          "sub_categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "zh",
+          "en"
+        ]
+      },
+      "FacetOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label_key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "Slot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label_key": {
+            "type": "string"
+          },
+          "default_aspect": {
+            "type": "string"
+          },
+          "facets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label_key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FacetOption"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "options"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label_key",
+          "default_aspect",
+          "facets"
+        ]
+      },
+      "Variant": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "HTTPS 媒体地址或相对 API 源站的路径。"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "以像素表示的宽度。0 表示暂无数据。"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "以像素表示的高度。0 表示暂无数据。"
+          },
+          "format": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "angle": {
+            "type": "string"
+          },
+          "label_key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "可选的媒体内容哈希。"
+          }
+        },
+        "required": [
+          "key",
+          "url",
+          "width",
+          "height",
+          "format"
+        ]
+      },
+      "Asset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "稳定素材 ID。"
+          },
+          "revision": {
+            "type": "string",
+            "description": "单条素材的内容修订。解析素材时原样传入。"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "title_zh": {
+            "type": "string"
+          },
+          "title_key": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "sub_category": {
+            "type": "string"
+          },
+          "sub_categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "other"
+            ]
+          },
+          "usages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "preview",
+                "save",
+                "share",
+                "download",
+                "scene",
+                "costume",
+                "style",
+                "hair",
+                "pose",
+                "portrait",
+                "animal",
+                "furniture",
+                "accessory",
+                "browse"
+              ]
+            },
+            "description": "素材允许的用途。browse 用于筛选列表。"
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "desktop",
+                "app",
+                "cli"
+              ]
+            }
+          },
+          "default_variant": {
+            "type": "string"
+          },
+          "thumb_url": {
+            "type": "string",
+            "description": "HTTPS 媒体地址或相对 API 源站的路径。"
+          },
+          "variants": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          },
+          "cover_url": {
+            "type": "string",
+            "description": "HTTPS 媒体地址或相对 API 源站的路径。"
+          },
+          "media_url": {
+            "type": "string",
+            "description": "HTTPS 媒体地址或相对 API 源站的路径。"
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "facets": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "slot": {
+            "type": "string"
+          },
+          "aspect": {
+            "type": "string"
+          },
+          "safety": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "category",
+          "media_type",
+          "usages",
+          "surfaces",
+          "default_variant",
+          "thumb_url",
+          "variants",
+          "slot",
+          "tags",
+          "facets",
+          "aspect",
+          "safety",
+          "origin",
+          "sort_order"
+        ]
+      },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "desktop",
+                "app",
+                "cli"
+              ]
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "asset_id": {
+                  "type": "string"
+                },
+                "variant": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "usage": {
+                  "type": "string",
+                  "enum": [
+                    "preview",
+                    "save",
+                    "share",
+                    "download",
+                    "scene",
+                    "costume",
+                    "style",
+                    "hair",
+                    "pose",
+                    "portrait",
+                    "animal",
+                    "furniture",
+                    "accessory",
+                    "browse"
+                  ]
+                }
+              },
+              "required": [
+                "asset_id"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "surfaces",
+          "items"
+        ]
+      },
+      "AssetReference": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string",
+            "description": "单条素材的内容修订。解析素材时原样传入。"
+          },
+          "variant": {
+            "type": "string",
+            "description": "省略时使用该修订的默认变体。"
+          },
+          "usage": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "save",
+              "share",
+              "download",
+              "scene",
+              "costume",
+              "style",
+              "hair",
+              "pose",
+              "portrait",
+              "animal",
+              "furniture",
+              "accessory"
+            ]
+          }
+        },
+        "required": [
+          "asset_id",
+          "revision",
+          "usage"
+        ]
+      },
+      "ResolvedAsset": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "规范素材 ID。"
+          },
+          "revision": {
+            "type": "string",
+            "description": "单条素材的内容修订。解析素材时原样传入。"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "HTTPS 媒体地址或相对 API 源站的路径。"
+          },
+          "title": {
+            "type": "string"
+          },
+          "requested_asset_id": {
+            "type": "string",
+            "description": "请求中提交的别名，仅当它与规范 asset_id 不同时返回。"
+          }
+        },
+        "required": [
+          "asset_id",
+          "revision",
+          "variant",
+          "url",
+          "title"
+        ]
+      },
+      "Preset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "desktop",
+                "app",
+                "cli"
+              ]
+            },
+            "minItems": 1
+          },
+          "framing": {
+            "type": "string",
+            "description": "造型构图选项 ID。"
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "description": "造型输出画幅比例。"
+          },
+          "selection": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "按分类 ID 分组的造型选项 ID。",
+            "additionalProperties": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "description": "固定修订和变体的素材引用。每种创作用途最多出现一次。",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AssetReference"
+                }
+              ],
+              "properties": {
+                "usage": {
+                  "type": "string",
+                  "enum": [
+                    "scene",
+                    "costume",
+                    "style",
+                    "pose",
+                    "animal",
+                    "furniture",
+                    "accessory"
+                  ]
+                }
+              }
+            }
+          },
+          "cover_url": {
+            "type": "string",
+            "description": "第一条引用素材的缩略图地址，存在时返回。相对路径以 API 源站为准。"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "surfaces",
+          "framing",
+          "aspect_ratio",
+          "selection",
+          "references"
+        ]
+      }
+    },
+    "parameters": {
+      "Surface": {
+        "name": "surface",
+        "in": "query",
+        "required": false,
+        "description": "用于筛选视图的消费端。",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "web",
+            "desktop",
+            "app",
+            "cli"
+          ],
+          "default": "web"
+        }
+      },
+      "Version": {
+        "name": "version",
+        "in": "query",
+        "required": false,
+        "description": "此前响应返回的版本。版本变化时去掉旧值重新获取。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IfNoneMatch": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "description": "该请求地址对应的缓存 ETag。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "DesktopSurface": {
+        "name": "surface",
+        "in": "query",
+        "required": true,
+        "description": "桌面快照消费端。",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "desktop"
+          ]
+        }
+      }
+    },
+    "responses": {
+      "NotModified": {
+        "description": "缓存内容仍可使用。",
+        "headers": {
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "筛选项或请求字段无效。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "CatalogChanged": {
+        "description": "请求指定的目录版本已变化。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "请求频率超限。",
+        "headers": {
+          "Retry-After": {
+            "description": "若返回此字段，表示重试前建议等待的秒数。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "CatalogUnavailable": {
+        "description": "暂时无法读取有效目录。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "ETag": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "此响应的缓存校验标识。"
+      },
+      "CacheControl": {
+        "description": "响应可缓存 60 秒，过期后须重新校验。",
+        "schema": {
+          "type": "string",
+          "const": "public, max-age=60, must-revalidate"
+        }
+      }
+    }
+  }
+}

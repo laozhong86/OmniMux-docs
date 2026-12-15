@@ -1,0 +1,95 @@
+---
+title: "查询公共素材详情"
+sidebarTitle: "查询公共素材详情"
+description: "按 ID 查询素材详情及其可选变体。"
+openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/items/{id}"
+---
+
+访问公共素材接口无需账号凭据。
+
+读取 `item.variants` 获取可选视图。`default_variant` 标识默认视图。选中素材后保存 `item.id`、`revision` 和所选变体的 `key`，提交创作请求前按实际用途解析。
+
+媒体地址可以是 HTTPS 绝对地址，也可以是相对 API 源站的路径。纯文本风格或暂无可试听片段的声音条目可以没有图片变体。
+
+[解析素材媒体引用](/zh/api-reference/account/assets/resolve)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/items/costume-new-chinese?surface=app'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "item": {
+      "id": "costume-new-chinese",
+      "revision": "<asset-revision>",
+      "title": "New-Chinese silk jacket",
+      "category": "costume",
+      "sub_category": "chinese",
+      "media_type": "image",
+      "surfaces": [
+        "web",
+        "desktop",
+        "app",
+        "cli"
+      ],
+      "usages": [
+        "preview",
+        "costume"
+      ],
+      "slot": "costume",
+      "tags": [],
+      "facets": {
+        "category": "chinese",
+        "gender": "female"
+      },
+      "aspect": "3:4",
+      "safety": "sfw",
+      "origin": "original",
+      "sort_order": 10,
+      "thumb_url": "/api/reference-templates/costume-new-chinese/asset/front",
+      "default_variant": "front",
+      "variants": [
+        {
+          "key": "front",
+          "url": "/api/reference-templates/costume-new-chinese/asset/front",
+          "width": 512,
+          "height": 682,
+          "format": "webp",
+          "angle": "front"
+        },
+        {
+          "key": "back",
+          "url": "/api/reference-templates/costume-new-chinese/asset/back",
+          "width": 512,
+          "height": 682,
+          "format": "webp",
+          "angle": "back"
+        }
+      ]
+    }
+  }
+}
+```
+
+```json 404
+{
+  "success": false,
+  "message": "asset not found"
+}
+```
+
+</ResponseExample>
+
+</Panel>

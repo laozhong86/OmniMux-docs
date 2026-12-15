@@ -1,0 +1,107 @@
+---
+title: "创建造型图片"
+sidebarTitle: "创建造型图片"
+description: "提交造型图片任务，使用主体照片和可选的固定素材引用。"
+openapi: "openapi/ops/influencer/zh/creation.json POST /api/influencer/v1/styling"
+---
+
+使用具备 `influencer_creation:write` 权限的个人访问令牌。授权流程见[设备码登录](/zh/api-reference/account/device-login)。
+
+提交前在[查询创作选项](/zh/api-reference/account/influencer/options)中检查 `creation_enabled`、`availability.styling` 和模型限制。提供 1–3 张主体图片的地址。上传图片和可复用任务成品须属于当前账号。另需提供提示词、造型选项或参考图。
+
+App 传 `surface: "app"`，并从同一消费端的目录选择素材。省略 `surface` 时使用 `cli`。固定引用公共素材时，将素材用途填入 `references[].slot`，素材 ID 填入 `references[].template_id`，同时传入所选 `revision` 和可选的 `variant`。每个槽位只接收一条引用。服务端在提交和执行前重新解析媒体。
+
+固定引用可以省略 `url`。若提供，须与[解析素材媒体引用](/zh/api-reference/account/assets/resolve)返回的地址完全一致。使用预设时，显式传入造型选项和素材引用。`preset_id` 仅记录预设标识。
+
+网站的会话流程支持固定引用公共人像。本接口通过 `subject_images` 传入主体人像地址，传入 `subject_pins` 会返回 HTTP 400。
+
+<Note>
+HTTP 200 返回已入队或恢复的任务。通过[查询创作任务](/zh/api-reference/account/influencer/get-task)读取结果。提交状态不明时，使用相同请求 ID 和入参重试，或[按请求 ID 恢复](/zh/api-reference/account/influencer/get-request)。HTTP 403 可能表示授权不足或生成额度不足，请查看错误码。
+</Note>
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/styling' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"request_id":"creator-styling-example-0001","surface":"app","subject_images":["<uploaded-subject-url>"],"references":[{"slot":"costume","template_id":"costume-new-chinese","revision":"<asset-revision>","variant":"back"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "request_id": "creator-styling-example-0001",
+    "task_id": "task_example_styling",
+    "kind": "styling",
+    "status": "waiting",
+    "raw_status": "WAITING",
+    "artifact_status": "pending",
+    "input": {
+      "subject_images": [
+        "<uploaded-subject-url>"
+      ],
+      "references": [
+        {
+          "slot": "costume",
+          "template_id": "costume-new-chinese",
+          "revision": "<asset-revision>",
+          "variant": "back",
+          "url": "/api/reference-templates/costume-new-chinese/asset/back"
+        }
+      ],
+      "framing": "half_body",
+      "aspect_ratio": "3:4"
+    },
+    "recovery_expires_at": 0,
+    "created_at": 1792000000,
+    "finished_at": 0,
+    "artifacts": [],
+    "replayed": false
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "code": "invalid_reference_image",
+  "message": "asset revision unavailable for costume"
+}
+```
+
+```json 403
+{
+  "success": false,
+  "code": "insufficient_user_quota",
+  "message": "Insufficient user quota"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "code": "creation_request_conflict",
+  "message": "request_id already belongs to different creation inputs"
+}
+```
+
+```json 503
+{
+  "success": false,
+  "code": "reference_route_unavailable",
+  "message": "styling image route is unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>

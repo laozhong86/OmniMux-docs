@@ -1,0 +1,133 @@
+---
+title: "查询公共素材"
+sidebarTitle: "查询公共素材"
+description: "按分类、媒体类型、用途或属性查询公共素材。"
+openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/items"
+---
+
+访问公共素材接口无需账号凭据。
+
+支持组合筛选。`usage` 指定创作用途，如编辑器只接受图片，再传 `media_type=image`。`facet.<key>` 按属性值精确筛选，例如 `facet.gender=female`。列表预览使用 `thumb_url`。
+
+新查询从第 1 页开始。获取后续页时传入首次响应的 `data.version`，并保持筛选条件一致。若收到 `409`，清除已累积的分页结果，去掉旧 `version` 重新取第 1 页。可通过 `has_more` 判断是否有下一页。
+
+默认每页 24 条。`page_size` 超出 1–60 时返回 `400`。`modality=all` 表示包含全部模态。
+
+[查询公共素材详情](/zh/api-reference/account/assets/get-item)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/items?surface=app&usage=costume&media_type=image&facet.gender=female&page=1&page_size=24'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "page": 1,
+    "page_size": 24,
+    "total": 1,
+    "has_more": false,
+    "items": [
+      {
+        "id": "costume-new-chinese",
+        "revision": "<asset-revision>",
+        "title": "New-Chinese silk jacket",
+        "category": "costume",
+        "sub_category": "chinese",
+        "media_type": "image",
+        "surfaces": [
+          "web",
+          "desktop",
+          "app",
+          "cli"
+        ],
+        "usages": [
+          "preview",
+          "costume"
+        ],
+        "slot": "costume",
+        "tags": [],
+        "facets": {
+          "category": "chinese",
+          "gender": "female"
+        },
+        "aspect": "3:4",
+        "safety": "sfw",
+        "origin": "original",
+        "sort_order": 10,
+        "thumb_url": "/api/reference-templates/costume-new-chinese/asset/front",
+        "default_variant": "front",
+        "variants": [
+          {
+            "key": "front",
+            "url": "/api/reference-templates/costume-new-chinese/asset/front",
+            "width": 512,
+            "height": 682,
+            "format": "webp",
+            "angle": "front"
+          },
+          {
+            "key": "back",
+            "url": "/api/reference-templates/costume-new-chinese/asset/back",
+            "width": 512,
+            "height": 682,
+            "format": "webp",
+            "angle": "back"
+          }
+        ]
+      }
+    ],
+    "slots": [
+      {
+        "id": "costume",
+        "label_key": "Costume",
+        "default_aspect": "3:4",
+        "facets": [
+          {
+            "key": "gender",
+            "label_key": "Subject",
+            "options": [
+              {
+                "id": "female",
+                "label_key": "Female"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "slot_counts": {
+      "costume": 1
+    },
+    "modalities": []
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "message": "invalid asset pagination"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "message": "asset catalog has changed"
+}
+```
+
+</ResponseExample>
+
+</Panel>

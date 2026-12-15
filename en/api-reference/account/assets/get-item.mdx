@@ -1,0 +1,95 @@
+---
+title: "Get a Public Asset"
+sidebarTitle: "Get a Public Asset"
+description: "Read a public asset and its selectable variants by ID."
+openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/items/{id}"
+---
+
+This public catalog endpoint accepts requests without account credentials.
+
+Read `item.variants` to display available views. `default_variant` identifies the default view. Persist the selected `item.id`, its `revision`, and the selected variant `key`. For use in a creation request, resolve the saved selection for the intended usage.
+
+Media URLs may be absolute HTTPS URLs or paths relative to the API origin. An item may have no image variant, for example a text-only style or an audio listing without a playable sample.
+
+[Resolve Asset Media](/en/api-reference/account/assets/resolve)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/items/costume-new-chinese?surface=app'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 Illustrative example
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "item": {
+      "id": "costume-new-chinese",
+      "revision": "<asset-revision>",
+      "title": "New-Chinese silk jacket",
+      "category": "costume",
+      "sub_category": "chinese",
+      "media_type": "image",
+      "surfaces": [
+        "web",
+        "desktop",
+        "app",
+        "cli"
+      ],
+      "usages": [
+        "preview",
+        "costume"
+      ],
+      "slot": "costume",
+      "tags": [],
+      "facets": {
+        "category": "chinese",
+        "gender": "female"
+      },
+      "aspect": "3:4",
+      "safety": "sfw",
+      "origin": "original",
+      "sort_order": 10,
+      "thumb_url": "/api/reference-templates/costume-new-chinese/asset/front",
+      "default_variant": "front",
+      "variants": [
+        {
+          "key": "front",
+          "url": "/api/reference-templates/costume-new-chinese/asset/front",
+          "width": 512,
+          "height": 682,
+          "format": "webp",
+          "angle": "front"
+        },
+        {
+          "key": "back",
+          "url": "/api/reference-templates/costume-new-chinese/asset/back",
+          "width": 512,
+          "height": 682,
+          "format": "webp",
+          "angle": "back"
+        }
+      ]
+    }
+  }
+}
+```
+
+```json 404
+{
+  "success": false,
+  "message": "asset not found"
+}
+```
+
+</ResponseExample>
+
+</Panel>

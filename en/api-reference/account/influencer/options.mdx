@@ -10,13 +10,15 @@ These pages describe the account HTTP API. CLI **0.5.0** is available through th
 </Note>
 
 
-Read current character options, defaults, media limits and supported resolution/aspect pairs. Check both `creation_enabled` and the relevant `availability` or resolution `available` value. No supplier/model picker is exposed.
+Read current character options, defaults, media limits and supported resolution/aspect pairs. Check both `creation_enabled` and the relevant `availability` or resolution `available` value. Character defaults and styling availability are reported separately.
 
 - Base URL: `https://omnimux.ai`; use a scoped personal access token, not an `sk-` relay key.
 - Required permission: `influencer_creation:read`.
 - `New-Api-User` is optional compatibility metadata. The credential determines the account; this header cannot choose another owner.
 
 New permissions require a fresh, explicit device approval. Existing and legacy credentials do not expand automatically. See [device login](/en/api-reference/account/device-login).
+
+For [Create Styling Image](/en/api-reference/account/influencer/create-styling), read the styling models, taxonomy, framing options, and reference limits in `styling`, plus `availability.styling`.
 
 ## CLI workflow
 

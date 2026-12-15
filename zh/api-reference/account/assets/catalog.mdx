@@ -1,0 +1,127 @@
+---
+title: "查询公共素材目录"
+sidebarTitle: "查询公共素材目录"
+description: "查询指定消费端的当前目录版本、分类、筛选项和造型预设。"
+openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/catalog"
+---
+
+访问公共素材接口无需账号凭据。
+
+接入素材选择器时，先获取目录。筛选使用 `categories[].id` 和 `sub_categories[].id`，显示时按语言选用 `zh` 或 `en`。`slots` 提供创作参考筛选项及可选值。分类、媒体类型和素材用途分别管理。
+
+后续请求使用相同的 `surface`。`version` 标识整套目录，在分页时随请求发送可避免混用不同版本。素材的 `revision` 标识单条素材的内容修订，解析选中素材时使用。
+
+通过 `usages` 和 `media_types` 可了解当前消费端支持的筛选值。`browse` 用于筛选允许浏览的素材。重复请求同一 GET 地址时，可将上次响应的 `ETag` 原样写入 `If-None-Match`。成功的 GET 响应可缓存 60 秒，收到 `304` 时可继续使用缓存。
+
+`presets` 的每个条目分别提供造型参数 `framing`、`aspect_ratio` 和 `selection`，以及固定到素材修订和变体的 `references`。使用预设创作前，通过[解析素材媒体引用](/zh/api-reference/account/assets/resolve)获取媒体。有缩略图时，`cover_url` 指向第一条引用素材的缩略图。若有任何引用素材被撤销，目录会移除整个预设。
+
+[查询公共素材](/zh/api-reference/account/assets/items)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/catalog?surface=web'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "categories": [
+      {
+        "id": "costume",
+        "zh": "服饰",
+        "en": "Clothing",
+        "sub_categories": [
+          {
+            "id": "chinese",
+            "zh": "中式经典",
+            "en": "Traditional Chinese"
+          }
+        ]
+      }
+    ],
+    "collections": [],
+    "slots": [
+      {
+        "id": "costume",
+        "label_key": "Costume",
+        "default_aspect": "3:4",
+        "facets": [
+          {
+            "key": "gender",
+            "label_key": "Subject",
+            "options": [
+              {
+                "id": "female",
+                "label_key": "Female"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "slot_counts": {
+      "costume": 1
+    },
+    "usages": [
+      "preview",
+      "costume"
+    ],
+    "media_types": [
+      "image"
+    ],
+    "presets": [
+      {
+        "id": "example-chinese-editorial",
+        "title": "新中式杂志人像",
+        "surfaces": [
+          "web"
+        ],
+        "framing": "half_body",
+        "aspect_ratio": "3:4",
+        "selection": {
+          "style": [
+            "magazine_editorial"
+          ]
+        },
+        "references": [
+          {
+            "asset_id": "costume-new-chinese",
+            "revision": "<asset-revision>",
+            "variant": "front",
+            "usage": "costume"
+          }
+        ],
+        "cover_url": "/api/reference-templates/costume-new-chinese/asset/front"
+      }
+    ]
+  }
+}
+```
+
+```json 409
+{
+  "success": false,
+  "message": "asset catalog has changed"
+}
+```
+
+```json 503
+{
+  "success": false,
+  "message": "asset catalog is unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>
