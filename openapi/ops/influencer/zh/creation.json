@@ -1284,6 +1284,47 @@
               }
             }
           },
+          "404": {
+            "description": "传入 source_task_id 时未找到本人可用的源任务；不会透露其他账号的资源是否存在。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "task_not_found",
+                  "message": "creation not found"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "媒体准备或探测在受理前超时或被取消；若受理状态不明，重试前请先按 request_id 恢复。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "image": {
+                    "value": {
+                      "success": false,
+                      "code": "invalid_reference_image",
+                      "message": "Reference image preparation timed out or was canceled before acceptance."
+                    }
+                  },
+                  "video": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_invalid",
+                      "message": "Reference video preparation timed out or was canceled before acceptance."
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "相同 request_id 携带了不同的请求内容。",
             "content": {
@@ -1344,11 +1385,18 @@
                       "message": "新命令行创作已关闭，已受理请求仍可恢复。"
                     }
                   },
-                  "route": {
+                  "image_route": {
                     "value": {
                       "success": false,
                       "code": "creation_route_unavailable",
-                      "message": "当前暂无可用创作路线。"
+                      "message": "a compatible image upscale route is currently unavailable"
+                    }
+                  },
+                  "video_route": {
+                    "value": {
+                      "success": false,
+                      "code": "creation_route_unavailable",
+                      "message": "a compatible video upscale route is currently unavailable"
                     }
                   },
                   "records": {
@@ -1356,6 +1404,27 @@
                       "success": false,
                       "code": "generation_queue_unavailable",
                       "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "task_read_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "task_read_unavailable",
+                      "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "artifact_projection_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "artifact_projection_unavailable",
+                      "message": "creation artifacts are temporarily unavailable"
+                    }
+                  },
+                  "reference_video_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_unavailable",
+                      "message": "视频准备暂不可用，请稍后重试"
                     }
                   },
                   "quote_unavailable": {
@@ -3722,51 +3791,10 @@
           },
           "resolution": {
             "type": "string",
-            "description": "目标清晰度（例如角色视频 480p/720p，图片超分 nano-banana-3 为 2K/4K/8K，视频修复为 240p–4k）。"
-          },
-          "resolution_limit": {
-            "type": "integer",
-            "description": "标准/极速视频修复目标短边像素上限（128–2160）。"
-          },
-          "media_type": {
-            "type": "string",
             "enum": [
-              "image",
-              "video"
+              "480p",
+              "720p"
             ]
-          },
-          "model": {
-            "type": "string"
-          },
-          "source_task_id": {
-            "type": "string"
-          },
-          "image_urls": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "video_url": {
-            "type": "string"
-          },
-          "output_format": {
-            "type": "string"
-          },
-          "fps": {
-            "type": "number"
-          },
-          "bitrate_level": {
-            "type": "string"
-          },
-          "bitrate": {
-            "type": "integer"
-          },
-          "scene": {
-            "type": "string"
-          },
-          "enhance_style": {
-            "type": "string"
           },
           "aspect_ratio": {
             "type": "string",

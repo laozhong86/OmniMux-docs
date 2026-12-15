@@ -1284,6 +1284,47 @@
               }
             }
           },
+          "404": {
+            "description": "Owned usable source task was not found when source_task_id is supplied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "task_not_found",
+                  "message": "creation not found"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Media preparation or probe timed out or was canceled before acceptance. Recover by request_id before any retry if acceptance is uncertain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "image": {
+                    "value": {
+                      "success": false,
+                      "code": "invalid_reference_image",
+                      "message": "Reference image preparation timed out or was canceled before acceptance."
+                    }
+                  },
+                  "video": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_invalid",
+                      "message": "Reference video preparation timed out or was canceled before acceptance."
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "The request_id already exists with different content.",
             "content": {
@@ -1344,11 +1385,18 @@
                       "message": "new command-line creations are currently disabled; accepted requests remain recoverable"
                     }
                   },
-                  "route": {
+                  "image_route": {
                     "value": {
                       "success": false,
                       "code": "creation_route_unavailable",
-                      "message": "a compatible creation route is currently unavailable"
+                      "message": "a compatible image upscale route is currently unavailable"
+                    }
+                  },
+                  "video_route": {
+                    "value": {
+                      "success": false,
+                      "code": "creation_route_unavailable",
+                      "message": "a compatible video upscale route is currently unavailable"
                     }
                   },
                   "records": {
@@ -1356,6 +1404,27 @@
                       "success": false,
                       "code": "generation_queue_unavailable",
                       "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "task_read_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "task_read_unavailable",
+                      "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "artifact_projection_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "artifact_projection_unavailable",
+                      "message": "creation artifacts are temporarily unavailable"
+                    }
+                  },
+                  "reference_video_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_unavailable",
+                      "message": "视频准备暂不可用，请稍后重试"
                     }
                   },
                   "quote_unavailable": {
@@ -3722,51 +3791,10 @@
           },
           "resolution": {
             "type": "string",
-            "description": "Target output resolution (for example 480p/720p on character video, 2K/4K/8K on nano-banana-3 image upscale, or 240p-4k on video upscale)."
-          },
-          "resolution_limit": {
-            "type": "integer",
-            "description": "Target short-edge pixel limit (128-2160) on standard/fast video upscale."
-          },
-          "media_type": {
-            "type": "string",
             "enum": [
-              "image",
-              "video"
+              "480p",
+              "720p"
             ]
-          },
-          "model": {
-            "type": "string"
-          },
-          "source_task_id": {
-            "type": "string"
-          },
-          "image_urls": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "video_url": {
-            "type": "string"
-          },
-          "output_format": {
-            "type": "string"
-          },
-          "fps": {
-            "type": "number"
-          },
-          "bitrate_level": {
-            "type": "string"
-          },
-          "bitrate": {
-            "type": "integer"
-          },
-          "scene": {
-            "type": "string"
-          },
-          "enhance_style": {
-            "type": "string"
           },
           "aspect_ratio": {
             "type": "string",

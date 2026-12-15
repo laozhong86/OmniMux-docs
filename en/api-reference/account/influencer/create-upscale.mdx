@@ -114,6 +114,22 @@ curl --request POST \
 }
 ```
 
+```json 404
+{
+  "success": false,
+  "code": "task_not_found",
+  "message": "creation not found"
+}
+```
+
+```json 408
+{
+  "success": false,
+  "code": "reference_video_invalid",
+  "message": "Reference preparation timed out or was canceled before acceptance. Recover by request ID before any retry if acceptance is uncertain."
+}
+```
+
 ```json 409
 {
   "success": false,
@@ -133,8 +149,8 @@ curl --request POST \
 ```json 503
 {
   "success": false,
-  "code": "influencer_creation_disabled",
-  "message": "new command-line creations are currently disabled; accepted requests remain recoverable"
+  "code": "creation_route_unavailable",
+  "message": "a compatible video upscale route is currently unavailable"
 }
 ```
 
