@@ -93,6 +93,19 @@ For Seedance 2.5 requests with a source or reference video, supply `operation` a
 
 `GET /api/model_contract/:model` returns `data.contract` and `data.version`, the version of the whole static contract document. For video models with a video capability view, `data.effective_video` uses the same structure and account scope as the pricing row. A model without a governance spec returns `404`.
 
+When backed by an initialized gateway database (responding with `Cache-Control: private, no-store`), `GET /api/model_contract/:model` also returns caller-scoped reachability fields so clients can tell whether a published governance spec is actively routable by the current account:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data.served` | `boolean` | Whether at least one visible non-`"auto"` group currently serves this model for the caller |
+| `data.reachable_groups` | `string[]` | Sorted list of visible groups currently serving this model for the caller (excluding literal `"auto"`) |
+| `data.auto_reachable` | `boolean` | Whether the caller's `auto` candidate groups cover at least one entry in `reachable_groups` (including `"all"` when active `auto` groups exist) |
+
+### Catalog and group visibility convergence
+
+- **Model listing alignment**: `GET /api/pricing`, `GET /v1/models`, and `GET /api/user/models` consistently exclude disabled model metadata (`status != 1`, including exact, prefix, suffix, and contains rules where exact enabled rows take precedence) and models outside the public contract publication gate. Calling `GET /api/user/models` without a `group` query parameter excludes `"auto"` expansion.
+- **Group listing alignment**: `GET /api/user/groups` and `GET /api/user/self/groups` omit groups with zero enabled abilities, and omit `"auto"` when none of the caller's eligible `auto` groups have active abilities.
+
 The abridged examples below use the synthetic model IDs, groups and version values from the sanitized fixed samples.
 
 <Panel>
