@@ -15,6 +15,8 @@ Keep `surface` consistent for subsequent requests. `version` identifies the whol
 
 Use `usages` and `media_types` to discover the values available to that client. `browse` is a list filter for browsing-only media. For conditional GETs, send the response's `ETag` unchanged in `If-None-Match` using the same request URL. Successful GETs can be cached for 60 seconds. A `304` indicates that the cached response is still current.
 
+Agents can query the public HTTP API directly. To use the CLI, first run `omnimux --no-auto-update schema assets.list` to verify that the installed version includes the asset commands. For a local stdio MCP integration, check `tools/list` for `omnimux_assets_catalog`, `omnimux_assets_list`, `omnimux_assets_get`, `omnimux_assets_collections`, and `omnimux_assets_resolve`.
+
 Each entry in `presets` keeps `framing`, `aspect_ratio`, and the styling choices in `selection` separate from the pinned media in `references`. Send the references to [Resolve Asset Media](/en/api-reference/account/assets/resolve) before using the preset in a creation workflow.
 
 Four built-in presets keep their bundled `cover_url` when the preset ID and full reference list still match the original combination. Those covers use `/images/influencer/styling/preset-*.webp`. Other presets use the first referenced asset’s thumbnail when available. Resolve addresses beginning with `/` relative to the API origin. The catalog omits the entire preset if any referenced asset is revoked.

@@ -15,6 +15,8 @@ openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/catalog"
 
 通过 `usages` 和 `media_types` 可了解当前消费端支持的筛选值。`browse` 用于筛选允许浏览的素材。重复请求同一 GET 地址时，可将上次响应的 `ETag` 原样写入 `If-None-Match`。成功的 GET 响应可缓存 60 秒，收到 `304` 时可继续使用缓存。
 
+Agent 可直接查询公共 HTTP API。通过 CLI 接入前，先运行 `omnimux --no-auto-update schema assets.list`，确认当前安装的版本支持素材命令。通过本地 stdio MCP 接入时，从 `tools/list` 确认 `omnimux_assets_catalog`、`omnimux_assets_list`、`omnimux_assets_get`、`omnimux_assets_collections` 和 `omnimux_assets_resolve`。
+
 `presets` 的每个条目分别提供造型参数 `framing`、`aspect_ratio` 和 `selection`，以及固定到素材修订和变体的 `references`。使用预设创作前，通过[解析素材媒体引用](/zh/api-reference/account/assets/resolve)获取媒体。
 
 原有四套预设的 ID 和完整引用列表与内置组合一致时，`cover_url` 沿用 `/images/influencer/styling/preset-*.webp` 封面。其他预设在有缩略图时使用第一条引用素材的缩略图。以 `/` 开头的地址按 API 源站解析。若有任何引用素材被撤销，目录会移除整个预设。

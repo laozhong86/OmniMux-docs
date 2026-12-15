@@ -9,6 +9,24 @@ Stay up to date with OmniMux gateway model launches and platform changes. The fu
 
 Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
+<a id="2026-12-15-influencer-video-inspect"></a>
+
+<Update label="December 15, 2026" tags={["Improvements", "Video", "Platform"]} rss={{ title: "Added Zero-Billing Reference Video Preflight Endpoint (POST /api/influencer/v1/videos/inspect)" }}>
+
+  Shipped the account-scoped read-only preflight endpoint `POST /api/influencer/v1/videos/inspect` so callers can validate reference clips against server media constraints before starting generation.
+
+  - **Zero-billing read-only check**: Requires the `influencer_creation:read` scope and creates no generation task, frozen media copy, or quota charge.
+  - **Owned source resolution**: Accepts strictly one of `video_url` (an owned uploaded HTTPS clip or allowed public catalog reference video) or `video_task_id` (an owned completed influencer video task), enforcing ownership and SSRF checks.
+  - **Mode-aware duration validation**: Enforces `4–30` seconds (including visual stream duration) for `motion` (matching `POST /api/influencer/v1/videos`), `5–30` seconds for `replace` and `recreate`, and returns measured resolution, frame rate, codecs, container, and size.
+
+  See [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video) for details.
+
+  ### Links
+
+  - [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video)
+
+</Update>
+
 <a id="2026-12-14-gpt-6-3-astra"></a>
 
 <Update label="December 14, 2026" tags={["New models", "Text"]} rss={{ title: "Added GPT 6.3 Astra Reasoning Model Across Three Public Groups" }}>
@@ -1056,26 +1074,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
   The contracts are now separate. The clip's own ratio is input metadata, not an eligibility gate: a non-standard clip can still drive motion transfer, which gains an independent Frame setting bounded to what the bound line can produce. Object swap must preserve the reference framing, so it submits only when the clip's own ratio is standard and producible on the chosen tier — 480p allows 16:9, 9:16, 3:4; 720p allows 16:9, 9:16 — and otherwise stops before generation with an accurate reason. The workbench never crops, stretches, or letterboxes the clip silently.
 
   The workbench now also exposes GET /pg/influencer/motion/options (session-only), so the form offers only the output framings the bound lines evidence, without revealing channel or vendor details. Server-side media inspection, duration bounds, audio extraction and native billing are unchanged.
-
-  ### Links
-
-  - [Reference-video requirements](/en/faqs/features)
-
-</Update>
-
-<a id="2026-10-10-reference-media-checks"></a>
-
-<Update label="October 10, 2026" tags={["Improvements", "Video"]} rss={{ title: "Reference-video preparation checks" }}>
-
-  The checks are scoped to reference-video preparation in the character workbench, not all generic video API requests. The workbench checks the complete actual media for a duration of 4 to 30 seconds, without trimming an overlong video or audio tail or speeding it up. Submitted integer duration must match the rounded actual media duration; an explicit aspect ratio must match the displayed frame.
-
-  The intake ceiling remains 100 MiB (104857600 bytes), not a verified limit shared by every supplier option. Complete supplier input contracts remain unverified. Valid small files do not require compression; automatic compression is not enabled.
-
-  Generation uses a copy of the same validated video bytes without transcoding and keeps the complete embedded audio. A separate optional audio reference is attached only for a fully extractable reference of at most 15 seconds; longer references are not replaced with shortened audio. Original-sound reproduction is not guaranteed.
-
-  Media-preparation rejection precedes generation billing. Safe 400/408/503 preparation errors distinguish invalid media, mismatched submitted fields, cancellation or timeout, and temporary unavailability without reflecting signed URLs or raw diagnostics. This does not promise free failures after generation submission.
-
-  Uploads keep the original filename, including spaces or `#`, without requiring you to rename a valid file. Upload and preparation errors show the safe reason returned by the service rather than automatically suggesting a smaller file. If the actual duration exceeds 30 seconds, generation does not start and the message explains that the video will not be shortened automatically. File and media checks still apply.
 
   ### Links
 

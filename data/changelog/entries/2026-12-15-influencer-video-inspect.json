@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-15-influencer-video-inspect",
+  "published_at": "2026-12-15",
+  "rank": 1,
+  "type": "capability",
+  "modality": [
+    "video",
+    "platform"
+  ],
+  "models": [],
+  "links": [
+    {
+      "label": {
+        "zh": "预检参考视频",
+        "en": "Inspect Reference Video"
+      },
+      "href": {
+        "zh": "/zh/api-reference/account/influencer/inspect-video",
+        "en": "/en/api-reference/account/influencer/inspect-video"
+      }
+    }
+  ],
+  "title": {
+    "zh": "新增参考视频零计费预检接口（POST /api/influencer/v1/videos/inspect）",
+    "en": "Added Zero-Billing Reference Video Preflight Endpoint (POST /api/influencer/v1/videos/inspect)"
+  },
+  "summary": {
+    "zh": "新增 PAT 鉴权接口 POST /api/influencer/v1/videos/inspect，可在提交角色视频生成或爆款拆解前零计费校验时长、编码、像素与帧率规格。",
+    "en": "Added POST /api/influencer/v1/videos/inspect with influencer_creation:read scope for zero-billing validation of duration, codec, dimensions, and frame rate before video generation or recreation analysis."
+  },
+  "body": {
+    "zh": "新增并上线了个人访问令牌（PAT）只读预检接口 `POST /api/influencer/v1/videos/inspect`，支持在调用角色视频生成或拆解复刻前核验参考素材是否满足服务端规范。\n\n- **零计费只读**：需要 `influencer_creation:read` 权限，不创建生成任务、不冻结副本且不消耗账户额度。\n- **输入与归属校验**：严格二选一传入 `video_url`（本人已上传视频或受支持公开目录视频的 HTTPS 地址）或 `video_task_id`（本人已完成的角色视频任务），自动过滤非本人资源与不安全地址。\n- **分模式时长约束**：`mode=motion`（默认）校验容器与实际画面时长均为 `4–30` 秒（与 `POST /api/influencer/v1/videos` 保持一致）；`mode=replace` 与 `mode=recreate` 校验 `5–30` 秒，同时返回分辨率、编码、帧率、容器格式与字节数。\n\n详见[预检参考视频](/zh/api-reference/account/influencer/inspect-video)。",
+    "en": "Shipped the account-scoped read-only preflight endpoint `POST /api/influencer/v1/videos/inspect` so callers can validate reference clips against server media constraints before starting generation.\n\n- **Zero-billing read-only check**: Requires the `influencer_creation:read` scope and creates no generation task, frozen media copy, or quota charge.\n- **Owned source resolution**: Accepts strictly one of `video_url` (an owned uploaded HTTPS clip or allowed public catalog reference video) or `video_task_id` (an owned completed influencer video task), enforcing ownership and SSRF checks.\n- **Mode-aware duration validation**: Enforces `4–30` seconds (including visual stream duration) for `motion` (matching `POST /api/influencer/v1/videos`), `5–30` seconds for `replace` and `recreate`, and returns measured resolution, frame rate, codecs, container, and size.\n\nSee [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video) for details."
+  },
+  "tags": [
+    "influencer",
+    "video",
+    "preflight",
+    "api"
+  ]
+}

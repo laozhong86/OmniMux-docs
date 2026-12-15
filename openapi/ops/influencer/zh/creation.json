@@ -2343,6 +2343,188 @@
           }
         }
       }
+    },
+    "/api/influencer/v1/videos/inspect": {
+      "post": {
+        "operationId": "InfluencerInspectVideo",
+        "summary": "预检参考视频",
+        "description": "需要显式权限 influencer_creation:read（有效网站会话亦可使用同一本人归属校验路径）。在不创建生成任务、不冻结副本、不扣费且不消费积分的前提下，核验本人已上传视频或本人已完成视频任务，返回服务端真实探针规格。",
+        "x-required-scopes": [
+          "influencer_creation:read"
+        ],
+        "parameters": [
+          {
+            "name": "New-Api-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "可选兼容请求头，不参与身份验证或资源归属；后台从凭据确定账号。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoInspectRequest"
+              },
+              "example": {
+                "mode": "motion",
+                "video_url": "https://omnimux.ai/REPLACE_WITH_OWN_REFERENCE.mp4"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "参考视频通过当前模式校验，返回实际媒体元信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VideoInspectMetadata"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "duration": 5,
+                    "video_duration": 5,
+                    "width": 720,
+                    "height": 1280,
+                    "frame_rate": 30,
+                    "video_codec": "h264",
+                    "audio_codec": "aac",
+                    "container": "mp4",
+                    "size_bytes": 2096185
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数无效（如同时或均未传入 video_url 与 video_task_id）、来源任务非视频任务，或参考视频时长/编码/分辨率/帧率不符合要求。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "reference_video_invalid",
+                  "message": "reference video must be between 4 and 30 seconds, including its actual visual duration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要有效账号凭据；过期、已撤销或停用账号凭据会被拒绝。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "AUTH_UNAUTHORIZED",
+                  "message": "需要有效账号凭据。"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "缺少 influencer_creation:read 权限，或目标视频 URL 不属于当前账号。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "scope_denied": {
+                    "value": {
+                      "success": false,
+                      "code": "ACCESS_TOKEN_SCOPE_DENIED",
+                      "message": "缺少明确的创作读取权限（influencer_creation:read）。"
+                    }
+                  },
+                  "reference_video_forbidden": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_forbidden",
+                      "message": "请选择已上传的本人视频或视频预设"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未找到本人可用的已完成视频任务。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "task_not_found",
+                  "message": "未找到本人可用视频任务。"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "参考视频媒体探测超时或请求已取消，可退避重试。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "reference_video_invalid",
+                  "message": "参考视频读取超时，请稍后重试。"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "媒体探测服务繁忙或参考素材记录服务暂不可用，可退避重试。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "reference_video_unavailable",
+                  "message": "参考素材记录暂不可用，请稍后重试"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url 'https://omnimux.ai/api/influencer/v1/videos/inspect' \\\n  --header 'Authorization: Bearer <user-access-token>' \\\n  --header 'Content-Type: application/json' \\\n  --data '{\"mode\":\"motion\",\"video_url\":\"https://omnimux.ai/REPLACE_WITH_OWN_REFERENCE.mp4\"}'"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -4003,6 +4185,86 @@
             "maxLength": 2000
           }
         }
+      },
+      "VideoInspectRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "二选一传入 video_url 或 video_task_id；传入未定义字段会返回 400 invalid_request。",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "motion",
+              "replace",
+              "recreate"
+            ],
+            "default": "motion",
+            "description": "按对应工作流校验最短时长与媒体规则：motion 为 4–30 秒，replace 与 recreate 为 5–30 秒。"
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "本人已上传或已归属公开目录视频的 HTTPS 地址；与 video_task_id 严格二选一。"
+          },
+          "video_task_id": {
+            "type": "string",
+            "description": "本人已完成的角色视频任务 ID；与 video_url 严格二选一。"
+          }
+        }
+      },
+      "VideoInspectMetadata": {
+        "type": "object",
+        "description": "服务端实际探测到的视频媒体参数，与后续提交创作请求使用同一套检查标准。",
+        "properties": {
+          "duration": {
+            "type": "number",
+            "description": "容器时长（秒）。"
+          },
+          "video_duration": {
+            "type": "number",
+            "description": "实际画面轨时长（秒）。"
+          },
+          "width": {
+            "type": "integer",
+            "description": "视频宽度（像素）。"
+          },
+          "height": {
+            "type": "integer",
+            "description": "视频高度（像素）。"
+          },
+          "frame_rate": {
+            "type": "number",
+            "description": "帧率（fps）。"
+          },
+          "video_codec": {
+            "type": "string",
+            "description": "视频编码（h264 或 hevc）。"
+          },
+          "audio_codec": {
+            "type": "string",
+            "description": "音频编码（无音轨时为空字符串）。"
+          },
+          "container": {
+            "type": "string",
+            "description": "容器格式（mp4 或 mov）。"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "视频文件大小（字节）。"
+          }
+        },
+        "required": [
+          "duration",
+          "video_duration",
+          "width",
+          "height",
+          "frame_rate",
+          "video_codec",
+          "audio_codec",
+          "container",
+          "size_bytes"
+        ]
       }
     },
     "responses": {
