@@ -9,6 +9,29 @@ rss: true
 
 分页：**第 1 页** · [第 2 页](/zh/updates/page-2)
 
+<a id="2026-12-15-influencer-upscale-api"></a>
+
+<Update label="2026 年 12 月 15 日" tags={["能力更新", "图像", "视频"]} rss={{ title: "新增图片与视频高清修复工作台标签页及创作接口" }}>
+
+  创作者账号接口与网页工作台现已同时支持图片与视频高清修复能力。
+
+  ### 创作者接口与工作台
+
+  - **`POST /api/influencer/v1/upscales`：** 支持按已完成任务 ID（`source_task_id`）或公开 HTTPS 媒体链接发起图片修复（`nano-banana-3`、`volc-image-upscale`）与视频超分（`volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast`）。
+  - **网页工作台（`/influencer`）：** 新增 **高清修复** 标签页，通过会话接口 `/pg/influencer/upscale*` 提供图片/视频修复模式切换、条件参数面板与历史成品一键转入修复。
+  - **`GET /api/influencer/v1/options` 与 `/api/influencer/v1/tasks`：** 新增 `availability.image_upscale`、`availability.video_upscale`、`upscale` 配置段，以及 `image_upscale`、`video_upscale` 任务类型过滤与展示。
+
+  ### 视频超分模型合约说明
+
+  - 新增 `volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast` 共用规格文档，明确 `resolution` 与 `resolution_limit` 互斥关系及 12 档清晰度/帧率计费维度；实际可用状态与实时单价以 `/api/pricing` 返回为准。
+
+  ### 链接
+
+  - [图片或视频高清修复](/zh/api-reference/account/influencer/create-upscale)
+  - [火山引擎视频高清修复](/zh/api-reference/video-series/models/volc-video-upscale)
+
+</Update>
+
 <a id="2026-12-14-gpt-6-3-astra"></a>
 
 <Update label="2026 年 12 月 14 日" tags={["新模型", "文本"]} rss={{ title: "新增 GPT 6.3 Astra 多模态推理模型与三档分组路由" }}>
@@ -1056,26 +1079,6 @@ rss: true
   现在两项契约已分离：参考视频自身比例只是输入元数据，不再是准入门槛——非标准比例的素材仍可用于动作迁移，且该模式新增独立的成片画幅设置，仅提供当前线路已证实的选项。对象替换必须保留参考画幅，因此仅当参考视频自身比例是当前档位可产出的标准值时才可提交——480p 支持 16:9、9:16、3:4，720p 支持 16:9、9:16——否则在生成前以准确原因拒绝。工作台不会对特殊画幅静默裁切、拉伸或补边。
 
   工作台同时新增 GET /pg/influencer/motion/options（仅限登录会话），让表单只展示当前线路已证实的成片画幅，且不暴露渠道或供应商细节。服务端真实媒体检查、时长边界、音频提取和原生计费保持不变。
-
-  ### 链接
-
-  - [参考视频要求](/zh/faqs/features)
-
-</Update>
-
-<a id="2026-10-10-reference-media-checks"></a>
-
-<Update label="2026 年 10 月 10 日" tags={["能力更新", "视频"]} rss={{ title: "参考视频准备检查" }}>
-
-  这些检查仅针对角色工作台的参考视频准备，不代表所有通用视频接口请求。检查完整实际媒体，严格限定 4 至 30 秒；视频或尾部音轨超长不自动裁切或加速。填写的整数时长须与实际时长四舍五入后的值一致；明确画面比例须匹配实际呈现画面。
-
-  接收上限仍为 100 MiB（104857600 字节），不是各供应商选项共同验证的限制，完整供应商输入契约仍未核实。合法小文件不强制压缩，自动压缩尚未启用。
-
-  生成使用已验视频的相同字节副本，不重新编码，保留完整内置音轨。仅不超过 15 秒且能完整提取的参考素材附加可选的单独音频；较长素材不替换为剪短音频。不保证生成结果完整复现原声。
-
-  媒体准备拒绝在生成扣费前发生。安全的 400/408/503 准备错误区分非法媒体、填写字段不匹配、取消或超时及暂不可用，不回显签名链接或原始诊断。本条不承诺提交生成后所有失败都不收费。
-
-  上传保留原始文件名，包括空格或 `#`，合法文件无需先改名。上传或准备失败时，页面优先显示服务返回的安全原因，不会一律建议换更小的文件。实际时长超过 30 秒时，生成不会开始，提示会说明视频不会自动剪短。文件和媒体检查仍然适用。
 
   ### 链接
 

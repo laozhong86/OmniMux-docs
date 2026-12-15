@@ -1,0 +1,135 @@
+---
+title: "火山引擎视频高清修复模型"
+sidebarTitle: "VolcEngine 视频超分"
+description: "volc-video-upscale-gen、volc-video-upscale-standard 与 volc-video-upscale-fast 的通用视频修复合约"
+api: "POST https://api.omnimux.ai/v1/video/generations"
+---
+
+- 创建：`POST /v1/video/generations`，`model` 传入 `volc-video-upscale-gen`、`volc-video-upscale-standard` 或 `volc-video-upscale-fast`
+- 异步任务：用返回的 `task_id` 查询 [查询视频任务](/zh/api-reference/tasks/video-task)
+- 视频超分仅接收单个输入视频链接（`video_url`），支持输出分辨率、短边上限、帧率与码率参数
+- 模型实时开通状态与按秒阶梯定价以站点部署配置为准，调用前请查询 `/api/pricing` 与 `/api/influencer/v1/options`
+
+## 身份
+
+| 字段 | 值 |
+| --- | --- |
+| 系列 | 视频系列 |
+| 品牌 | VolcEngine |
+| 模型 | `volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast` |
+
+## 支持模式
+
+| 模式 (`operation`) | 说明 |
+| --- | --- |
+| `video_upscale` | 单视频画质修复与超分辨率增强（`video_url` 必填） |
+
+## 接口
+
+| 方法 | 路径 |
+| --- | --- |
+| `POST` | `/v1/video/generations` |
+| `GET` | `/v1/video/generations/{task_id}` |
+
+Base URL：`https://api.omnimux.ai`
+
+## 鉴权
+
+| 名称 | 位置 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `Authorization` | header | string | 是 | `Bearer sk-...`（API Key） |
+
+## 模型差异与规格约束
+
+| 模型 | `resolution` | `resolution_limit` | `scene` 与 `enhance_style` | 输入分辨率限制 |
+| --- | --- | --- | --- | --- |
+| `volc-video-upscale-gen` | `720p`（默认）、`1080p`、`2k`、`4k` | 不支持 | 不支持 | 仅支持 SDR 输入；短边 360–1080 px，长边 360–1920 px |
+| `volc-video-upscale-standard` | `240p`、`360p`、`480p`、`540p`、`720p`、`1080p`、`2k`、`4k` | `128`–`2160` px（与 `resolution` 互斥） | `scene`（`common`、`ugc`、`short_series`、`aigc`、`old_film`）、`enhance_style`（`hd`、`natural`） | 短边 360–1440 px，长边 360–2560 px |
+| `volc-video-upscale-fast` | `240p`、`360p`、`480p`、`540p`、`720p`、`1080p`、`2k`、`4k` | `128`–`2160` px（与 `resolution` 互斥） | 不支持 | 短边 360–1440 px，长边 360–2560 px |
+
+三款模型统一支持 `mp4`、`mov`、`mkv`、`avi`、`ts`、`flv`、`wmv`、`m4v` 容器，文件最大 1 GiB，时长最长 300 秒。
+
+## 请求体
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `model` | string | 是 | `volc-video-upscale-gen`、`volc-video-upscale-standard` 或 `volc-video-upscale-fast` |
+| `video_url` | string | 是 | 输入视频的公开 HTTPS 链接 |
+| `resolution` | string | 否 | 目标输出分辨率；与 `resolution_limit` 互斥 |
+| `resolution_limit` | integer | 否 | 目标短边像素上限（`128`–`2160`，仅 `standard` 与 `fast` 支持）；与 `resolution` 互斥 |
+| `fps` | number | 否 | 可选输出帧率（`15`–`120`） |
+| `bitrate_level` | string | 否 | 可选码率档位：`low`、`medium`、`high` |
+| `bitrate` | integer | 否 | 可选目标码率（kbps，`10`–`150000`） |
+| `scene` | string | 否 | 可选画面场景（`common`、`ugc`、`short_series`、`aigc`、`old_film`，仅 `standard` 支持） |
+| `enhance_style` | string | 否 | 可选画质增强风格（`hd`、`natural`，仅 `standard` 支持） |
+
+## 计费维度
+
+按输出视频时长结合 12 档矩阵计费：清晰度分桶（`720p`、`1080p`、`2k`、`4k`）× 目标帧率分桶（`lte30`、`30_60`、`60_120`）。实时每秒单价与上线状态请通过 `GET /api/pricing`（或工作台 `GET /api/influencer/v1/options`）获取。
+
+## 响应
+
+### 200（创建）
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `task_id` | string | 任务 ID，用于轮询结果 |
+| `status` | string | 初始状态（如 `pending` / `queued` / `processing`） |
+
+轮询字段见 [查询视频任务](/zh/api-reference/tasks/video-task)，错误详情见 [错误码](/zh/faqs/connection-usage)。
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.omnimux.ai/v1/video/generations \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "model": "volc-video-upscale-standard",
+  "video_url": "https://example.com/clip.mp4",
+  "resolution": "1080p",
+  "fps": 60,
+  "scene": "short_series",
+  "enhance_style": "hd"
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "task_id": "task_01HXYZABCDEF",
+  "status": "queued"
+}
+```
+
+```json 400
+{ "error": { "message": "Invalid request", "type": "invalid_request_error", "code": "bad_request" } }
+```
+
+```json 401
+{ "error": { "message": "Invalid token", "type": "authentication_error", "code": "unauthorized" } }
+```
+
+```json 402
+{
+  "error": {
+    "message": "Insufficient quota. Please top up your account.",
+    "type": "insufficient_quota",
+    "code": "insufficient_quota"
+  }
+}
+```
+
+```json 429
+{ "error": { "message": "Rate limit exceeded", "type": "rate_limit_error", "code": "rate_limit_exceeded" } }
+```
+
+</ResponseExample>
+
+</Panel>

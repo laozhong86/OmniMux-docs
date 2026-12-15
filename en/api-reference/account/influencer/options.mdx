@@ -10,7 +10,7 @@ These pages describe the account HTTP API. CLI **0.5.0** is available through th
 </Note>
 
 
-Read current character options, defaults, media limits and supported resolution/aspect pairs. Check both `creation_enabled` and the relevant `availability` or resolution `available` value. No supplier/model picker is exposed.
+Read current character, video, and upscale options, defaults, media limits and supported resolution/aspect pairs. Check both `creation_enabled` and the relevant `availability` (`character`, `reference_image`, `multiview`, `image_upscale`, `video_upscale`) or model `available` flags.
 
 - Base URL: `https://omnimux.ai`; use a scoped personal access token, not an `sk-` relay key.
 - Required permission: `influencer_creation:read`.
@@ -118,7 +118,9 @@ curl --request GET \
     "availability": {
       "character": false,
       "reference_image": false,
-      "multiview": false
+      "multiview": false,
+      "image_upscale": false,
+      "video_upscale": false
     },
     "character": {
       "types": [
@@ -184,6 +186,40 @@ curl --request GET \
       "max_fps": 60,
       "min_aspect_ratio": 0.4,
       "max_aspect_ratio": 2.5
+    },
+    "upscale": {
+      "image": {
+        "default_model": "nano-banana-3",
+        "models": [
+          {
+            "id": "nano-banana-3",
+            "available": false,
+            "max_images": 14,
+            "resolutions": ["2K", "4K", "8K"],
+            "default_resolution": "2K",
+            "output_formats": ["png", "jpg", "jpeg"]
+          },
+          {
+            "id": "volc-image-upscale",
+            "available": false,
+            "max_images": 1,
+            "scale_factor": 2,
+            "min_width": 64,
+            "max_width": 2048,
+            "min_height": 64,
+            "max_height": 2048,
+            "max_bytes": 5242880,
+            "formats": ["jpeg", "png", "bmp"]
+          }
+        ]
+      },
+      "video": {
+        "default_model": "volc-video-upscale-gen",
+        "max_input_bytes": 1073741824,
+        "max_input_seconds": 300,
+        "containers": ["mp4", "mov", "mkv", "avi", "ts", "flv", "wmv", "m4v"],
+        "models": []
+      }
     }
   }
 }
