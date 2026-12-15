@@ -19,7 +19,7 @@ HTTP 200 means durable queue acceptance or recovery, not a finished file or a co
 
 Unknown top-level body fields are rejected with 400. Do not send `model`, `group`, `seed`, or `size`. Motion and replace take no client-written duration (`duration_sec` is ignored); `recreate` requires exactly the duration reported by its analyze result. Reuse the same account-scoped `request_id` and intent to restore an accepted task. Changed content returns 409, and expired recovery returns 410. If the creation switch is off, new requests return 503 `influencer_creation_disabled`; identical accepted replays and owner reads remain available.
 
-The server inspects true duration (4–30 seconds), framing, frame rate, dimensions, codec and audio before accepting generation. MP4/MOV; H.264/HEVC; 24–60 fps; each dimension 300–6000; 407,696–8,295,044 pixels; source aspect 0.4–2.5. Invalid media is rejected, not silently trimmed or padded. Recreation does not inspect a clip here: its 4–15 second reference was validated during analysis.
+The server inspects true duration (4–30 seconds), framing, frame rate, dimensions, codec and audio before accepting generation. MP4/MOV; H.264/HEVC; 24–60 fps; each dimension 300–6000; 407,696–8,295,044 pixels; source aspect 0.4–2.5. Invalid media is rejected, not silently trimmed or padded. Call [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video) beforehand for zero-billing preflight validation. Recreation does not inspect a clip here: its reference was validated during analysis.
 
 | Resolution | Supported output ratios |
 | --- | --- |

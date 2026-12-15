@@ -1,0 +1,111 @@
+---
+title: "Inspect Reference Video"
+sidebarTitle: "Inspect Reference Video"
+description: "Validate an owned or public reference video and read server-measured metadata without creating a task or charging quota."
+openapi: "openapi/ops/influencer/en/creation.json POST /api/influencer/v1/videos/inspect"
+---
+
+Use this read-only preflight endpoint before submitting [Create Character Video](/en/api-reference/account/influencer/create-video) or [Analyze Recreation Reference](/en/api-reference/account/influencer/recreate-analyze) to verify that the server accepts your reference clip under the target workflow rules.
+
+- Base URL: `https://omnimux.ai`; use a scoped personal access token, not an `sk-` relay key.
+- Required permission: `influencer_creation:read`.
+- `New-Api-User` is optional compatibility metadata. The credential determines the account; this header cannot choose another owner.
+
+<Note>
+This endpoint charges nothing and creates no generation task, frozen media copy, or billable record.
+</Note>
+
+Supply strictly one of `video_url` (an HTTPS URL of a file uploaded by the authenticated account or an allowed public catalog reference video) or `video_task_id` (an owned completed influencer video task). Sending both or neither, or sending unknown top-level body fields, is rejected with 400.
+
+| Mode | Required duration | Notes |
+| --- | --- | --- |
+| `motion` (default) | 4–30 seconds | Enforces 4 seconds minimum for both container `duration` and `video_duration` to match CLI `POST /api/influencer/v1/videos` |
+| `replace` | 5–30 seconds | Preserves the clip duration bounds of character swap generation |
+| `recreate` | 5–30 seconds | Matches the decomposition bounds of `POST /api/influencer/v1/recreations/analyze` |
+
+All modes inspect container and stream properties via the same server probe before returning metadata: MP4 or MOV container, H.264 or HEVC video stream, optional AAC/MP3 (or PCM for MOV) audio stream, 24–60 fps, each side 300–6000 px, total pixels 407,696–8,295,044, aspect ratio 0.4–2.5, and maximum size 200 MiB.
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/videos/inspect' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"mode":"motion","video_url":"https://omnimux.ai/REPLACE_WITH_OWN_REFERENCE.mp4"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "success": true,
+  "data": {
+    "duration": 5,
+    "video_duration": 5,
+    "width": 720,
+    "height": 1280,
+    "frame_rate": 30,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "container": "mp4",
+    "size_bytes": 2096185
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "code": "reference_video_invalid",
+  "message": "reference video must be between 4 and 30 seconds, including its actual visual duration"
+}
+```
+
+```json 401
+{
+  "success": false,
+  "code": "AUTH_UNAUTHORIZED",
+  "message": "A valid live account credential is required. Expired, revoked or disabled-account credentials are rejected."
+}
+```
+
+```json 403
+{
+  "success": false,
+  "code": "reference_video_forbidden",
+  "message": "The credential lacks influencer_creation:read or the uploaded video URL belongs to another account."
+}
+```
+
+```json 404
+{
+  "success": false,
+  "code": "task_not_found",
+  "message": "Owned usable video task was not found."
+}
+```
+
+```json 408
+{
+  "success": false,
+  "code": "reference_video_invalid",
+  "message": "Reference media inspection timed out before completion."
+}
+```
+
+```json 503
+{
+  "success": false,
+  "code": "reference_video_unavailable",
+  "message": "Reference inspection service or store is temporarily unavailable."
+}
+```
+
+</ResponseExample>
+
+</Panel>

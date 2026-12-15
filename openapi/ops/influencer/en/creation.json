@@ -2103,6 +2103,188 @@
           }
         ]
       }
+    },
+    "/api/influencer/v1/videos/inspect": {
+      "post": {
+        "operationId": "InfluencerInspectVideo",
+        "summary": "Inspect Reference Video",
+        "description": "Requires explicit influencer_creation:read (valid website sessions share the same owner-scoped pipeline). Validates an owned uploaded reference video, public catalog video, or owned completed video task against the target mode without creating a task or charging quota.",
+        "x-required-scopes": [
+          "influencer_creation:read"
+        ],
+        "parameters": [
+          {
+            "name": "New-Api-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional compatibility header. Ignored for authentication and ownership; the server derives the account from the credential."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoInspectRequest"
+              },
+              "example": {
+                "mode": "motion",
+                "video_url": "https://omnimux.ai/REPLACE_WITH_OWN_REFERENCE.mp4"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reference video passes validation for the selected mode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/VideoInspectMetadata"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "duration": 5,
+                    "video_duration": 5,
+                    "width": 720,
+                    "height": 1280,
+                    "frame_rate": 30,
+                    "video_codec": "h264",
+                    "audio_codec": "aac",
+                    "container": "mp4",
+                    "size_bytes": 2096185
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request payload (such as failing video_url XOR video_task_id), invalid source task kind, SSRF/host rejection, or reference media fails duration, codec, dimension, or FPS bounds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "reference_video_invalid",
+                  "message": "reference video must be between 4 and 30 seconds, including its actual visual duration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid live account credential is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "AUTH_UNAUTHORIZED",
+                  "message": "A valid live account credential is required."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing influencer_creation:read scope or uploaded video belongs to another account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "scope_denied": {
+                    "value": {
+                      "success": false,
+                      "code": "ACCESS_TOKEN_SCOPE_DENIED",
+                      "message": "The explicit creation read scope (influencer_creation:read) is missing."
+                    }
+                  },
+                  "reference_video_forbidden": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_forbidden",
+                      "message": "Owned uploaded video or preset is required."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Owned completed video_task_id was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "task_not_found",
+                  "message": "Owned usable video task was not found."
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Reference media inspection timed out or was canceled; safe to retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "reference_video_invalid",
+                  "message": "Reference media inspection timed out."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Media inspection queue is temporarily busy or reference store is unavailable; safe to retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "reference_video_unavailable",
+                  "message": "Reference source inspection is temporarily unavailable."
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url 'https://omnimux.ai/api/influencer/v1/videos/inspect' \\\n  --header 'Authorization: Bearer <user-access-token>' \\\n  --header 'Content-Type: application/json' \\\n  --data '{\"mode\":\"motion\",\"video_url\":\"https://omnimux.ai/REPLACE_WITH_OWN_REFERENCE.mp4\"}'"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -3390,6 +3572,86 @@
           "task_id",
           "status",
           "progress"
+        ]
+      },
+      "VideoInspectRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Provide exactly one of video_url or video_task_id; unknown body fields are rejected with 400 invalid_request.",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "motion",
+              "replace",
+              "recreate"
+            ],
+            "default": "motion",
+            "description": "Validation rule set to apply: motion (4-30s including visual duration), replace (5-30s), or recreate (5-30s)."
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Owned uploaded HTTPS video URL or public catalog video URL; mutually exclusive with video_task_id."
+          },
+          "video_task_id": {
+            "type": "string",
+            "description": "Owned completed influencer video task ID; mutually exclusive with video_url."
+          }
+        }
+      },
+      "VideoInspectMetadata": {
+        "type": "object",
+        "description": "Server-measured media facts validated against the selected influencer video workflow rules.",
+        "properties": {
+          "duration": {
+            "type": "number",
+            "description": "Container duration in seconds."
+          },
+          "video_duration": {
+            "type": "number",
+            "description": "Video stream duration in seconds."
+          },
+          "width": {
+            "type": "integer",
+            "description": "Video width in pixels."
+          },
+          "height": {
+            "type": "integer",
+            "description": "Video height in pixels."
+          },
+          "frame_rate": {
+            "type": "number",
+            "description": "Frame rate in frames per second."
+          },
+          "video_codec": {
+            "type": "string",
+            "description": "Video codec (h264 or hevc)."
+          },
+          "audio_codec": {
+            "type": "string",
+            "description": "Audio codec, or empty string when no audio track exists."
+          },
+          "container": {
+            "type": "string",
+            "description": "Container format (mp4 or mov)."
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Video byte size."
+          }
+        },
+        "required": [
+          "duration",
+          "video_duration",
+          "width",
+          "height",
+          "frame_rate",
+          "video_codec",
+          "audio_codec",
+          "container",
+          "size_bytes"
         ]
       }
     },

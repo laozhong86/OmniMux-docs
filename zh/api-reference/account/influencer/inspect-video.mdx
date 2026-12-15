@@ -1,0 +1,111 @@
+---
+title: "预检参考视频"
+sidebarTitle: "预检参考视频"
+description: "在不创建任务、不扣费的前提下核验本人已上传视频或公开目录视频，并返回服务端实际测得的媒体规格。"
+openapi: "openapi/ops/influencer/zh/creation.json POST /api/influencer/v1/videos/inspect"
+---
+
+在调用[创建角色视频](/zh/api-reference/account/influencer/create-video)或[拆解复刻参考视频](/zh/api-reference/account/influencer/recreate-analyze)之前，可先调用此只读预检接口确认视频素材满足目标工作流的硬性限制。
+
+- 服务地址为 `https://omnimux.ai`，使用限定权限个人凭据，不使用 `sk-` 网关密钥。
+- 所需权限：`influencer_creation:read`。
+- `New-Api-User` 只作可选兼容信息。账号由凭据确定，此请求头不能选择其他归属。
+
+<Note>
+此接口完全零计费，不会创建生成任务、冻结媒体副本或消耗账户积分/额度。
+</Note>
+
+请求体须严格二选一传入 `video_url`（本人账号上传文件或受支持公开目录视频的 HTTPS 地址）或 `video_task_id`（本人已完成的角色视频任务 ID）。同时传入、均不传入或携带未知顶层字段都会返回 400。
+
+| 模式 (`mode`) | 要求时长 | 说明 |
+| --- | --- | --- |
+| `motion`（默认） | 4–30 秒 | 同时校验容器 `duration` 与实际画面 `video_duration` 不低于 4 秒，与 `POST /api/influencer/v1/videos` 保持一致 |
+| `replace` | 5–30 秒 | 对应角色视频替换模式的参考视频时长要求 |
+| `recreate` | 5–30 秒 | 对应 `POST /api/influencer/v1/recreations/analyze` 的拆解时长要求 |
+
+所有模式均使用同一服务端探针检测容器与流规格：MP4 或 MOV 容器、H.264 或 HEVC 视频编码、AAC/MP3 音频编码（MOV 亦支持 PCM，允许无音轨）、24–60 帧/秒、单边 300–6000 像素、总像素 407696–8295044、宽高比 0.4–2.5，文件上限 200 MiB。
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/videos/inspect' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"mode":"motion","video_url":"https://omnimux.ai/REPLACE_WITH_OWN_REFERENCE.mp4"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "success": true,
+  "data": {
+    "duration": 5,
+    "video_duration": 5,
+    "width": 720,
+    "height": 1280,
+    "frame_rate": 30,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "container": "mp4",
+    "size_bytes": 2096185
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "code": "reference_video_invalid",
+  "message": "reference video must be between 4 and 30 seconds, including its actual visual duration"
+}
+```
+
+```json 401
+{
+  "success": false,
+  "code": "AUTH_UNAUTHORIZED",
+  "message": "需要有效账号凭据；过期、已撤销或被停用账号的凭据会被拒绝。"
+}
+```
+
+```json 403
+{
+  "success": false,
+  "code": "reference_video_forbidden",
+  "message": "缺少 influencer_creation:read 权限，或目标上传视频不属于当前账号。"
+}
+```
+
+```json 404
+{
+  "success": false,
+  "code": "task_not_found",
+  "message": "未找到本人可用视频任务。"
+}
+```
+
+```json 408
+{
+  "success": false,
+  "code": "reference_video_invalid",
+  "message": "参考视频媒体探测超时，请稍后重试。"
+}
+```
+
+```json 503
+{
+  "success": false,
+  "code": "reference_video_unavailable",
+  "message": "参考素材探测服务或记录暂不可用，请稍后重试。"
+}
+```
+
+</ResponseExample>
+
+</Panel>
