@@ -1,0 +1,125 @@
+---
+title: "获取公共素材快照"
+sidebarTitle: "获取公共素材快照"
+description: "获取桌面端可见的完整目录快照，用于本地缓存。"
+openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/snapshot"
+---
+
+访问公共素材接口无需账号凭据。
+
+必须传 `surface=desktop`。响应包含桌面端可见的全部素材。将快照和对应的 `ETag` 一起保存。刷新时使用同一地址，并通过 `If-None-Match` 发送保存的值。收到 `304` 时响应无正文，可以继续使用本地快照。
+
+快照还包含桌面端可见的精选集合和造型预设。刷新时一并替换，避免引用来自不同版本。
+
+在线选择器建议使用分页列表。提交创作前重新解析所选素材，以当前目录校验使用权限。
+
+检查新版本时省略 `version`。若传入的 `version` 与当前目录版本不同，服务端返回 `409`。
+
+[查询公共素材](/zh/api-reference/account/assets/items)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/snapshot?surface=desktop'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "categories": [
+      {
+        "id": "costume",
+        "zh": "服饰",
+        "en": "Clothing",
+        "sub_categories": [
+          {
+            "id": "chinese",
+            "zh": "中式经典",
+            "en": "Traditional Chinese"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "costume-new-chinese",
+        "market": "cn",
+        "revision": "<asset-revision>",
+        "title": "New-Chinese silk jacket",
+        "category": "costume",
+        "sub_category": "chinese",
+        "media_type": "image",
+        "surfaces": [
+          "web",
+          "desktop",
+          "app",
+          "cli"
+        ],
+        "usages": [
+          "preview",
+          "costume"
+        ],
+        "slot": "costume",
+        "tags": [],
+        "facets": {
+          "category": "chinese",
+          "gender": "female"
+        },
+        "aspect": "3:4",
+        "safety": "sfw",
+        "origin": "original",
+        "sort_order": 10,
+        "thumb_url": "/api/reference-templates/costume-new-chinese/asset/front",
+        "default_variant": "front",
+        "variants": [
+          {
+            "key": "front",
+            "url": "/api/reference-templates/costume-new-chinese/asset/front",
+            "width": 512,
+            "height": 682,
+            "format": "webp",
+            "angle": "front"
+          },
+          {
+            "key": "back",
+            "url": "/api/reference-templates/costume-new-chinese/asset/back",
+            "width": 512,
+            "height": 682,
+            "format": "webp",
+            "angle": "back"
+          }
+        ]
+      }
+    ],
+    "collections": [],
+    "presets": []
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "message": "desktop surface required"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "message": "asset catalog has changed"
+}
+```
+
+</ResponseExample>
+
+</Panel>

@@ -1,0 +1,112 @@
+---
+title: "Get Asset Catalog"
+sidebarTitle: "Get Asset Catalog"
+description: "Get the active catalog version, categories, filters, and styling presets for a client."
+openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/catalog"
+---
+
+This public catalog endpoint accepts requests without account credentials.
+
+The published `market` field groups assets as `cn` or `non-cn`, independently of display titles and translated labels. `markets` lists the groups visible to the requested client. The App view shows only `cn` assets, collections with visible entries, and presets whose media references can all be resolved in that view. Records from older releases without a group are treated as `non-cn`.
+
+Get the catalog first when building a picker. Use `categories[].id` and `sub_categories[].id` for filtering. Display `zh` or `en` for the current language. `slots` describes filters for creative reference pickers, with facet keys and options. Category, media type, and permitted usage are independent.
+
+Keep `surface` consistent for subsequent requests. `version` identifies the whole published directory. Pass it to paginated requests to avoid mixing releases. The item’s `revision` identifies the content of one asset and is used when resolving a selection.
+
+Use `usages` and `media_types` to discover the values available to that client. `browse` is a list filter for browsing-only media. For conditional GETs, send the response's `ETag` unchanged in `If-None-Match` using the same request URL. Successful GETs can be cached for 60 seconds. A `304` indicates that the cached response is still current.
+
+Agents can query the public HTTP API directly. To use the CLI, first run `omnimux --no-auto-update schema assets.list` to verify that the installed version includes the asset commands. For a local stdio MCP integration, check `tools/list` for `omnimux_assets_catalog`, `omnimux_assets_list`, `omnimux_assets_get`, `omnimux_assets_collections`, and `omnimux_assets_resolve`.
+
+Each entry in `presets` keeps `framing`, `aspect_ratio`, and the styling choices in `selection` separate from the pinned media in `references`. Send the references to [Resolve Asset Media](/en/api-reference/account/assets/resolve) before using the preset in a creation workflow. The array can be empty when the catalog has no presets for the selected client.
+
+Four built-in presets keep their bundled `cover_url` when the preset ID and full reference list still match the original combination. Those covers use `/images/influencer/styling/preset-*.webp`. Other presets use the first referenced asset’s thumbnail when available. Resolve addresses beginning with `/` relative to the API origin. The catalog omits the entire preset if any referenced asset is revoked.
+
+[Legacy clients](/en/api-reference/account/assets/legacy-styles) read the same Web styling presets in the older response shape.
+
+[List Public Assets](/en/api-reference/account/assets/items)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/catalog?surface=app&market=cn'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 Illustrative example
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "markets": ["cn"],
+    "categories": [
+      {
+        "id": "costume",
+        "zh": "服饰",
+        "en": "Clothing",
+        "sub_categories": [
+          {
+            "id": "chinese",
+            "zh": "中式经典",
+            "en": "Traditional Chinese"
+          }
+        ]
+      }
+    ],
+    "collections": [],
+    "slots": [
+      {
+        "id": "costume",
+        "label_key": "Costume",
+        "default_aspect": "3:4",
+        "facets": [
+          {
+            "key": "gender",
+            "label_key": "Subject",
+            "options": [
+              {
+                "id": "female",
+                "label_key": "Female"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "slot_counts": {
+      "costume": 1
+    },
+    "usages": [
+      "preview",
+      "costume"
+    ],
+    "media_types": [
+      "image"
+    ],
+    "presets": []
+  }
+}
+```
+
+```json 409
+{
+  "success": false,
+  "message": "asset catalog has changed"
+}
+```
+
+```json 503
+{
+  "success": false,
+  "message": "asset catalog is unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>

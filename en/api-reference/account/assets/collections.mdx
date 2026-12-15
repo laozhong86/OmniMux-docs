@@ -1,0 +1,63 @@
+---
+title: "List Asset Collections"
+sidebarTitle: "List Asset Collections"
+description: "Read curated asset selections for a client."
+openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/collections"
+---
+
+This public catalog endpoint accepts requests without account credentials.
+
+App collections include only `cn` assets. Collections with no visible entries are omitted.
+
+Items in a collection are ordered. An entry can specify a different display title or a preferred variant and usage for that collection. Fetch the asset for its revision and media details before using it. A collection with `surface=app` can have its own choices and ordering.
+
+[Get a Public Asset](/en/api-reference/account/assets/get-item)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/collections?surface=app&market=cn'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 Illustrative example
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "collections": [
+      {
+        "id": "app-costume",
+        "title": "App costume picks",
+        "surfaces": [
+          "app"
+        ],
+        "items": [
+          {
+            "asset_id": "costume-new-chinese",
+            "variant": "back",
+            "usage": "costume"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json 409
+{
+  "success": false,
+  "message": "asset catalog has changed"
+}
+```
+
+</ResponseExample>
+
+</Panel>

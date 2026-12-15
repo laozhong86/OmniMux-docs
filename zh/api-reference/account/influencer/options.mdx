@@ -10,13 +10,15 @@ openapi: "openapi/ops/influencer/zh/creation.json GET /api/influencer/v1/options
 </Note>
 
 
-读取当前角色选项、默认值、素材限制和支持的清晰度与画幅组合。同时检查 `creation_enabled` 与对应的 `availability` 或清晰度 `available` 值，不提供供应商或模型选择。
+读取当前角色选项、默认值、素材限制和支持的清晰度与画幅组合。同时检查 `creation_enabled` 与对应的 `availability` 或清晰度 `available` 值，角色默认项和造型可用性分开返回。
 
 - 服务地址为 `https://omnimux.ai`，使用限定权限个人凭据，不使用 `sk-` 网关密钥。
 - 所需权限：`influencer_creation:read`.
 - `New-Api-User` 只作可选兼容信息。账号由凭据确定，此请求头不能选择其他归属。
 
 新增权限须重新明确完成设备授权；已有和旧式凭据不会自动扩权。见[设备码登录](/zh/api-reference/account/device-login)。
+
+[创建造型图片](/zh/api-reference/account/influencer/create-styling)时，在 `styling` 中读取模型、造型选项、构图和参考图限制，并检查 `availability.styling`。
 
 ## 命令行流程
 

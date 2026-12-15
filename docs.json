@@ -452,6 +452,19 @@
                     "icon": "user"
                   },
                   {
+                    "group": "Public Assets",
+                    "icon": "user",
+                    "pages": [
+                      "en/api-reference/account/assets/catalog",
+                      "en/api-reference/account/assets/items",
+                      "en/api-reference/account/assets/get-item",
+                      "en/api-reference/account/assets/collections",
+                      "en/api-reference/account/assets/snapshot",
+                      "en/api-reference/account/assets/resolve",
+                      "en/api-reference/account/assets/legacy-styles"
+                    ]
+                  },
+                  {
                     "group": "Character and video creation",
                     "icon": "user",
                     "pages": [
@@ -460,6 +473,7 @@
                       "en/api-reference/account/influencer/list-characters",
                       "en/api-reference/account/influencer/get-character",
                       "en/api-reference/account/influencer/create-multiview",
+                      "en/api-reference/account/influencer/create-styling",
                       "en/api-reference/account/influencer/inspect-video",
                       "en/api-reference/account/influencer/create-video",
                       "en/api-reference/account/influencer/recreate-analyze",
@@ -988,6 +1002,19 @@
                     "icon": "user"
                   },
                   {
+                    "group": "公共素材",
+                    "icon": "user",
+                    "pages": [
+                      "zh/api-reference/account/assets/catalog",
+                      "zh/api-reference/account/assets/items",
+                      "zh/api-reference/account/assets/get-item",
+                      "zh/api-reference/account/assets/collections",
+                      "zh/api-reference/account/assets/snapshot",
+                      "zh/api-reference/account/assets/resolve",
+                      "zh/api-reference/account/assets/legacy-styles"
+                    ]
+                  },
+                  {
                     "group": "角色与视频创作",
                     "icon": "user",
                     "pages": [
@@ -996,6 +1023,7 @@
                       "zh/api-reference/account/influencer/list-characters",
                       "zh/api-reference/account/influencer/get-character",
                       "zh/api-reference/account/influencer/create-multiview",
+                      "zh/api-reference/account/influencer/create-styling",
                       "zh/api-reference/account/influencer/inspect-video",
                       "zh/api-reference/account/influencer/create-video",
                       "zh/api-reference/account/influencer/recreate-analyze",

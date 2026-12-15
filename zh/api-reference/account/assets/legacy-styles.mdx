@@ -1,0 +1,101 @@
+---
+title: "查询兼容造型预设"
+sidebarTitle: "查询兼容造型预设"
+description: "以兼容格式查询当前 Web 造型预设和视频风格。"
+openapi: "openapi/ops/assets/zh/catalog.json GET /api/influencer/styles"
+---
+
+此公共接口供依赖旧响应结构的 Web 造型客户端使用。造型预设来自[当前 Web 素材目录](/zh/api-reference/account/assets/catalog)。下架的预设会移除。任一素材引用被撤销时，整个预设会移除。
+
+传 `kind=styling` 获取 `data.styling_presets`，传 `kind=motion` 获取 `data.motion_styles`。省略 `kind` 时两类均返回。造型 `references` 是按槽位索引的对象，包含解析后的 `url`，并可包含 `template_id`、`revision` 和 `variant`。`data.version` 为旧格式的版本号。
+
+与原内置组合精确匹配的预设沿用 `/images/influencer/styling/preset-*.webp` 封面。其他预设使用第一条引用素材的缩略图。相对的 `cover_url` 和素材 `url` 以 API 源站为准。
+
+成功响应可缓存 60 秒。再次请求同一地址时，通过 `If-None-Match` 传入该地址上次返回的 `ETag`。`304` 响应无正文。包含造型预设的响应会随 Web 目录变更缓存标识，请按请求地址分别保存 ETag。
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/influencer/styles?kind=styling'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "version": 1,
+    "styling_presets": [
+      {
+        "id": "styling-new-chinese-chic",
+        "title": "New Chinese courtyard",
+        "cover_url": "/images/influencer/styling/preset-new-chinese-chic.webp",
+        "framing": "half_body",
+        "aspect_ratio": "3:4",
+        "selection": {
+          "makeup": [
+            "soft_glam"
+          ],
+          "hair": [
+            "low_bun"
+          ],
+          "accessory": [
+            "hair_clip"
+          ],
+          "scene": [
+            "garden_courtyard"
+          ],
+          "style": [
+            "magazine_editorial"
+          ]
+        },
+        "references": {
+          "costume": {
+            "slot": "costume",
+            "template_id": "costume-new-chinese",
+            "revision": "<asset-revision>",
+            "variant": "front",
+            "url": "/api/reference-templates/costume-new-chinese/asset/front"
+          },
+          "pose": {
+            "slot": "pose",
+            "template_id": "pose-stand-front",
+            "revision": "<asset-revision>",
+            "variant": "mannequin",
+            "url": "/api/reference-templates/pose-stand-front/asset/mannequin"
+          }
+        }
+      }
+    ]
+  },
+  "etag": "\"illustrative-styles-etag\""
+}
+```
+
+```json 400
+{
+  "error": {
+    "message": "kind must be all, styling, or motion",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_request"
+  }
+}
+```
+
+```json 503
+{
+  "success": false,
+  "message": "asset catalog is unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>
