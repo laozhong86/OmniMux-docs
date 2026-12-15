@@ -1265,10 +1265,21 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
-                "example": {
-                  "success": false,
-                  "code": "ACCESS_TOKEN_SCOPE_DENIED",
-                  "message": "缺少明确的创作读取/生成权限；旧凭据不会自动扩权。"
+                "examples": {
+                  "scope_denied": {
+                    "value": {
+                      "success": false,
+                      "code": "ACCESS_TOKEN_SCOPE_DENIED",
+                      "message": "缺少明确的创作读取/生成权限；旧凭据不会自动扩权。"
+                    }
+                  },
+                  "insufficient_user_quota": {
+                    "value": {
+                      "success": false,
+                      "code": "insufficient_user_quota",
+                      "message": "Insufficient user quota"
+                    }
+                  }
                 }
               }
             }
@@ -1338,6 +1349,20 @@
                       "success": false,
                       "code": "creation_route_unavailable",
                       "message": "当前暂无可用创作路线。"
+                    }
+                  },
+                  "records": {
+                    "value": {
+                      "success": false,
+                      "code": "generation_queue_unavailable",
+                      "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "quote_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "generation_quote_unavailable",
+                      "message": "The pricing service is temporarily unavailable. Please try again."
                     }
                   }
                 }

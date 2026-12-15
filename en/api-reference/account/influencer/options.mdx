@@ -204,10 +204,10 @@ curl --request GET \
             "available": false,
             "max_images": 1,
             "scale_factor": 2,
-            "min_width": 64,
-            "max_width": 2048,
-            "min_height": 64,
-            "max_height": 2048,
+            "min_width": 50,
+            "max_width": 2128,
+            "min_height": 50,
+            "max_height": 4064,
             "max_bytes": 5242880,
             "formats": ["jpeg", "png", "bmp"]
           }
@@ -215,10 +215,66 @@ curl --request GET \
       },
       "video": {
         "default_model": "volc-video-upscale-gen",
-        "max_input_bytes": 1073741824,
-        "max_input_seconds": 300,
+        "max_input_bytes": 209715200,
+        "max_input_seconds": 600,
         "containers": ["mp4", "mov", "mkv", "avi", "ts", "flv", "wmv", "m4v"],
-        "models": []
+        "models": [
+          {
+            "id": "volc-video-upscale-gen",
+            "available": false,
+            "resolutions": ["720p", "1080p", "2k", "4k"],
+            "default_resolution": "720p",
+            "supports_resolution_limit": false,
+            "fps_min": 15,
+            "fps_max": 120,
+            "bitrate_levels": ["low", "medium", "high"],
+            "bitrate_min_kbps": 10,
+            "bitrate_max_kbps": 150000,
+            "require_sdr": true,
+            "min_short_edge": 360,
+            "max_short_edge": 1080,
+            "min_long_edge": 360,
+            "max_long_edge": 1920
+          },
+          {
+            "id": "volc-video-upscale-standard",
+            "available": false,
+            "resolutions": ["240p", "360p", "480p", "540p", "720p", "1080p", "2k", "4k"],
+            "supports_resolution_limit": true,
+            "resolution_limit_min": 128,
+            "resolution_limit_max": 2160,
+            "fps_min": 15,
+            "fps_max": 120,
+            "bitrate_levels": ["low", "medium", "high"],
+            "bitrate_min_kbps": 10,
+            "bitrate_max_kbps": 150000,
+            "scenes": ["common", "ugc", "short_series", "aigc", "old_film"],
+            "enhance_styles": ["hd", "natural"],
+            "require_sdr": false,
+            "min_short_edge": 360,
+            "max_short_edge": 1440,
+            "min_long_edge": 360,
+            "max_long_edge": 2560
+          },
+          {
+            "id": "volc-video-upscale-fast",
+            "available": false,
+            "resolutions": ["240p", "360p", "480p", "540p", "720p", "1080p", "2k", "4k"],
+            "supports_resolution_limit": true,
+            "resolution_limit_min": 128,
+            "resolution_limit_max": 2160,
+            "fps_min": 15,
+            "fps_max": 120,
+            "bitrate_levels": ["low", "medium", "high"],
+            "bitrate_min_kbps": 10,
+            "bitrate_max_kbps": 150000,
+            "require_sdr": false,
+            "min_short_edge": 360,
+            "max_short_edge": 1440,
+            "min_long_edge": 360,
+            "max_long_edge": 2560
+          }
+        ]
       }
     }
   }

@@ -24,11 +24,11 @@ Unknown top-level body fields are rejected with 400. Reuse the same account-scop
 | Model | Input sources | Options & limits |
 | --- | --- | --- |
 | `nano-banana-3` (default) | 1–14 images (`image_url`, `image_urls`) or 1 `source_task_id` | `resolution`: `2K` (default), `4K`, `8K`; `output_format`: `png`, `jpg`, `jpeg` |
-| `volc-image-upscale` | Single image (`image_url`, 1-item `image_urls`, or `source_task_id`) | Fixed 2x sharpen; rejects `resolution` and `output_format`; 64–2048 px per side, max 5 MiB, PNG/JPEG/BMP |
+| `volc-image-upscale` | Single image (`image_url`, 1-item `image_urls`, or `source_task_id`) | Fixed 2x sharpen; rejects `resolution` and `output_format`; 50–2128 px width, 50–4064 px height, max 5 MiB, PNG/JPEG/BMP |
 
 ## Video upscale (`media_type: "video"`)
 
-Supports MP4, MOV, MKV, AVI, TS, FLV, WMV, and M4V up to 1 GiB and 300 seconds. Inspect [Video Upscale Models](/en/api-reference/video-series/models/volc-video-upscale) for full billing and input dimension rules.
+Supports MP4, MOV, MKV, AVI, TS, FLV, WMV, and M4V up to 200 MiB and 600 seconds. Inspect [Video Upscale Models](/en/api-reference/video-series/models/volc-video-upscale) for full billing and input dimension rules.
 
 | Model | Resolutions & short-edge ceiling | Scene & style |
 | --- | --- | --- |
@@ -98,11 +98,35 @@ curl --request POST \
 }
 ```
 
-```json 403
+```json 403 ACCESS_TOKEN_SCOPE_DENIED
 {
   "success": false,
   "code": "ACCESS_TOKEN_SCOPE_DENIED",
   "message": "The explicit creation read/write scope is missing. Old/legacy credentials do not gain access automatically."
+}
+```
+
+```json 403 insufficient_user_quota
+{
+  "success": false,
+  "code": "insufficient_user_quota",
+  "message": "Insufficient user quota"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "code": "creation_request_conflict",
+  "message": "request_id already used with different request content"
+}
+```
+
+```json 410
+{
+  "success": false,
+  "code": "creation_request_expired",
+  "message": "Recovery has expired or the retained task is unavailable. This ID remains reserved and cannot create another bill."
 }
 ```
 

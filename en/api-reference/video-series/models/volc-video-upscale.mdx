@@ -8,7 +8,7 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 - Create: `POST /v1/video/generations` with `model` set to `volc-video-upscale-gen`, `volc-video-upscale-standard`, or `volc-video-upscale-fast`
 - Async: poll [Video task](/en/api-reference/tasks/video-task) with the returned `task_id`
 - Video upscale uses a single source clip (`video_url`) and optional output resolution, short-edge ceiling, frame rate, and bitrate controls
-- Live availability and per-second tiered pricing depend on gateway configuration; inspect `/api/pricing` and `/api/influencer/v1/options` before submitting
+- Live availability and per-second tiered pricing depend on gateway configuration; relay callers (`sk-`) should inspect `GET /api/pricing`, account creation API callers (`influencer_creation:read` token) should check `GET /api/influencer/v1/options`, and web workbench sessions read `/pg/influencer/upscale/options`
 
 ## Identity
 
@@ -20,9 +20,9 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 
 ## Supported Modes
 
-| Mode (`operation`) | Description |
+| Capability | Description |
 | --- | --- |
-| `video_upscale` | Single-clip video enhancement and super-resolution (`video_url` required) |
+| `video_upscale` | Single-clip video enhancement and super-resolution (`video_url` required). Do **not** send an `operation` key in the `POST /v1/video/generations` JSON body; unknown keys are rejected with HTTP 400. |
 
 ## Endpoints
 
@@ -47,7 +47,7 @@ Base URL: `https://api.omnimux.ai`
 | `volc-video-upscale-standard` | `240p`, `360p`, `480p`, `540p`, `720p`, `1080p`, `2k`, `4k` | `128`–`2160` px (mutually exclusive with `resolution`) | `scene`: `common`, `ugc`, `short_series`, `aigc`, `old_film`; `enhance_style`: `hd`, `natural` | Short side 360–1440 px, long side 360–2560 px |
 | `volc-video-upscale-fast` | `240p`, `360p`, `480p`, `540p`, `720p`, `1080p`, `2k`, `4k` | `128`–`2160` px (mutually exclusive with `resolution`) | Unsupported | Short side 360–1440 px, long side 360–2560 px |
 
-Supported containers across all three models: `mp4`, `mov`, `mkv`, `avi`, `ts`, `flv`, `wmv`, `m4v` (up to 1 GiB, up to 300 seconds).
+Supported containers across all three models: `mp4`, `mov`, `mkv`, `avi`, `ts`, `flv`, `wmv`, `m4v` (up to 200 MiB, up to 600 seconds).
 
 ## Body
 
@@ -65,7 +65,7 @@ Supported containers across all three models: `mp4`, `mov`, `mkv`, `avi`, `ts`, 
 
 ## Billing
 
-Pricing scales by output seconds across the 12-tier matrix of resolution bucket (`720p`, `1080p`, `2k`, `4k`) × target frame-rate bucket (`lte30`, `30_60`, `60_120`). Read live per-second rates and current enablement status from `GET /api/pricing` (and session availability from `GET /api/influencer/v1/options`).
+Pricing scales by output seconds across the 12-tier matrix of resolution bucket (`720p`, `1080p`, `2k`, `4k`) × target frame-rate bucket (`lte30`, `30_60`, `60_120`). Read live per-second rates and enablement from `GET /api/pricing` for relay callers (`sk-`), `GET /api/influencer/v1/options` for account creation API callers (`influencer_creation:read`), or `/pg/influencer/upscale/options` in web workbench sessions.
 
 ## Response
 

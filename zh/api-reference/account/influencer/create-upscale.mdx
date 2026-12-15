@@ -24,11 +24,11 @@ openapi: "openapi/ops/influencer/zh/creation.json POST /api/influencer/v1/upscal
 | 模型 | 输入来源 | 参数与规格约束 |
 | --- | --- | --- |
 | `nano-banana-3`（默认） | 1–14 张图（`image_url` / `image_urls`）或 1 个 `source_task_id` | `resolution` 支持 `2K`（默认）、`4K`、`8K`；`output_format` 支持 `png`、`jpg`、`jpeg` |
-| `volc-image-upscale` | 单张图（`image_url`、单元素 `image_urls` 或 `source_task_id`） | 固定 2 倍锐化放大；不支持传 `resolution` 与 `output_format`；单边 64–2048 px，最大 5 MiB，PNG/JPEG/BMP |
+| `volc-image-upscale` | 单张图（`image_url`、单元素 `image_urls` 或 `source_task_id`） | 固定 2 倍锐化放大；不支持传 `resolution` 与 `output_format`；宽 50–2128 px、高 50–4064 px，最大 5 MiB，PNG/JPEG/BMP |
 
 ## 视频修复（`media_type: "video"`）
 
-支持 MP4、MOV、MKV、AVI、TS、FLV、WMV 与 M4V 容器，最大 1 GiB、最长 300 秒。计费维度与宽高边界见[火山视频高清修复模型](/zh/api-reference/video-series/models/volc-video-upscale)。
+支持 MP4、MOV、MKV、AVI、TS、FLV、WMV 与 M4V 容器，最大 200 MiB、最长 600 秒。计费维度与宽高边界见[火山视频高清修复模型](/zh/api-reference/video-series/models/volc-video-upscale)。
 
 | 模型 | 分辨率与短边上限 | 场景与风格 |
 | --- | --- | --- |
@@ -98,11 +98,35 @@ curl --request POST \
 }
 ```
 
-```json 403
+```json 403 ACCESS_TOKEN_SCOPE_DENIED
 {
   "success": false,
   "code": "ACCESS_TOKEN_SCOPE_DENIED",
   "message": "缺少明确的创作读取/生成权限；旧凭据不会自动扩权。"
+}
+```
+
+```json 403 insufficient_user_quota
+{
+  "success": false,
+  "code": "insufficient_user_quota",
+  "message": "Insufficient user quota"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "code": "creation_request_conflict",
+  "message": "request_id 已被用于不同的请求内容"
+}
+```
+
+```json 410
+{
+  "success": false,
+  "code": "creation_request_expired",
+  "message": "恢复期已过期或保留任务不可用，该编号仍被锁定且不会重复扣费。"
 }
 ```
 

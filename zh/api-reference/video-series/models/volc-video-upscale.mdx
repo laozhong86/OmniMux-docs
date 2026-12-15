@@ -8,7 +8,7 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 - 创建：`POST /v1/video/generations`，`model` 传入 `volc-video-upscale-gen`、`volc-video-upscale-standard` 或 `volc-video-upscale-fast`
 - 异步任务：用返回的 `task_id` 查询 [查询视频任务](/zh/api-reference/tasks/video-task)
 - 视频超分仅接收单个输入视频链接（`video_url`），支持输出分辨率、短边上限、帧率与码率参数
-- 模型实时开通状态与按秒阶梯定价以站点部署配置为准，调用前请查询 `/api/pricing` 与 `/api/influencer/v1/options`
+- 模型实时开通状态与按秒阶梯定价以站点部署配置为准；通过 `sk-` 调用请先查询 `GET /api/pricing`，个人账号创作接口（`influencer_creation:read` 凭据）请查询 `GET /api/influencer/v1/options`，网页工作台会话则通过 `/pg/influencer/upscale/options` 获取
 
 ## 身份
 
@@ -20,9 +20,9 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 
 ## 支持模式
 
-| 模式 (`operation`) | 说明 |
+| 能力模式 | 说明 |
 | --- | --- |
-| `video_upscale` | 单视频画质修复与超分辨率增强（`video_url` 必填） |
+| `video_upscale` | 单视频画质修复与超分辨率增强（`video_url` 必填）。注意：调用 `POST /v1/video/generations` 时**切勿**在 JSON 请求体传入 `operation` 字段，未声明字段将返回 HTTP 400。 |
 
 ## 接口
 
@@ -47,7 +47,7 @@ Base URL：`https://api.omnimux.ai`
 | `volc-video-upscale-standard` | `240p`、`360p`、`480p`、`540p`、`720p`、`1080p`、`2k`、`4k` | `128`–`2160` px（与 `resolution` 互斥） | `scene`（`common`、`ugc`、`short_series`、`aigc`、`old_film`）、`enhance_style`（`hd`、`natural`） | 短边 360–1440 px，长边 360–2560 px |
 | `volc-video-upscale-fast` | `240p`、`360p`、`480p`、`540p`、`720p`、`1080p`、`2k`、`4k` | `128`–`2160` px（与 `resolution` 互斥） | 不支持 | 短边 360–1440 px，长边 360–2560 px |
 
-三款模型统一支持 `mp4`、`mov`、`mkv`、`avi`、`ts`、`flv`、`wmv`、`m4v` 容器，文件最大 1 GiB，时长最长 300 秒。
+三款模型统一支持 `mp4`、`mov`、`mkv`、`avi`、`ts`、`flv`、`wmv`、`m4v` 容器，文件最大 200 MiB，时长最长 600 秒。
 
 ## 请求体
 
@@ -65,7 +65,7 @@ Base URL：`https://api.omnimux.ai`
 
 ## 计费维度
 
-按输出视频时长结合 12 档矩阵计费：清晰度分桶（`720p`、`1080p`、`2k`、`4k`）× 目标帧率分桶（`lte30`、`30_60`、`60_120`）。实时每秒单价与上线状态请通过 `GET /api/pricing`（或工作台 `GET /api/influencer/v1/options`）获取。
+按输出视频时长结合 12 档矩阵计费：清晰度分桶（`720p`、`1080p`、`2k`、`4k`）× 目标帧率分桶（`lte30`、`30_60`、`60_120`）。网关调用方（`sk-`）请通过 `GET /api/pricing` 查询实时每秒单价，账号创作接口调用方（`influencer_creation:read` 凭据）请查询 `GET /api/influencer/v1/options`，网页工作台会话读取 `/pg/influencer/upscale/options`。
 
 ## 响应
 
