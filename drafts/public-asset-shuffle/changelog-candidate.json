@@ -1,0 +1,39 @@
+{
+  "candidate_schema_version": 1,
+  "status": "pending_production_smoke",
+  "publishable": false,
+  "slug": "public-asset-shuffle",
+  "type": "capability",
+  "modality": [
+    "platform"
+  ],
+  "title": {
+    "en": "Shuffle Public Assets",
+    "zh": "公共素材随机排序"
+  },
+  "summary": {
+    "en": "Use a seed to vary the order of public assets across browsing sessions and preserve it across pages.",
+    "zh": "使用种子为每轮公共素材浏览提供随机顺序，同一轮内的分页保持该顺序。"
+  },
+  "models": [],
+  "links": [
+    {
+      "label": {
+        "en": "List Public Assets",
+        "zh": "查询公共素材"
+      },
+      "href": {
+        "en": "/en/api-reference/account/assets/items",
+        "zh": "/zh/api-reference/account/assets/items"
+      }
+    }
+  ],
+  "body": {
+    "en": "Pass `shuffle_seed` to `GET /api/assets/v1/items` to shuffle all matching assets before pagination. Reuse the seed, filters, page size and catalog version on subsequent pages. Omit the seed for catalog order. Keyword searches and curated collections keep their existing order.",
+    "zh": "向 `GET /api/assets/v1/items` 传入 `shuffle_seed`，在分页前随机排列所有符合条件的素材。后续页沿用同一个种子、筛选条件、每页条数和目录版本。省略种子时沿用目录顺序。关键词搜索和精选集合沿用各自的顺序。"
+  },
+  "publication_gate": {
+    "en": "After production verifies seeded pagination, use the actual ship date for the entry ID and published_at, and regenerate the changelog.",
+    "zh": "正式环境验证带种子的分页后，使用实际上线日期填写条目 ID 与 published_at，再重新生成变更日志。"
+  }
+}

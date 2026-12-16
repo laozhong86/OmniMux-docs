@@ -296,6 +296,19 @@
             }
           },
           {
+            "name": "shuffle_seed",
+            "in": "query",
+            "required": false,
+            "description": "Seed for shuffling all matching assets before pagination. Reuse it with the same filters, page size and version across pages. Omit it for catalog order. Keyword searches and curated collections retain their existing order.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "example": "browse_N4q7"
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
