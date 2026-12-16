@@ -2,9 +2,47 @@
   "schema_version": 1,
   "page": 2,
   "page_size": 50,
-  "total": 104,
+  "total": 105,
   "total_pages": 3,
   "items": [
+    {
+      "id": "2026-10-15-plugin-request-compatibility",
+      "published_at": "2026-10-15",
+      "type": "platform",
+      "modality": [
+        "text",
+        "platform"
+      ],
+      "title": {
+        "en": "Plugin request compatibility and converted-stream billing",
+        "zh": "插件请求兼容与转换流结算"
+      },
+      "summary": {
+        "en": "Plugin hosts support ordered requests; converted text streams settle delivered output under their documented failure rules.",
+        "zh": "插件宿主支持保留请求顺序；转换文本流按已交付内容及规定的失败规则结算。"
+      },
+      "models": [],
+      "tags": [
+        "compatibility"
+      ],
+      "links": [
+        {
+          "label": {
+            "en": "Documentation",
+            "zh": "文档"
+          },
+          "href": {
+            "en": "/en/faqs/features",
+            "zh": "/zh/faqs/features"
+          }
+        }
+      ],
+      "body": {
+        "en": "The gateway can load plugins that require ordered request members when the installed plugin and host versions are compatible. This does not activate or launch TypeSafe models.\n\nCross-protocol requests map media by MIME type. Converted Chat Completions and Responses streams can settle delivered output after interruption; an upstream failure before any output reaches the client is not charged by this specific rule. Hosted-search charges follow reported usage and the applicable tool price. No model prices or catalog entries are changed by this documentation update.",
+        "zh": "宿主与插件版本匹配时，网关可加载要求保留请求成员顺序的插件。这不代表 TypeSafe 模型已启用或上架。\n\n跨格式请求按媒体实际类型映射内容。Chat Completions 与 Responses 之间转换的流在中断后仍可结算已交付内容；按该特定规则，上游在内容送达客户端之前失败不收费。托管搜索按报告用量和适用工具价格结算。本次文档不更改模型价格或模型目录。"
+      },
+      "schema_version": 1
+    },
     {
       "id": "2026-10-15-reference-video-input-compatibility",
       "published_at": "2026-10-15",
@@ -2269,55 +2307,6 @@
       "body": {
         "en": "## Omni Flash\n\n**Omni Flash** (`gemini-omni-flash`) is available on OmniMux for fast video generation.\n\n### Model\n\n- **Model ID:** `gemini-omni-flash`\n- **API:** `POST /v1/video/generations` + poll `GET /v1/video/generations/{task_id}`",
         "zh": "## Omni Flash\n\n**Omni Flash**（`gemini-omni-flash`）已在 OmniMux 可调用，用于快速视频生成。\n\n### 模型\n\n- **模型 ID：** `gemini-omni-flash`\n- **调用：** `POST /v1/video/generations` + 轮询 `GET /v1/video/generations/{task_id}`"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-05-20-veo-3-1",
-      "published_at": "2026-05-20",
-      "type": "model_launch",
-      "modality": [
-        "video"
-      ],
-      "title": {
-        "en": "Veo 3.1",
-        "zh": "Veo 3.1"
-      },
-      "summary": {
-        "en": "Veo 3.1 video generation on OmniMux.",
-        "zh": "Veo 3.1 视频生成已在 OmniMux 可调用。"
-      },
-      "models": [
-        "veo-3.1"
-      ],
-      "tags": [
-        "video"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "Veo 3.1",
-            "zh": "Veo 3.1"
-          },
-          "href": {
-            "en": "/en/api-reference/video-series/models/veo-3.1",
-            "zh": "/zh/api-reference/video-series/models/veo-3.1"
-          }
-        },
-        {
-          "label": {
-            "en": "Video task poll",
-            "zh": "视频任务查询"
-          },
-          "href": {
-            "en": "/en/api-reference/tasks/video-task",
-            "zh": "/zh/api-reference/tasks/video-task"
-          }
-        }
-      ],
-      "body": {
-        "en": "## Veo 3.1\n\n**Veo 3.1** is now available on OmniMux.\n\n### New model\n\n- **Model ID:** `veo-3.1`\n- **API:** async video create + poll on `/v1/video/generations`",
-        "zh": "## Veo 3.1\n\n**Veo 3.1** 现已在 OmniMux 可调用。\n\n### 新模型\n\n- **模型 ID：** `veo-3.1`\n- **API：** `/v1/video/generations` 异步创建 + 查询"
       },
       "schema_version": 1
     }

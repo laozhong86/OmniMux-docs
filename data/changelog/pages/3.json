@@ -2,9 +2,58 @@
   "schema_version": 1,
   "page": 3,
   "page_size": 50,
-  "total": 104,
+  "total": 105,
   "total_pages": 3,
   "items": [
+    {
+      "id": "2026-05-20-veo-3-1",
+      "published_at": "2026-05-20",
+      "type": "model_launch",
+      "modality": [
+        "video"
+      ],
+      "title": {
+        "en": "Veo 3.1",
+        "zh": "Veo 3.1"
+      },
+      "summary": {
+        "en": "Veo 3.1 video generation on OmniMux.",
+        "zh": "Veo 3.1 视频生成已在 OmniMux 可调用。"
+      },
+      "models": [
+        "veo-3.1"
+      ],
+      "tags": [
+        "video"
+      ],
+      "links": [
+        {
+          "label": {
+            "en": "Veo 3.1",
+            "zh": "Veo 3.1"
+          },
+          "href": {
+            "en": "/en/api-reference/video-series/models/veo-3.1",
+            "zh": "/zh/api-reference/video-series/models/veo-3.1"
+          }
+        },
+        {
+          "label": {
+            "en": "Video task poll",
+            "zh": "视频任务查询"
+          },
+          "href": {
+            "en": "/en/api-reference/tasks/video-task",
+            "zh": "/zh/api-reference/tasks/video-task"
+          }
+        }
+      ],
+      "body": {
+        "en": "## Veo 3.1\n\n**Veo 3.1** is now available on OmniMux.\n\n### New model\n\n- **Model ID:** `veo-3.1`\n- **API:** async video create + poll on `/v1/video/generations`",
+        "zh": "## Veo 3.1\n\n**Veo 3.1** 现已在 OmniMux 可调用。\n\n### 新模型\n\n- **模型 ID：** `veo-3.1`\n- **API：** `/v1/video/generations` 异步创建 + 查询"
+      },
+      "schema_version": 1
+    },
     {
       "id": "2026-05-05-claude-opus-4-7-deepseek-v4",
       "published_at": "2026-05-05",

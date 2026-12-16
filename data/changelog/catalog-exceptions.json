@@ -782,5 +782,13 @@
     "source": "https://omnimux.ai/api/pricing",
     "historical_commit": "cd86ca1cef92604917e2a9fd2fda83c34c16c41a",
     "reason": "Exact dated historical entry exists at the recorded commit. Public GET /api/pricing observed 68 current models without gpt-image-2.5 after public catalog delisting in favor of gpt-image-2.6 on 2026-12-01; preserve the historical record without asserting current availability."
+  },
+  {
+    "entry_id": "2026-11-20-video-mode-capabilities",
+    "model": "muse-video",
+    "checked_at": "2026-12-16T02:57:08.729392+00:00",
+    "source": "https://omnimux.ai/api/pricing",
+    "historical_commit": "22fe0093eba5e66726e771fb70a832f6d7f635d1",
+    "reason": "The dated entry matches the recorded commit. The public pricing catalog listed 77 distinct models and omitted muse-video at the time of this check. Retain the historical entry without inferring a removal date."
   }
 ]
