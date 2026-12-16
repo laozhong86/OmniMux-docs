@@ -5,7 +5,7 @@ description: "List creation tasks through the account-scoped creation API."
 openapi: "openapi/ops/influencer/en/creation.json GET /api/influencer/v1/tasks"
 ---
 
-Lists only your character, multiview and reference-video creation tasks, including website-created tasks. This narrow read permission does not expose unrelated account logs or the general task history.
+Lists only your character, multiview, reference-video, image-upscale (`image_upscale`), and video-upscale (`video_upscale`) creation tasks, including website-created tasks. This narrow read permission does not expose unrelated account logs or the general task history.
 
 - Base URL: `https://omnimux.ai`; use a scoped personal access token, not an `sk-` relay key.
 - Required permission: `influencer_creation:read`.

@@ -27,6 +27,27 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2) · [Page 3](/en/updates/page-3
 
 </Update>
 
+<a id="2026-12-16-volc-video-upscale"></a>
+
+<Update label="December 16, 2026" tags={["New models", "Video"]} rss={{ title: "Launched VolcEngine Video Upscale Models (Fast / Standard / Gen)" }}>
+
+  Launched three VolcEngine video upscaling and quality enhancement models on the public `default` group (including `auto` group reachability):
+
+  - **Model Lineup**:
+    - `volc-video-upscale-fast`: Low-latency enhancement supporting `resolution` (`240p`–`4k`) or mutually exclusive `resolution_limit` (`128`–`2160` px).
+    - `volc-video-upscale-standard`: Standard super-resolution supporting `resolution` or `resolution_limit` plus `scene` (`common`, `ugc`, `short_series`, `aigc`, `old_film`) and `enhance_style` (`hd`, `natural`).
+    - `volc-video-upscale-gen`: Diffusion detail-reconstruction upscaler for SDR inputs supporting `720p`, `1080p`, `2k`, and `4k` outputs.
+  - **API Endpoints**: Served via primary `openai_video` (`POST /v1/videos`, `GET /v1/videos/{task_id}`, `GET /v1/videos/{task_id}/content`) with compatibility support on `POST /v1/video/generations` and `GET /v1/video/generations/{task_id}`, alongside [Upscale Image or Video](/en/api-reference/account/influencer/create-upscale) and the `/influencer` studio.
+  - **Tiered Per-Second Pricing**: Billed by output duration across 12 resolution (`720p` / `1080p` / `2k` / `4k`) and frame-rate (`lte30` / `30_60` / `60_120`) tiers. Base `720p` (`<= 30fps`) rates are `$0.000490/s` (`fast`), `$0.001838/s` (`standard`), and `$0.006127/s` (`gen`); see `GET /api/pricing` for live tier expressions.
+
+  See [VolcEngine Video Upscale](/en/api-reference/video-series/models/volc-video-upscale) for complete parameters and limits.
+
+  ### Links
+
+  - [VolcEngine Video Upscale](/en/api-reference/video-series/models/volc-video-upscale)
+
+</Update>
+
 <a id="2026-12-15-influencer-video-inspect"></a>
 
 <Update label="December 15, 2026" tags={["Improvements", "Video", "Platform"]} rss={{ title: "Added Zero-Billing Reference Video Preflight Endpoint (POST /api/influencer/v1/videos/inspect)" }}>
@@ -42,6 +63,29 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2) · [Page 3](/en/updates/page-3
   ### Links
 
   - [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video)
+
+</Update>
+
+<a id="2026-12-15-influencer-upscale-api"></a>
+
+<Update label="December 15, 2026" tags={["Improvements", "Image", "Video"]} rss={{ title: "Image and Video HD Upscale Workbench & Account API" }}>
+
+  The creation API and studio workbench now support image and video upscaling alongside character design and motion video.
+
+  ### Account Creation API & Workbench
+
+  - **`POST /api/influencer/v1/upscales`:** Accepts owned completed task references (`source_task_id`) or direct public HTTPS media inputs (`image_url`, `image_urls`, `video_url`) for `image` (`nano-banana-3`, `volc-image-upscale`) and `video` (`volc-video-upscale-gen`, `volc-video-upscale-standard`, `volc-video-upscale-fast`) modes.
+  - **Website workbench (`/influencer`):** Adds the **HD upscale** tab backed by session-scoped `/pg/influencer/upscale*` endpoints, conditional parameter controls (`resolution`, `resolution_limit`, `scene`, `enhance_style`, `fps`, bitrate presets), and one-click upscale handoff from completed history previews.
+  - **`GET /api/influencer/v1/options` & `/api/influencer/v1/tasks`:** Reports `availability.image_upscale`, `availability.video_upscale`, the nested `upscale` configuration block, and `image_upscale` / `video_upscale` task filters and kinds.
+
+  ### Video Upscale Model Contract
+
+  - Published the shared specification page covering `volc-video-upscale-gen`, `volc-video-upscale-standard`, and `volc-video-upscale-fast`, mutual exclusivity between `resolution` and `resolution_limit`, and 12-tier resolution/frame-rate billing dimensions; live enablement and per-second rates follow `/api/pricing`.
+
+  ### Links
+
+  - [Upscale Image or Video](/en/api-reference/account/influencer/create-upscale)
+  - [VolcEngine Video Upscale](/en/api-reference/video-series/models/volc-video-upscale)
 
 </Update>
 
@@ -1045,43 +1089,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2) · [Page 3](/en/updates/page-3
   ### Links
 
   - [Documentation](/en/faqs/features)
-
-</Update>
-
-<a id="2026-10-15-reference-video-input-compatibility"></a>
-
-<Update label="October 15, 2026" tags={["Improvements", "Video"]} rss={{ title: "Reference-video input requirements separated from output framing" }}>
-
-  The character workbench checks a reference video's actual input properties independently of ordinary output framing. A 5:4, 1:1, 4:3, 21:9 or other ratio within **0.4–2.5** is not rejected at selection merely because it is absent from the output menu; the clip must also meet the format, dimensions, pixel count, frame-rate and duration requirements.
-
-  - Reference files support MP4/MOV with H.264/H.265, up to **200 MiB (209,715,200 bytes)**. Ordinary files and decoded Base64 uploads keep their **100 MiB** ceiling. Large video uploads must pass actual MP4/MOV container checks; a filename alone does not establish validity.
-  - Motion transfer accepts **2–30-second reference input** while the output duration remains an independent **4–30 whole seconds** setting. Object swap accepts **4–30-second input** and retains the existing standard-framing workflow: 480p allows source framing matching 16:9, 9:16 or 3:4; 720p allows 16:9 or 9:16. Its actual source duration is rounded to whole seconds for the request, with existing request-duration billing. **Automatic original-video editing is not enabled.**
-  - A valid 5:4 reference can be selected without an inline framing warning. If object swap cannot preserve its framing, only actual submission produces a **top notification** explaining the current service limitation. This stops before task distribution or generation billing, keeps the reference, and lets you choose motion transfer. No silent cropping, stretching, trimming or mode switching occurs.
-  - Browser metadata or playback failure alone does not mark a supported reference invalid. A session-only server preflight checks without model generation or generation billing; generation validates the media again.
-  - The Desert Duo preset uses its corresponding full-resolution reference instead of its small card preview. Failed candidate checks keep the last valid selection. Specific upload, media or service problems use the **top notification**, and temporary failures can be retried.
-
-  These changes concern the website workbench and file-upload limits. The internal `/pg/influencer/motion/inspect` preflight is not a public gateway-token or `/v1` API; this release does not announce new public video-generation parameters. A successful media check is not a completed generation or a guarantee of every editing capability. Existing generation billing rules remain in force.
-
-  ### Links
-
-  - [Reference-video requirements](/en/faqs/features)
-  - [File-upload rules](/en/api-reference/file-series/upload-stream)
-
-</Update>
-
-<a id="2026-10-12-reference-video-timing-compatibility"></a>
-
-<Update label="October 12, 2026" tags={["Improvements", "Video"]} rss={{ title: "Reference-video timing compatibility" }}>
-
-  This compatibility adjustment for reference-video preparation is live in the character workbench. The original reference that triggered a timing rejection now passes preparation and is accepted into the generation queue; this does not assert that generation has completed.
-
-  AAC container timing may differ from decoded audio by at most one sample per block, provided the timeline remains continuous and cumulative drift never exceeds one sample. Larger discrepancies, gaps and overlaps remain invalid. The container's tail length and encoder padding bound the same audio block: use their intersection once, not two successive reductions. Real content is not trimmed to make a reference eligible.
-
-  Full decoding of the actual video and audio in a safety-isolated environment remains required. The complete reference stays within 4 to 30 seconds, inclusive, and the intake ceiling remains 100 MiB (104857600 bytes). This does not establish universal supplier compatibility. Public API paths and request/response shapes, model routing and pricing are unchanged.
-
-  ### Links
-
-  - [Reference-video requirements](/en/faqs/features)
 
 </Update>
 

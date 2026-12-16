@@ -1,0 +1,159 @@
+---
+title: "Upscale Image or Video"
+sidebarTitle: "Upscale Image or Video"
+description: "Upscale images and videos through the account-scoped creation API."
+openapi: "openapi/ops/influencer/en/creation.json POST /api/influencer/v1/upscales"
+---
+
+Upscale an owned completed task (`source_task_id`) or direct public HTTPS media URLs. Provide `source_task_id` or direct media (`image_url`, `image_urls`, or `video_url`), never both. Website sessions access the same pipeline without a CLI switch via `/pg/influencer/upscale` (where `request_id` is omitted).
+
+- Base URL: `https://omnimux.ai`; use a scoped personal access token, not an `sk-` relay key.
+- Required permission: `influencer_creation:write`.
+- `New-Api-User` is optional compatibility metadata. The credential determines the account; this header cannot choose another owner.
+
+New permissions require a fresh, explicit device approval. Existing and legacy credentials do not expand automatically. See [device login](/en/api-reference/account/device-login).
+
+<Note>
+HTTP 200 means durable queue acceptance or recovery, not a finished file or a confirmed charge. Generation uses existing account credits or subscription allowance. Check [Get Creation Options](/en/api-reference/account/influencer/options) for current `availability.image_upscale`, `availability.video_upscale`, model `available` flags, and supported limits before submitting.
+</Note>
+
+Unknown top-level body fields are rejected with 400. Reuse the same account-scoped `request_id` and intent to restore an accepted task; changed content returns 409, and expired recovery returns 410. If CLI creation is off (`creation_enabled: false`), new `/api/influencer/v1/upscales` writes return 503 `influencer_creation_disabled` while accepted replays and owner reads remain available.
+
+## Image upscale (`media_type: "image"`)
+
+| Model | Input sources | Options & limits |
+| --- | --- | --- |
+| `nano-banana-3` (default) | 1–14 images (`image_url`, `image_urls`) or 1 `source_task_id` | `resolution`: `2K` (default), `4K`, `8K`; `output_format`: `png`, `jpg`, `jpeg` |
+| `volc-image-upscale` | Single image (`image_url`, 1-item `image_urls`, or `source_task_id`) | Fixed 2x sharpen; rejects `resolution` and `output_format`; 50–2128 px width, 50–4064 px height, max 5 MiB, PNG/JPEG/BMP |
+
+## Video upscale (`media_type: "video"`)
+
+Supports MP4, MOV, MKV, AVI, TS, FLV, WMV, and M4V up to 200 MiB and 600 seconds. Inspect [Video Upscale Models](/en/api-reference/video-series/models/volc-video-upscale) for full billing and input dimension rules.
+
+| Model | Resolutions & short-edge ceiling | Scene & style |
+| --- | --- | --- |
+| `volc-video-upscale-gen` (default) | `720p` (default), `1080p`, `2k`, `4k`; rejects `resolution_limit`; requires SDR input | Not supported |
+| `volc-video-upscale-standard` | `240p`–`4k` **or** `resolution_limit` (`128`–`2160`, mutually exclusive) | `scene` (`common`, `ugc`, `short_series`, `aigc`, `old_film`), `enhance_style` (`hd`, `natural`) |
+| `volc-video-upscale-fast` | `240p`–`4k` **or** `resolution_limit` (`128`–`2160`, mutually exclusive) | Not supported |
+
+All three video models accept optional `fps` (`15`–`120`), `bitrate_level` (`low`, `medium`, `high`), and `bitrate` (`10`–`150000` kbps).
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL Image
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/upscales' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"request_id":"creator-upscale-0001","media_type":"image","model":"nano-banana-3","source_task_id":"task_example_character","resolution":"4K","output_format":"png"}'
+```
+
+```bash cURL Video
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/upscales' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"request_id":"creator-upscale-0002","media_type":"video","model":"volc-video-upscale-standard","video_url":"https://omnimux.ai/REPLACE_WITH_OWN_CLIP.mp4","resolution_limit":1080,"fps":60,"scene":"short_series","enhance_style":"hd"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 Illustrative only
+{
+  "success": true,
+  "data": {
+    "request_id": "creator-upscale-0001",
+    "task_id": "task_example_upscale",
+    "kind": "image_upscale",
+    "status": "waiting",
+    "raw_status": "WAITING",
+    "artifact_status": "pending",
+    "input": {},
+    "recovery_expires_at": 0,
+    "created_at": 1792000000,
+    "finished_at": 0,
+    "artifacts": [],
+    "replayed": false
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "code": "invalid_request",
+  "message": "Invalid upscale fields, unknown body fields, or unsupported media specifications."
+}
+```
+
+```json 401
+{
+  "success": false,
+  "code": "AUTH_UNAUTHORIZED",
+  "message": "A valid live account credential is required. Expired, revoked or disabled-account credentials are rejected."
+}
+```
+
+```json 403 ACCESS_TOKEN_SCOPE_DENIED
+{
+  "success": false,
+  "code": "ACCESS_TOKEN_SCOPE_DENIED",
+  "message": "The explicit creation read/write scope is missing. Old/legacy credentials do not gain access automatically."
+}
+```
+
+```json 403 insufficient_user_quota
+{
+  "success": false,
+  "code": "insufficient_user_quota",
+  "message": "Insufficient user quota"
+}
+```
+
+```json 404
+{
+  "success": false,
+  "code": "task_not_found",
+  "message": "creation not found"
+}
+```
+
+```json 408
+{
+  "success": false,
+  "code": "reference_video_invalid",
+  "message": "Reference preparation timed out or was canceled before acceptance. Recover by request ID before any retry if acceptance is uncertain."
+}
+```
+
+```json 409
+{
+  "success": false,
+  "code": "creation_request_conflict",
+  "message": "request_id already used with different request content"
+}
+```
+
+```json 410
+{
+  "success": false,
+  "code": "creation_request_expired",
+  "message": "Recovery has expired or the retained task is unavailable. This ID remains reserved and cannot create another bill."
+}
+```
+
+```json 503
+{
+  "success": false,
+  "code": "creation_route_unavailable",
+  "message": "a compatible video upscale route is currently unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>

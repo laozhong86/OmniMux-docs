@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-15-influencer-upscale-api",
+  "published_at": "2026-12-15",
+  "rank": 1,
+  "type": "capability",
+  "modality": [
+    "image",
+    "video"
+  ],
+  "title": {
+    "en": "Image and Video HD Upscale Workbench & Account API",
+    "zh": "新增图片与视频高清修复工作台标签页及创作接口"
+  },
+  "summary": {
+    "en": "Added POST /api/influencer/v1/upscales, dashboard session upscale endpoints, the /influencer HD upscale tab with one-click handoff from completed tasks, and updated upscale capability reporting in GET /api/influencer/v1/options.",
+    "zh": "新增 POST /api/influencer/v1/upscales 账号修复接口与网页会话接入，/influencer 工作台上线高清修复标签页并支持成品一键转入修复，GET /api/influencer/v1/options 同步返回图片与视频修复可用性及规格约束。"
+  },
+  "models": [],
+  "tags": [
+    "influencer",
+    "upscale",
+    "video",
+    "image"
+  ],
+  "links": [
+    {
+      "label": {
+        "en": "Upscale Image or Video",
+        "zh": "图片或视频高清修复"
+      },
+      "href": {
+        "en": "/en/api-reference/account/influencer/create-upscale",
+        "zh": "/zh/api-reference/account/influencer/create-upscale"
+      }
+    },
+    {
+      "label": {
+        "en": "VolcEngine Video Upscale",
+        "zh": "火山引擎视频高清修复"
+      },
+      "href": {
+        "en": "/en/api-reference/video-series/models/volc-video-upscale",
+        "zh": "/zh/api-reference/video-series/models/volc-video-upscale"
+      }
+    }
+  ],
+  "body": {
+    "en": "The creation API and studio workbench now support image and video upscaling alongside character design and motion video.\n\n### Account Creation API & Workbench\n\n- **`POST /api/influencer/v1/upscales`:** Accepts owned completed task references (`source_task_id`) or direct public HTTPS media inputs (`image_url`, `image_urls`, `video_url`) for `image` (`nano-banana-3`, `volc-image-upscale`) and `video` (`volc-video-upscale-gen`, `volc-video-upscale-standard`, `volc-video-upscale-fast`) modes.\n- **Website workbench (`/influencer`):** Adds the **HD upscale** tab backed by session-scoped `/pg/influencer/upscale*` endpoints, conditional parameter controls (`resolution`, `resolution_limit`, `scene`, `enhance_style`, `fps`, bitrate presets), and one-click upscale handoff from completed history previews.\n- **`GET /api/influencer/v1/options` & `/api/influencer/v1/tasks`:** Reports `availability.image_upscale`, `availability.video_upscale`, the nested `upscale` configuration block, and `image_upscale` / `video_upscale` task filters and kinds.\n\n### Video Upscale Model Contract\n\n- Published the shared specification page covering `volc-video-upscale-gen`, `volc-video-upscale-standard`, and `volc-video-upscale-fast`, mutual exclusivity between `resolution` and `resolution_limit`, and 12-tier resolution/frame-rate billing dimensions; live enablement and per-second rates follow `/api/pricing`.",
+    "zh": "创作者账号接口与网页工作台现已同时支持图片与视频高清修复能力。\n\n### 创作者接口与工作台\n\n- **`POST /api/influencer/v1/upscales`：** 支持按已完成任务 ID（`source_task_id`）或公开 HTTPS 媒体链接发起图片修复（`nano-banana-3`、`volc-image-upscale`）与视频超分（`volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast`）。\n- **网页工作台（`/influencer`）：** 新增 **高清修复** 标签页，通过会话接口 `/pg/influencer/upscale*` 提供图片/视频修复模式切换、条件参数面板与历史成品一键转入修复。\n- **`GET /api/influencer/v1/options` 与 `/api/influencer/v1/tasks`：** 新增 `availability.image_upscale`、`availability.video_upscale`、`upscale` 配置段，以及 `image_upscale`、`video_upscale` 任务类型过滤与展示。\n\n### 视频超分模型合约说明\n\n- 新增 `volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast` 共用规格文档，明确 `resolution` 与 `resolution_limit` 互斥关系及 12 档清晰度/帧率计费维度；实际可用状态与实时单价以 `/api/pricing` 返回为准。"
+  }
+}

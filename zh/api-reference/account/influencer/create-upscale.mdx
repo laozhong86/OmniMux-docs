@@ -1,0 +1,159 @@
+---
+title: "图片或视频高清修复"
+sidebarTitle: "图片或视频高清修复"
+description: "通过账号限定的创作接口提交图片或视频高清修复任务。"
+openapi: "openapi/ops/influencer/zh/creation.json POST /api/influencer/v1/upscales"
+---
+
+支持基于本人已完成任务编号（`source_task_id`）或公开 HTTPS 媒体链接发起高清修复。`source_task_id` 与直接媒体链接（`image_url`、`image_urls`、`video_url`）互斥，不可混传。网页工作台在已登录会话下通过 `/pg/influencer/upscale` 复用同一校验链路（不传 `request_id` 且不受命令行开关限制）。
+
+- 服务地址为 `https://omnimux.ai`，使用限定权限个人凭据，不使用 `sk-` 网关密钥。
+- 所需权限：`influencer_creation:write`.
+- `New-Api-User` 只作可选兼容信息。账号由凭据确定，此请求头不能选择其他归属。
+
+新增权限须重新明确完成设备授权；已有和旧式凭据不会自动扩权。见[设备码登录](/zh/api-reference/account/device-login)。
+
+<Note>
+200 代表已持久受理排队或恢复，不代表成片已生成或已完成扣费。生成沿用账号积分或订阅额度。提交前请通过[查询创作选项](/zh/api-reference/account/influencer/options)核对 `availability.image_upscale`、`availability.video_upscale`、各模型 `available` 状态及规格限制。
+</Note>
+
+未知顶层请求字段返回 400。使用同一账号的相同 `request_id` 与内容可幂等恢复原任务；更改内容返回 409，恢复过期返回 410。CLI 开关关闭时（`creation_enabled: false`），新写入 `/api/influencer/v1/upscales` 返回 503 `influencer_creation_disabled`，已受理请求的原样恢复与本人读取仍可用。
+
+## 图片修复（`media_type: "image"`）
+
+| 模型 | 输入来源 | 参数与规格约束 |
+| --- | --- | --- |
+| `nano-banana-3`（默认） | 1–14 张图（`image_url` / `image_urls`）或 1 个 `source_task_id` | `resolution` 支持 `2K`（默认）、`4K`、`8K`；`output_format` 支持 `png`、`jpg`、`jpeg` |
+| `volc-image-upscale` | 单张图（`image_url`、单元素 `image_urls` 或 `source_task_id`） | 固定 2 倍锐化放大；不支持传 `resolution` 与 `output_format`；宽 50–2128 px、高 50–4064 px，最大 5 MiB，PNG/JPEG/BMP |
+
+## 视频修复（`media_type: "video"`）
+
+支持 MP4、MOV、MKV、AVI、TS、FLV、WMV 与 M4V 容器，最大 200 MiB、最长 600 秒。计费维度与宽高边界见[火山视频高清修复模型](/zh/api-reference/video-series/models/volc-video-upscale)。
+
+| 模型 | 分辨率与短边上限 | 场景与风格 |
+| --- | --- | --- |
+| `volc-video-upscale-gen`（默认） | 支持 `720p`（默认）、`1080p`、`2k`、`4k`；不支持 `resolution_limit`；仅支持 SDR 输入 | 不支持 |
+| `volc-video-upscale-standard` | `240p`–`4k` **或** `resolution_limit`（`128`–`2160`，二者互斥） | `scene`（`common`、`ugc`、`short_series`、`aigc`、`old_film`）、`enhance_style`（`hd`、`natural`） |
+| `volc-video-upscale-fast` | `240p`–`4k` **或** `resolution_limit`（`128`–`2160`，二者互斥） | 不支持 |
+
+三款视频模型均支持可选 `fps`（`15`–`120`）、`bitrate_level`（`low`、`medium`、`high`）与 `bitrate`（`10`–`150000` kbps）。
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL 图片修复
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/upscales' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"request_id":"creator-upscale-0001","media_type":"image","model":"nano-banana-3","source_task_id":"task_example_character","resolution":"4K","output_format":"png"}'
+```
+
+```bash cURL 视频修复
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/upscales' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"request_id":"creator-upscale-0002","media_type":"video","model":"volc-video-upscale-standard","video_url":"https://omnimux.ai/REPLACE_WITH_OWN_CLIP.mp4","resolution_limit":1080,"fps":60,"scene":"short_series","enhance_style":"hd"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 仅示例
+{
+  "success": true,
+  "data": {
+    "request_id": "creator-upscale-0001",
+    "task_id": "task_example_upscale",
+    "kind": "image_upscale",
+    "status": "waiting",
+    "raw_status": "WAITING",
+    "artifact_status": "pending",
+    "input": {},
+    "recovery_expires_at": 0,
+    "created_at": 1792000000,
+    "finished_at": 0,
+    "artifacts": [],
+    "replayed": false
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "code": "invalid_request",
+  "message": "修复参数、未知请求字段或素材规格不符合要求。"
+}
+```
+
+```json 401
+{
+  "success": false,
+  "code": "AUTH_UNAUTHORIZED",
+  "message": "需要有效账号凭据；过期、已撤销或被停用账号的凭据会被拒绝。"
+}
+```
+
+```json 403 ACCESS_TOKEN_SCOPE_DENIED
+{
+  "success": false,
+  "code": "ACCESS_TOKEN_SCOPE_DENIED",
+  "message": "缺少明确的创作读取/生成权限；旧凭据不会自动扩权。"
+}
+```
+
+```json 403 insufficient_user_quota
+{
+  "success": false,
+  "code": "insufficient_user_quota",
+  "message": "Insufficient user quota"
+}
+```
+
+```json 404
+{
+  "success": false,
+  "code": "task_not_found",
+  "message": "creation not found"
+}
+```
+
+```json 408
+{
+  "success": false,
+  "code": "reference_video_invalid",
+  "message": "参考素材准备超时或被取消；如果受理结果不明，重试前先按请求编号恢复。"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "code": "creation_request_conflict",
+  "message": "request_id 已被用于不同的请求内容"
+}
+```
+
+```json 410
+{
+  "success": false,
+  "code": "creation_request_expired",
+  "message": "恢复期已过期或保留任务不可用，该编号仍被锁定且不会重复扣费。"
+}
+```
+
+```json 503
+{
+  "success": false,
+  "code": "creation_route_unavailable",
+  "message": "a compatible video upscale route is currently unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>

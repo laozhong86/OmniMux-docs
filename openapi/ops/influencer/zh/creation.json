@@ -399,10 +399,13 @@
               "enum": [
                 "character",
                 "multiview",
-                "video"
+                "styling",
+                "video",
+                "image_upscale",
+                "video_upscale"
               ]
             },
-            "description": "可选；角色列表仍只列出可复用的原始主图。"
+            "description": "可选任务类型筛选；角色列表仍只列出可复用的原始主图。"
           },
           {
             "name": "status",
@@ -1212,10 +1215,13 @@
               "enum": [
                 "character",
                 "multiview",
-                "video"
+                "styling",
+                "video",
+                "image_upscale",
+                "video_upscale"
               ]
             },
-            "description": "可选；角色列表仍只列出可复用的原始主图。"
+            "description": "可选任务类型筛选；角色列表仍只列出可复用的原始主图。"
           },
           {
             "name": "status",
@@ -2525,6 +2531,311 @@
           }
         ]
       }
+    },
+    "/api/influencer/v1/upscales": {
+      "post": {
+        "operationId": "InfluencerCreateUpscale",
+        "summary": "图片或视频高清修复",
+        "description": "需要明确的 influencer_creation:write 权限；有效网页会话可通过 /pg/influencer/upscale 使用同一归属校验流程而不受命令行开关限制。未知顶层字段返回 400。支持图片（nano-banana-3、volc-image-upscale）与视频（volc-video-upscale-gen、volc-video-upscale-standard、volc-video-upscale-fast）修复，来源为本人已完成任务的 source_task_id 或公开 HTTPS 媒体链接（两者互斥）。",
+        "x-required-scopes": [
+          "influencer_creation:write"
+        ],
+        "parameters": [
+          {
+            "name": "New-Api-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "可选兼容请求头，不参与身份验证或资源归属；后台从凭据确定账号。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已持久受理排队或恢复的任务，不代表成片已生成或已完成扣费。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Task"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "request_id": "creator-upscale-0001",
+                    "task_id": "task_example_upscale",
+                    "kind": "video_upscale",
+                    "status": "waiting",
+                    "raw_status": "WAITING",
+                    "artifact_status": "pending",
+                    "input": {},
+                    "recovery_expires_at": 0,
+                    "created_at": 1792000000,
+                    "finished_at": 0,
+                    "artifacts": [],
+                    "replayed": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "修复参数非法、未知请求字段、互斥参数冲突或素材规格不符合要求。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "invalid_request",
+                  "message": "修复参数、未知请求字段或素材规格不符合要求。"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要有效账号凭据；过期、已撤销或被停用账号的凭据会被拒绝。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "AUTH_UNAUTHORIZED",
+                  "message": "需要有效账号凭据；过期、已撤销或被停用账号的凭据会被拒绝。"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "缺少明确的创作生成权限，或入队前余额预检未通过。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "scope_denied": {
+                    "value": {
+                      "success": false,
+                      "code": "ACCESS_TOKEN_SCOPE_DENIED",
+                      "message": "缺少明确的创作读取/生成权限；旧凭据不会自动扩权。"
+                    }
+                  },
+                  "insufficient_user_quota": {
+                    "value": {
+                      "success": false,
+                      "code": "insufficient_user_quota",
+                      "message": "Insufficient user quota"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "传入 source_task_id 时未找到本人可用的源任务；不会透露其他账号的资源是否存在。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "task_not_found",
+                  "message": "creation not found"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "媒体准备或探测在受理前超时或被取消；若受理状态不明，重试前请先按 request_id 恢复。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "image": {
+                    "value": {
+                      "success": false,
+                      "code": "invalid_reference_image",
+                      "message": "Reference image preparation timed out or was canceled before acceptance."
+                    }
+                  },
+                  "video": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_invalid",
+                      "message": "Reference video preparation timed out or was canceled before acceptance."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "相同 request_id 携带了不同的请求内容。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "creation_request_conflict",
+                  "message": "request_id 已被用于不同的请求内容"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "该 request_id 的恢复窗口已过期。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "creation_request_expired",
+                  "message": "恢复期已过期或保留任务不可用，该编号仍被锁定且不会重复扣费。"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "修复任务未能完成准备。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "internal_error",
+                  "message": "修复任务未能完成准备。"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "创作服务暂不可用、新创作开关关闭或当前无可用高清修复路由。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "disabled": {
+                    "value": {
+                      "success": false,
+                      "code": "influencer_creation_disabled",
+                      "message": "新命令行创作已关闭，已受理请求仍可恢复。"
+                    }
+                  },
+                  "image_route": {
+                    "value": {
+                      "success": false,
+                      "code": "creation_route_unavailable",
+                      "message": "a compatible image upscale route is currently unavailable"
+                    }
+                  },
+                  "video_route": {
+                    "value": {
+                      "success": false,
+                      "code": "creation_route_unavailable",
+                      "message": "a compatible video upscale route is currently unavailable"
+                    }
+                  },
+                  "records": {
+                    "value": {
+                      "success": false,
+                      "code": "generation_queue_unavailable",
+                      "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "task_read_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "task_read_unavailable",
+                      "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "artifact_projection_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "artifact_projection_unavailable",
+                      "message": "creation artifacts are temporarily unavailable"
+                    }
+                  },
+                  "reference_video_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_unavailable",
+                      "message": "视频准备暂不可用，请稍后重试"
+                    }
+                  },
+                  "quote_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "generation_quote_unavailable",
+                      "message": "The pricing service is temporarily unavailable. Please try again."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-native-execution-errors": {
+          "402": {
+            "description": "原生队列执行阶段遵循额度不足/需要额度的 402 语义。当前受理入口不直接返回同步 402；排队后仍可能因额度不足失败。"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpscaleRequest"
+              },
+              "example": {
+                "request_id": "creator-upscale-0001",
+                "media_type": "video",
+                "model": "volc-video-upscale-standard",
+                "video_url": "https://omnimux.ai/REPLACE_WITH_OWN_CLIP.mp4",
+                "resolution": "1080p",
+                "fps": 60,
+                "scene": "short_series",
+                "enhance_style": "hd"
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url 'https://omnimux.ai/api/influencer/v1/upscales' \\\n  --header 'Authorization: Bearer <user-access-token>' \\\n  --header 'Content-Type: application/json' \\\n  --data '{\"request_id\":\"creator-upscale-0001\",\"media_type\":\"image\",\"model\":\"nano-banana-3\",\"source_task_id\":\"task_example_character\",\"resolution\":\"4K\",\"output_format\":\"png\"}'"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2690,12 +3001,7 @@
           },
           "resolution": {
             "type": "string",
-            "enum": [
-              "480p",
-              "720p",
-              "1K",
-              "2K"
-            ]
+            "description": "目标清晰度（例如角色视频 480p/720p，图片超分 nano-banana-3 为 2K/4K/8K，视频修复为 240p–4k）。"
           },
           "aspect_ratio": {
             "type": "string",
@@ -2784,6 +3090,47 @@
           },
           "model_version": {
             "type": "string"
+          },
+          "resolution_limit": {
+            "type": "integer",
+            "description": "标准/极速视频修复目标短边像素上限（128–2160）。"
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "source_task_id": {
+            "type": "string"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "video_url": {
+            "type": "string"
+          },
+          "output_format": {
+            "type": "string"
+          },
+          "fps": {
+            "type": "number"
+          },
+          "bitrate_level": {
+            "type": "string"
+          },
+          "bitrate": {
+            "type": "integer"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "enhance_style": {
+            "type": "string"
           }
         }
       },
@@ -2803,8 +3150,10 @@
             "enum": [
               "character",
               "multiview",
+              "styling",
               "video",
-              "styling"
+              "image_upscale",
+              "video_upscale"
             ]
           },
           "status": {
@@ -2917,7 +3266,9 @@
             "enum": [
               "character",
               "multiview",
-              "video"
+              "video",
+              "image_upscale",
+              "video_upscale"
             ]
           },
           "status": {
@@ -3241,12 +3592,20 @@
               },
               "styling": {
                 "type": "boolean"
+              },
+              "image_upscale": {
+                "type": "boolean"
+              },
+              "video_upscale": {
+                "type": "boolean"
               }
             },
             "required": [
               "character",
               "reference_image",
-              "multiview"
+              "multiview",
+              "image_upscale",
+              "video_upscale"
             ]
           },
           "character": {
@@ -3532,6 +3891,18 @@
                     }
                   }
                 }
+              }
+            }
+          },
+          "upscale": {
+            "type": "object",
+            "description": "图片与视频高清修复模型、默认值、参数枚举与媒体规格上限。",
+            "properties": {
+              "image": {
+                "type": "object"
+              },
+              "video": {
+                "type": "object"
               }
             }
           }
@@ -4265,6 +4636,131 @@
           "container",
           "size_bytes"
         ]
+      },
+      "UpscaleRequest": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+            "example": "creator-upscale-0001",
+            "description": "调用 /api/influencer/v1/upscales 必填的账号级幂等恢复编号。"
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ],
+            "description": "必填修复类型：image 或 video。"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "nano-banana-3",
+              "volc-image-upscale",
+              "volc-video-upscale-gen",
+              "volc-video-upscale-standard",
+              "volc-video-upscale-fast"
+            ],
+            "description": "可选模型 ID。图片默认 nano-banana-3，视频默认 volc-video-upscale-gen。"
+          },
+          "source_task_id": {
+            "type": "string",
+            "description": "本人已完成图像或视频任务 ID；与 image_url、image_urls、video_url 互斥。"
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048,
+            "description": "单张公开 HTTPS 图片链接（仅 media_type=image）；与 source_task_id、image_urls 互斥。"
+          },
+          "image_urls": {
+            "type": "array",
+            "maxItems": 14,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "maxLength": 2048
+            },
+            "description": "1–14 张公开 HTTPS 图片链接（仅 nano-banana-3 支持多图，volc-image-upscale 仅支持单图）；与 source_task_id、image_url 互斥。"
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048,
+            "description": "公开 HTTPS 视频链接（仅 media_type=video）；与 source_task_id 互斥。"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "nano-banana-3 支持 2K/4K/8K（默认 2K）；volc-image-upscale 不支持；volc-video-upscale-gen 支持 720p/1080p/2k/4k（默认 720p）；volc-video-upscale-standard/fast 支持 240p–4k（与 resolution_limit 互斥）。"
+          },
+          "resolution_limit": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 2160,
+            "description": "目标短边像素上限（128–2160），仅支持 volc-video-upscale-standard/fast；与 resolution 互斥。"
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpg",
+              "jpeg"
+            ],
+            "description": "输出图片格式（仅 nano-banana-3 支持，volc-image-upscale 不支持）。"
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 120,
+            "description": "可选目标输出帧率（15–120），仅用于视频修复。"
+          },
+          "bitrate_level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "可选输出码率档位，仅用于视频修复。"
+          },
+          "bitrate": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 150000,
+            "description": "可选目标码率（kbps，10–150000），仅用于视频修复。"
+          },
+          "scene": {
+            "type": "string",
+            "enum": [
+              "common",
+              "ugc",
+              "short_series",
+              "aigc",
+              "old_film"
+            ],
+            "description": "可选画面场景优化（仅 volc-video-upscale-standard 支持）。"
+          },
+          "enhance_style": {
+            "type": "string",
+            "enum": [
+              "hd",
+              "natural"
+            ],
+            "description": "可选画质增强风格（仅 volc-video-upscale-standard 支持）。"
+          }
+        },
+        "required": [
+          "request_id",
+          "media_type"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {
