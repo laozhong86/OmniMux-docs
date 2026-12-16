@@ -296,6 +296,19 @@
             }
           },
           {
+            "name": "shuffle_seed",
+            "in": "query",
+            "required": false,
+            "description": "分页前随机排列所有符合条件素材的种子。后续页沿用相同种子、筛选条件、每页条数和目录版本。省略时按目录顺序展示。关键词搜索和精选集合沿用各自的顺序。",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "example": "browse_N4q7"
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,

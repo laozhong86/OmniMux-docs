@@ -9,6 +9,18 @@ Stay up to date with OmniMux gateway model launches and platform changes. The fu
 
 Pages: **Page 1** · [Page 2](/en/updates/page-2) · [Page 3](/en/updates/page-3)
 
+<a id="2026-12-16-public-asset-shuffle"></a>
+
+<Update label="December 16, 2026" tags={["Improvements", "Platform"]} rss={{ title: "Shuffle Public Assets" }}>
+
+  Pass `shuffle_seed` to `GET /api/assets/v1/items` to shuffle all matching assets before pagination. Reuse the seed, filters, page size and catalog version on subsequent pages. Omit the seed for catalog order. Keyword searches and curated collections keep their existing order.
+
+  ### Links
+
+  - [List Public Assets](/en/api-reference/account/assets/items)
+
+</Update>
+
 <a id="2026-12-16-catalog-contract-reachability"></a>
 
 <Update label="December 16, 2026" tags={["Improvements", "Platform"]} rss={{ title: "Catalog and Group Visibility Convergence with Model Contract Reachability Fields" }}>
@@ -1071,20 +1083,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2) · [Page 3](/en/updates/page-3
   Automatic duration (`-1`) is accepted only by an installed plugin that declares the capability and a model contract that permits it. Reservation uses the supported maximum and completion settles reported usage. Positive durations retain their model-specific limits.
 
   Plugin multipart uploads use the body boundary generated for the forwarded request. This does not change the character workbench’s reference rules (2–30-second motion-transfer input, 4–30-second object-swap input and 4–30-whole-second output), media checks, or upload limits, and does not launch or enable a video model.
-
-  ### Links
-
-  - [Documentation](/en/faqs/features)
-
-</Update>
-
-<a id="2026-10-15-plugin-request-compatibility"></a>
-
-<Update label="October 15, 2026" tags={["Platform", "Text"]} rss={{ title: "Plugin request compatibility and converted-stream billing" }}>
-
-  The gateway can load plugins that require ordered request members when the installed plugin and host versions are compatible. This does not activate or launch TypeSafe models.
-
-  Cross-protocol requests map media by MIME type. Converted Chat Completions and Responses streams can settle delivered output after interruption; an upstream failure before any output reaches the client is not charged by this specific rule. Hosted-search charges follow reported usage and the applicable tool price. No model prices or catalog entries are changed by this documentation update.
 
   ### Links
 

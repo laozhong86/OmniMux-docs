@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-16-public-asset-shuffle",
+  "published_at": "2026-12-16",
+  "rank": 2,
+  "type": "capability",
+  "modality": [
+    "platform"
+  ],
+  "title": {
+    "en": "Shuffle Public Assets",
+    "zh": "公共素材随机排序"
+  },
+  "summary": {
+    "en": "Use a seed to vary the order of public assets across browsing sessions and preserve it across pages.",
+    "zh": "每次浏览公共素材时可以换一种顺序，翻页时顺序保持不变。"
+  },
+  "models": [],
+  "links": [
+    {
+      "label": {
+        "en": "List Public Assets",
+        "zh": "查询公共素材"
+      },
+      "href": {
+        "en": "/en/api-reference/account/assets/items",
+        "zh": "/zh/api-reference/account/assets/items"
+      }
+    }
+  ],
+  "body": {
+    "en": "Pass `shuffle_seed` to `GET /api/assets/v1/items` to shuffle all matching assets before pagination. Reuse the seed, filters, page size and catalog version on subsequent pages. Omit the seed for catalog order. Keyword searches and curated collections keep their existing order.",
+    "zh": "向 `GET /api/assets/v1/items` 传入 `shuffle_seed`，在分页前随机排列所有符合条件的素材。后续页沿用同一个种子、筛选条件、每页条数和目录版本。省略种子时沿用目录顺序。关键词搜索和精选集合沿用各自的顺序。"
+  }
+}

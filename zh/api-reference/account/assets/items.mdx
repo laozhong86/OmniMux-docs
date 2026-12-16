@@ -11,7 +11,9 @@ openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/items"
 
 支持组合筛选。`usage` 指定创作用途，如编辑器只接受图片，再传 `media_type=image`。`facet.<key>` 按属性值精确筛选，例如 `facet.gender=female`。列表预览使用 `thumb_url`。
 
-新查询从第 1 页开始。获取后续页时传入首次响应的 `data.version`，并保持筛选条件一致。若收到 `409`，清除已累积的分页结果，去掉旧 `version` 重新取第 1 页。可通过 `has_more` 判断是否有下一页。
+浏览时可传入 `shuffle_seed`，在分页前随机排列所有符合筛选条件的素材。请传入一个由 1–64 个 ASCII 英文字母、数字、下划线或连字符组成的值。空值、非法值或重复传参返回 HTTP 400。省略该参数时按目录顺序展示。关键词搜索和精选集合沿用各自的顺序。
+
+从第 1 页开始。后续页沿用同一个种子、筛选条件、每页条数和首次响应的 `data.version`。开始新一轮浏览时可以更换种子，重新随机排序。若收到 `409`，清除已累积的分页结果，去掉旧 `version` 重新取第 1 页。可通过 `has_more` 判断是否有下一页。
 
 默认每页 24 条。`page_size` 超出 1–60 时返回 `400`。`modality=all` 表示包含全部模态。
 
@@ -23,7 +25,7 @@ openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/items"
 
 ```bash cURL
 curl --request GET \
-  --url 'https://omnimux.ai/api/assets/v1/items?surface=app&market=cn&usage=costume&media_type=image&facet.gender=female&page=1&page_size=24'
+  --url 'https://omnimux.ai/api/assets/v1/items?surface=app&market=cn&usage=costume&media_type=image&facet.gender=female&shuffle_seed=browse_N4q7&page=1&page_size=24'
 ```
 
 </RequestExample>
