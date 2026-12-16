@@ -1,0 +1,147 @@
+---
+title: "火山引擎视频高清修复模型"
+sidebarTitle: "VolcEngine 视频超分"
+description: "volc-video-upscale-gen、volc-video-upscale-standard 与 volc-video-upscale-fast 的通用视频修复合约"
+api: "POST https://api.omnimux.ai/v1/videos"
+---
+
+- 主协议接口：`POST /v1/videos`，`model` 传入 `volc-video-upscale-gen`、`volc-video-upscale-standard` 或 `volc-video-upscale-fast`；同步支持兼容提交接口 `POST /v1/video/generations`
+- 异步查询与结果下载：主协议使用返回的 `id` 轮询 `GET /v1/videos/{task_id}` 并通过 `GET /v1/videos/{task_id}/content` 下载 MP4 成片；通过 `POST /v1/video/generations` 提交时可用返回的 `task_id` 查询 [查询视频任务](/zh/api-reference/tasks/video-task)
+- 视频超分仅接收单个输入视频链接（`video_url`），支持输出分辨率、短边上限、帧率与码率参数
+- 模型实时开通状态与按秒阶梯定价以站点部署配置为准；通过 `sk-` 调用请先查询 `GET /api/pricing`，个人账号创作接口（`influencer_creation:read` 凭据）请查询 `GET /api/influencer/v1/options`，网页工作台会话则通过 `/pg/influencer/upscale/options` 获取
+
+## 身份
+
+| 字段 | 值 |
+| --- | --- |
+| 系列 | 视频系列 |
+| 品牌 | VolcEngine |
+| 网关主协议 | `openai_video` |
+| 模型 | `volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast` |
+
+## 支持模式
+
+| 能力模式 | 说明 |
+| --- | --- |
+| `video_upscale` | 单视频画质修复与超分辨率增强（`video_url` 必填）。调用时**切勿**在 JSON 请求体传入 `operation` 字段，未声明字段将返回 HTTP 400。 |
+
+## 接口
+
+| 用途 | 方法 | 路径 | 说明 |
+| --- | --- | --- | --- |
+| 创建任务（主协议） | `POST` | `/v1/videos` | 对应契约 `gateway_protocol: "openai_video"`，返回 `id` |
+| 查询状态（主协议） | `GET` | `/v1/videos/{task_id}` | 轮询任务进度与 `completed` 终态 |
+| 下载成片（主协议） | `GET` | `/v1/videos/{task_id}/content` | 任务完成后直接获取修复后的 MP4 视频流 |
+| 创建任务（兼容） | `POST` | `/v1/video/generations` | 返回 `task_id` |
+| 查询状态（兼容） | `GET` | `/v1/video/generations/{task_id}` | 详见 [查询视频任务](/zh/api-reference/tasks/video-task) |
+
+Base URL：`https://api.omnimux.ai`
+
+## 鉴权
+
+| 名称 | 位置 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- | --- |
+| `Authorization` | header | string | 是 | `Bearer sk-...`（API Key） |
+
+## 模型差异与规格约束
+
+| 模型 | `resolution` | `resolution_limit` | `scene` 与 `enhance_style` | 输入分辨率限制 |
+| --- | --- | --- | --- | --- |
+| `volc-video-upscale-gen` | `720p`（默认）、`1080p`、`2k`、`4k` | 不支持 | 不支持 | 仅支持 SDR 输入；短边 360–1080 px，长边 360–1920 px |
+| `volc-video-upscale-standard` | `240p`、`360p`、`480p`、`540p`、`720p`、`1080p`、`2k`、`4k` | `128`–`2160` px（与 `resolution` 互斥） | `scene`（`common`、`ugc`、`short_series`、`aigc`、`old_film`）、`enhance_style`（`hd`、`natural`） | 短边 360–1440 px，长边 360–2560 px |
+| `volc-video-upscale-fast` | `240p`、`360p`、`480p`、`540p`、`720p`、`1080p`、`2k`、`4k` | `128`–`2160` px（与 `resolution` 互斥） | 不支持 | 短边 360–1440 px，长边 360–2560 px |
+
+三款模型统一支持 `mp4`、`mov`、`mkv`、`avi`、`ts`、`flv`、`wmv`、`m4v` 容器，文件最大 200 MiB，时长最长 600 秒。
+
+## 请求体
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `model` | string | 是 | `volc-video-upscale-gen`、`volc-video-upscale-standard` 或 `volc-video-upscale-fast` |
+| `video_url` | string | 是 | 输入视频的公开 HTTPS 链接 |
+| `resolution` | string | 否 | 目标输出分辨率；与 `resolution_limit` 互斥 |
+| `resolution_limit` | integer | 否 | 目标短边像素上限（`128`–`2160`，仅 `standard` 与 `fast` 支持）；与 `resolution` 互斥 |
+| `fps` | number | 否 | 可选输出帧率（`15`–`120`） |
+| `bitrate_level` | string | 否 | 可选码率档位：`low`、`medium`、`high` |
+| `bitrate` | integer | 否 | 可选目标码率（kbps，`10`–`150000`） |
+| `scene` | string | 否 | 可选画面场景（`common`、`ugc`、`short_series`、`aigc`、`old_film`，仅 `standard` 支持） |
+| `enhance_style` | string | 否 | 可选画质增强风格（`hd`、`natural`，仅 `standard` 支持） |
+
+## 计费维度
+
+按输出视频时长结合 12 档矩阵计费：清晰度分桶（`720p`、`1080p`、`2k`、`4k`）× 目标帧率分桶（`lte30`、`30_60`、`60_120`）。网关调用方（`sk-`）请通过 `GET /api/pricing` 查询实时每秒单价，账号创作接口调用方（`influencer_creation:read` 凭据）请查询 `GET /api/influencer/v1/options`，网页工作台会话读取 `/pg/influencer/upscale/options`。
+
+## 响应
+
+### 200（创建 `POST /v1/videos`）
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | 任务 ID（用于查询状态与下载结果） |
+| `object` | string | 固定为 `"video"` |
+| `model` | string | 模型名称 |
+| `status` | string | 初始状态（如 `queued` / `in_progress`） |
+| `progress` | number | 任务进度（`0`–`100`） |
+| `created_at` | integer | 创建时间 Unix 时间戳 |
+
+通过 `GET /v1/videos/{task_id}` 轮询至 `status: "completed"` 后，调用 `GET /v1/videos/{task_id}/content` 获取结果 MP4 视频流。兼容端点 `POST /v1/video/generations` 返回 `{ "task_id", "status" }`，轮询字段见 [查询视频任务](/zh/api-reference/tasks/video-task)，错误详情见 [错误码](/zh/faqs/connection-usage)。
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.omnimux.ai/v1/videos \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "model": "volc-video-upscale-standard",
+  "video_url": "https://example.com/clip.mp4",
+  "resolution": "1080p",
+  "fps": 60,
+  "scene": "short_series",
+  "enhance_style": "hd"
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": "task_01HXYZABCDEF",
+  "object": "video",
+  "model": "volc-video-upscale-standard",
+  "status": "queued",
+  "progress": 0,
+  "created_at": 1797384612
+}
+```
+
+```json 400
+{ "error": { "message": "Invalid request", "type": "invalid_request_error", "code": "bad_request" } }
+```
+
+```json 401
+{ "error": { "message": "Invalid token", "type": "authentication_error", "code": "unauthorized" } }
+```
+
+```json 402
+{
+  "error": {
+    "message": "Insufficient quota. Please top up your account.",
+    "type": "insufficient_quota",
+    "code": "insufficient_quota"
+  }
+}
+```
+
+```json 429
+{ "error": { "message": "Rate limit exceeded", "type": "rate_limit_error", "code": "rate_limit_exceeded" } }
+```
+
+</ResponseExample>
+
+</Panel>

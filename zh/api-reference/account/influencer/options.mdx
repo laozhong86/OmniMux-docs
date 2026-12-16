@@ -10,7 +10,7 @@ openapi: "openapi/ops/influencer/zh/creation.json GET /api/influencer/v1/options
 </Note>
 
 
-读取当前角色选项、默认值、素材限制和支持的清晰度与画幅组合。同时检查 `creation_enabled` 与对应的 `availability` 或清晰度 `available` 值，角色默认项和造型可用性分开返回。
+读取当前角色、造型、视频与高清修复选项、默认值、素材限制以及支持的清晰度与画幅组合。请同时核对 `creation_enabled`、对应的 `availability`（`character`、`reference_image`、`multiview`、`styling`、`image_upscale`、`video_upscale`）及模型 `available` 状态，角色默认项与造型可用性分开返回。
 
 - 服务地址为 `https://omnimux.ai`，使用限定权限个人凭据，不使用 `sk-` 网关密钥。
 - 所需权限：`influencer_creation:read`.
@@ -120,7 +120,9 @@ curl --request GET \
     "availability": {
       "character": false,
       "reference_image": false,
-      "multiview": false
+      "multiview": false,
+      "image_upscale": false,
+      "video_upscale": false
     },
     "character": {
       "types": [
@@ -186,6 +188,96 @@ curl --request GET \
       "max_fps": 60,
       "min_aspect_ratio": 0.4,
       "max_aspect_ratio": 2.5
+    },
+    "upscale": {
+      "image": {
+        "default_model": "nano-banana-3",
+        "models": [
+          {
+            "id": "nano-banana-3",
+            "available": false,
+            "max_images": 14,
+            "resolutions": ["2K", "4K", "8K"],
+            "default_resolution": "2K",
+            "output_formats": ["png", "jpg", "jpeg"]
+          },
+          {
+            "id": "volc-image-upscale",
+            "available": false,
+            "max_images": 1,
+            "scale_factor": 2,
+            "min_width": 50,
+            "max_width": 2128,
+            "min_height": 50,
+            "max_height": 4064,
+            "max_bytes": 5242880,
+            "formats": ["jpeg", "png", "bmp"]
+          }
+        ]
+      },
+      "video": {
+        "default_model": "volc-video-upscale-gen",
+        "max_input_bytes": 209715200,
+        "max_input_seconds": 600,
+        "containers": ["mp4", "mov", "mkv", "avi", "ts", "flv", "wmv", "m4v"],
+        "models": [
+          {
+            "id": "volc-video-upscale-gen",
+            "available": false,
+            "resolutions": ["720p", "1080p", "2k", "4k"],
+            "default_resolution": "720p",
+            "supports_resolution_limit": false,
+            "fps_min": 15,
+            "fps_max": 120,
+            "bitrate_levels": ["low", "medium", "high"],
+            "bitrate_min_kbps": 10,
+            "bitrate_max_kbps": 150000,
+            "require_sdr": true,
+            "min_short_edge": 360,
+            "max_short_edge": 1080,
+            "min_long_edge": 360,
+            "max_long_edge": 1920
+          },
+          {
+            "id": "volc-video-upscale-standard",
+            "available": false,
+            "resolutions": ["240p", "360p", "480p", "540p", "720p", "1080p", "2k", "4k"],
+            "supports_resolution_limit": true,
+            "resolution_limit_min": 128,
+            "resolution_limit_max": 2160,
+            "fps_min": 15,
+            "fps_max": 120,
+            "bitrate_levels": ["low", "medium", "high"],
+            "bitrate_min_kbps": 10,
+            "bitrate_max_kbps": 150000,
+            "scenes": ["common", "ugc", "short_series", "aigc", "old_film"],
+            "enhance_styles": ["hd", "natural"],
+            "require_sdr": false,
+            "min_short_edge": 360,
+            "max_short_edge": 1440,
+            "min_long_edge": 360,
+            "max_long_edge": 2560
+          },
+          {
+            "id": "volc-video-upscale-fast",
+            "available": false,
+            "resolutions": ["240p", "360p", "480p", "540p", "720p", "1080p", "2k", "4k"],
+            "supports_resolution_limit": true,
+            "resolution_limit_min": 128,
+            "resolution_limit_max": 2160,
+            "fps_min": 15,
+            "fps_max": 120,
+            "bitrate_levels": ["low", "medium", "high"],
+            "bitrate_min_kbps": 10,
+            "bitrate_max_kbps": 150000,
+            "require_sdr": false,
+            "min_short_edge": 360,
+            "max_short_edge": 1440,
+            "min_long_edge": 360,
+            "max_long_edge": 2560
+          }
+        ]
+      }
     }
   }
 }

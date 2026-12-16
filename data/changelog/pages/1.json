@@ -2,7 +2,7 @@
   "schema_version": 1,
   "page": 1,
   "page_size": 50,
-  "total": 102,
+  "total": 104,
   "total_pages": 3,
   "items": [
     {
@@ -46,6 +46,49 @@
       "schema_version": 1
     },
     {
+      "id": "2026-12-16-volc-video-upscale",
+      "published_at": "2026-12-16",
+      "type": "model_launch",
+      "modality": [
+        "video"
+      ],
+      "title": {
+        "zh": "上线 VolcEngine 视频高清修复三款模型（Fast / Standard / Gen）",
+        "en": "Launched VolcEngine Video Upscale Models (Fast / Standard / Gen)"
+      },
+      "summary": {
+        "zh": "正式上线 volc-video-upscale-fast、volc-video-upscale-standard 与 volc-video-upscale-gen 三款异步视频超分辨率与画质增强模型，接入主协议 /v1/videos 与兼容端点 /v1/video/generations，开放 default 公开分组与按秒 12 档矩阵计费。",
+        "en": "Launched volc-video-upscale-fast, volc-video-upscale-standard, and volc-video-upscale-gen for async video super-resolution and quality enhancement on the default public group across /v1/videos and /v1/video/generations, with 12-tier per-second pricing."
+      },
+      "models": [
+        "volc-video-upscale-fast",
+        "volc-video-upscale-gen",
+        "volc-video-upscale-standard"
+      ],
+      "tags": [
+        "volcengine",
+        "upscale",
+        "video"
+      ],
+      "links": [
+        {
+          "label": {
+            "zh": "火山引擎视频高清修复",
+            "en": "VolcEngine Video Upscale"
+          },
+          "href": {
+            "zh": "/zh/api-reference/video-series/models/volc-video-upscale",
+            "en": "/en/api-reference/video-series/models/volc-video-upscale"
+          }
+        }
+      ],
+      "body": {
+        "zh": "正式上架三款 VolcEngine 视频高清修复模型（公开分组 `default`，支持 `auto` 分组自动可达）：\n\n- **模型阵容**：\n  - `volc-video-upscale-fast`：极速画质增强与超分模型，支持 `resolution`（`240p`–`4k`）与 `resolution_limit`（`128`–`2160` px 互斥）。\n  - `volc-video-upscale-standard`：标准画质增强与超分模型，除目标分辨率或短边上限外，支持场景预设 `scene`（`common`、`ugc`、`short_series`、`aigc`、`old_film`）与风格 `enhance_style`（`hd`、`natural`）。\n  - `volc-video-upscale-gen`：生成式视频画质增强模型，专注细节重构，支持 `720p`、`1080p`、`2k`、`4k`（仅 SDR 输入，最高支持 4K 输出）。\n- **协议接口**：主协议为 `openai_video`（`POST /v1/videos` 提交、`GET /v1/videos/{task_id}` 轮询、`GET /v1/videos/{task_id}/content` 下载 MP4 成片），同步兼容 `POST /v1/video/generations` 与 `GET /v1/video/generations/{task_id}`，也可在 [创作者修复接口](/zh/api-reference/account/influencer/create-upscale) 与 `/influencer` 工作台调用。\n- **计费标准**：按输出视频时长结合 12 档清晰度（`720p` / `1080p` / `2k` / `4k`）与目标帧率（`lte30` / `30_60` / `60_120`）分桶按秒计费，基准 `720p`（`<= 30fps`）单价分别为 `$0.000490/秒`（Fast）、`$0.001838/秒`（Standard）与 `$0.006127/秒`（Gen），实时档位以 `GET /api/pricing` 为准。\n\n详见[火山引擎视频高清修复](/zh/api-reference/video-series/models/volc-video-upscale)。",
+        "en": "Launched three VolcEngine video upscaling and quality enhancement models on the public `default` group (including `auto` group reachability):\n\n- **Model Lineup**:\n  - `volc-video-upscale-fast`: Low-latency enhancement supporting `resolution` (`240p`–`4k`) or mutually exclusive `resolution_limit` (`128`–`2160` px).\n  - `volc-video-upscale-standard`: Standard super-resolution supporting `resolution` or `resolution_limit` plus `scene` (`common`, `ugc`, `short_series`, `aigc`, `old_film`) and `enhance_style` (`hd`, `natural`).\n  - `volc-video-upscale-gen`: Diffusion detail-reconstruction upscaler for SDR inputs supporting `720p`, `1080p`, `2k`, and `4k` outputs.\n- **API Endpoints**: Served via primary `openai_video` (`POST /v1/videos`, `GET /v1/videos/{task_id}`, `GET /v1/videos/{task_id}/content`) with compatibility support on `POST /v1/video/generations` and `GET /v1/video/generations/{task_id}`, alongside [Upscale Image or Video](/en/api-reference/account/influencer/create-upscale) and the `/influencer` studio.\n- **Tiered Per-Second Pricing**: Billed by output duration across 12 resolution (`720p` / `1080p` / `2k` / `4k`) and frame-rate (`lte30` / `30_60` / `60_120`) tiers. Base `720p` (`<= 30fps`) rates are `$0.000490/s` (`fast`), `$0.001838/s` (`standard`), and `$0.006127/s` (`gen`); see `GET /api/pricing` for live tier expressions.\n\nSee [VolcEngine Video Upscale](/en/api-reference/video-series/models/volc-video-upscale) for complete parameters and limits."
+      },
+      "schema_version": 1
+    },
+    {
       "id": "2026-12-15-influencer-video-inspect",
       "published_at": "2026-12-15",
       "type": "capability",
@@ -83,6 +126,57 @@
       "body": {
         "zh": "新增并上线了个人访问令牌（PAT）只读预检接口 `POST /api/influencer/v1/videos/inspect`，支持在调用角色视频生成或拆解复刻前核验参考素材是否满足服务端规范。\n\n- **零计费只读**：需要 `influencer_creation:read` 权限，不创建生成任务、不冻结副本且不消耗账户额度。\n- **输入与归属校验**：严格二选一传入 `video_url`（本人已上传视频或受支持公开目录视频的 HTTPS 地址）或 `video_task_id`（本人已完成的角色视频任务），自动过滤非本人资源与不安全地址。\n- **分模式时长约束**：`mode=motion`（默认）校验容器与实际画面时长均为 `4–30` 秒（与 `POST /api/influencer/v1/videos` 保持一致）；`mode=replace` 与 `mode=recreate` 校验 `5–30` 秒，同时返回分辨率、编码、帧率、容器格式与字节数。\n\n详见[预检参考视频](/zh/api-reference/account/influencer/inspect-video)。",
         "en": "Shipped the account-scoped read-only preflight endpoint `POST /api/influencer/v1/videos/inspect` so callers can validate reference clips against server media constraints before starting generation.\n\n- **Zero-billing read-only check**: Requires the `influencer_creation:read` scope and creates no generation task, frozen media copy, or quota charge.\n- **Owned source resolution**: Accepts strictly one of `video_url` (an owned uploaded HTTPS clip or allowed public catalog reference video) or `video_task_id` (an owned completed influencer video task), enforcing ownership and SSRF checks.\n- **Mode-aware duration validation**: Enforces `4–30` seconds (including visual stream duration) for `motion` (matching `POST /api/influencer/v1/videos`), `5–30` seconds for `replace` and `recreate`, and returns measured resolution, frame rate, codecs, container, and size.\n\nSee [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video) for details."
+      },
+      "schema_version": 1
+    },
+    {
+      "id": "2026-12-15-influencer-upscale-api",
+      "published_at": "2026-12-15",
+      "type": "capability",
+      "modality": [
+        "image",
+        "video"
+      ],
+      "title": {
+        "en": "Image and Video HD Upscale Workbench & Account API",
+        "zh": "新增图片与视频高清修复工作台标签页及创作接口"
+      },
+      "summary": {
+        "en": "Added POST /api/influencer/v1/upscales, dashboard session upscale endpoints, the /influencer HD upscale tab with one-click handoff from completed tasks, and updated upscale capability reporting in GET /api/influencer/v1/options.",
+        "zh": "新增 POST /api/influencer/v1/upscales 账号修复接口与网页会话接入，/influencer 工作台上线高清修复标签页并支持成品一键转入修复，GET /api/influencer/v1/options 同步返回图片与视频修复可用性及规格约束。"
+      },
+      "models": [],
+      "tags": [
+        "influencer",
+        "upscale",
+        "video",
+        "image"
+      ],
+      "links": [
+        {
+          "label": {
+            "en": "Upscale Image or Video",
+            "zh": "图片或视频高清修复"
+          },
+          "href": {
+            "en": "/en/api-reference/account/influencer/create-upscale",
+            "zh": "/zh/api-reference/account/influencer/create-upscale"
+          }
+        },
+        {
+          "label": {
+            "en": "VolcEngine Video Upscale",
+            "zh": "火山引擎视频高清修复"
+          },
+          "href": {
+            "en": "/en/api-reference/video-series/models/volc-video-upscale",
+            "zh": "/zh/api-reference/video-series/models/volc-video-upscale"
+          }
+        }
+      ],
+      "body": {
+        "en": "The creation API and studio workbench now support image and video upscaling alongside character design and motion video.\n\n### Account Creation API & Workbench\n\n- **`POST /api/influencer/v1/upscales`:** Accepts owned completed task references (`source_task_id`) or direct public HTTPS media inputs (`image_url`, `image_urls`, `video_url`) for `image` (`nano-banana-3`, `volc-image-upscale`) and `video` (`volc-video-upscale-gen`, `volc-video-upscale-standard`, `volc-video-upscale-fast`) modes.\n- **Website workbench (`/influencer`):** Adds the **HD upscale** tab backed by session-scoped `/pg/influencer/upscale*` endpoints, conditional parameter controls (`resolution`, `resolution_limit`, `scene`, `enhance_style`, `fps`, bitrate presets), and one-click upscale handoff from completed history previews.\n- **`GET /api/influencer/v1/options` & `/api/influencer/v1/tasks`:** Reports `availability.image_upscale`, `availability.video_upscale`, the nested `upscale` configuration block, and `image_upscale` / `video_upscale` task filters and kinds.\n\n### Video Upscale Model Contract\n\n- Published the shared specification page covering `volc-video-upscale-gen`, `volc-video-upscale-standard`, and `volc-video-upscale-fast`, mutual exclusivity between `resolution` and `resolution_limit`, and 12-tier resolution/frame-rate billing dimensions; live enablement and per-second rates follow `/api/pricing`.",
+        "zh": "创作者账号接口与网页工作台现已同时支持图片与视频高清修复能力。\n\n### 创作者接口与工作台\n\n- **`POST /api/influencer/v1/upscales`：** 支持按已完成任务 ID（`source_task_id`）或公开 HTTPS 媒体链接发起图片修复（`nano-banana-3`、`volc-image-upscale`）与视频超分（`volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast`）。\n- **网页工作台（`/influencer`）：** 新增 **高清修复** 标签页，通过会话接口 `/pg/influencer/upscale*` 提供图片/视频修复模式切换、条件参数面板与历史成品一键转入修复。\n- **`GET /api/influencer/v1/options` 与 `/api/influencer/v1/tasks`：** 新增 `availability.image_upscale`、`availability.video_upscale`、`upscale` 配置段，以及 `image_upscale`、`video_upscale` 任务类型过滤与展示。\n\n### 视频超分模型合约说明\n\n- 新增 `volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast` 共用规格文档，明确 `resolution` 与 `resolution_limit` 互斥关系及 12 档清晰度/帧率计费维度；实际可用状态与实时单价以 `/api/pricing` 返回为准。"
       },
       "schema_version": 1
     },
@@ -2156,92 +2250,6 @@
       "body": {
         "en": "The gateway can load plugins that require ordered request members when the installed plugin and host versions are compatible. This does not activate or launch TypeSafe models.\n\nCross-protocol requests map media by MIME type. Converted Chat Completions and Responses streams can settle delivered output after interruption; an upstream failure before any output reaches the client is not charged by this specific rule. Hosted-search charges follow reported usage and the applicable tool price. No model prices or catalog entries are changed by this documentation update.",
         "zh": "宿主与插件版本匹配时，网关可加载要求保留请求成员顺序的插件。这不代表 TypeSafe 模型已启用或上架。\n\n跨格式请求按媒体实际类型映射内容。Chat Completions 与 Responses 之间转换的流在中断后仍可结算已交付内容；按该特定规则，上游在内容送达客户端之前失败不收费。托管搜索按报告用量和适用工具价格结算。本次文档不更改模型价格或模型目录。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-15-reference-video-input-compatibility",
-      "published_at": "2026-10-15",
-      "type": "capability",
-      "modality": [
-        "video"
-      ],
-      "title": {
-        "en": "Reference-video input requirements separated from output framing",
-        "zh": "参考视频按输入要求接收，具体问题统一顶部提示"
-      },
-      "summary": {
-        "en": "The character workbench accepts compliant reference ratios independently of output settings. Standard-framing object swap remains available; an unsupported preservation request is explained only in a top notification on submission.",
-        "zh": "角色工作台按输入要求接收合法参考比例；保留现有标准画幅对象替换，无法保留原画幅时只在实际提交后通过顶部气泡说明。"
-      },
-      "models": [
-        "seedance-2-5"
-      ],
-      "tags": [
-        "video"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "Reference-video requirements",
-            "zh": "参考视频要求"
-          },
-          "href": {
-            "en": "/en/faqs/features",
-            "zh": "/zh/faqs/features"
-          }
-        },
-        {
-          "label": {
-            "en": "File-upload rules",
-            "zh": "文件上传规则"
-          },
-          "href": {
-            "en": "/en/api-reference/file-series/upload-stream",
-            "zh": "/zh/api-reference/file-series/upload-stream"
-          }
-        }
-      ],
-      "body": {
-        "en": "The character workbench checks a reference video's actual input properties independently of ordinary output framing. A 5:4, 1:1, 4:3, 21:9 or other ratio within **0.4–2.5** is not rejected at selection merely because it is absent from the output menu; the clip must also meet the format, dimensions, pixel count, frame-rate and duration requirements.\n\n- Reference files support MP4/MOV with H.264/H.265, up to **200 MiB (209,715,200 bytes)**. Ordinary files and decoded Base64 uploads keep their **100 MiB** ceiling. Large video uploads must pass actual MP4/MOV container checks; a filename alone does not establish validity.\n- Motion transfer accepts **2–30-second reference input** while the output duration remains an independent **4–30 whole seconds** setting. Object swap accepts **4–30-second input** and retains the existing standard-framing workflow: 480p allows source framing matching 16:9, 9:16 or 3:4; 720p allows 16:9 or 9:16. Its actual source duration is rounded to whole seconds for the request, with existing request-duration billing. **Automatic original-video editing is not enabled.**\n- A valid 5:4 reference can be selected without an inline framing warning. If object swap cannot preserve its framing, only actual submission produces a **top notification** explaining the current service limitation. This stops before task distribution or generation billing, keeps the reference, and lets you choose motion transfer. No silent cropping, stretching, trimming or mode switching occurs.\n- Browser metadata or playback failure alone does not mark a supported reference invalid. A session-only server preflight checks without model generation or generation billing; generation validates the media again.\n- The Desert Duo preset uses its corresponding full-resolution reference instead of its small card preview. Failed candidate checks keep the last valid selection. Specific upload, media or service problems use the **top notification**, and temporary failures can be retried.\n\nThese changes concern the website workbench and file-upload limits. The internal `/pg/influencer/motion/inspect` preflight is not a public gateway-token or `/v1` API; this release does not announce new public video-generation parameters. A successful media check is not a completed generation or a guarantee of every editing capability. Existing generation billing rules remain in force.",
-        "zh": "角色工作台按参考视频真实的输入属性检查，与普通成片画幅分别处理。5:4、1:1、4:3、21:9 或其他位于 **0.4 至 2.5** 内的比例，不会仅因未出现在成片选项中而在选择时被拒绝；素材还须同时满足格式、边长、总像素、帧率与时长要求。\n\n- MP4/MOV、H.264/H.265 参考视频最大 **200 MiB（209,715,200 字节）**；普通文件与 Base64 解码后文件仍为 **100 MiB**。大视频须通过真实 MP4/MOV 容器检查，文件名本身不代表合规。\n- 动作迁移接收 **2 至 30 秒参考输入**，独立设置的成片时长仍为 **4 至 30 整数秒**。对象替换接收 **4 至 30 秒输入**，保留现有标准画幅方式：480P 原片须匹配 16:9、9:16、3:4；720P 须匹配 16:9、9:16。原片真实时长四舍五入为整数秒请求，沿用按请求时长计费的规则。**本次不启用自动原片编辑。**\n- 合法 5:4 参考视频可以选入，不在素材区显示画幅红字。对象替换无法保留该画幅时，只在实际提交后通过**顶部气泡消息**说明当前服务限制；该拒绝发生在任务分发与生成扣费之前，保留素材，用户可选择动作迁移。不静默裁切、拉伸、截短或切换模式。\n- 浏览器无法读取元数据或播放，不会单独作为素材不合法的依据。登录会话使用的服务器预检不调用生成模型、不扣生成积分，正式生成仍会再次校验。\n- Desert Duo 预设改用对应高清参考片，卡片保留轻量预览。候选素材检查失败时，保留最后一次有效选择；具体上传、媒体或服务问题统一使用**顶部气泡消息**，临时失败可重试。\n\n本次调整涉及网站工作台与文件上传额度。内部 `/pg/influencer/motion/inspect` 预检不是公开网关令牌或 `/v1` 接口，本次不宣告新增公开视频生成参数。媒体检查通过不代表成片已经完成，也不代表任意编辑目标均可执行；既有生成计费规则仍然适用。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-12-reference-video-timing-compatibility",
-      "published_at": "2026-10-12",
-      "type": "capability",
-      "modality": [
-        "video"
-      ],
-      "title": {
-        "en": "Reference-video timing compatibility",
-        "zh": "参考视频时间记录兼容性"
-      },
-      "summary": {
-        "en": "Reference-video preparation now supports narrowly bounded AAC timing rounding and calculates the playable audio tail once, with full decoding, safety isolation and existing limits retained.",
-        "zh": "参考视频准备已支持 AAC 时间记录的有限舍入兼容，并按音频末尾的可播放范围只计算一次；完整解码、安全隔离和既有限制保持不变。"
-      },
-      "models": [],
-      "tags": [
-        "video"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "Reference-video requirements",
-            "zh": "参考视频要求"
-          },
-          "href": {
-            "en": "/en/faqs/features",
-            "zh": "/zh/faqs/features"
-          }
-        }
-      ],
-      "body": {
-        "en": "This compatibility adjustment for reference-video preparation is live in the character workbench. The original reference that triggered a timing rejection now passes preparation and is accepted into the generation queue; this does not assert that generation has completed.\n\nAAC container timing may differ from decoded audio by at most one sample per block, provided the timeline remains continuous and cumulative drift never exceeds one sample. Larger discrepancies, gaps and overlaps remain invalid. The container's tail length and encoder padding bound the same audio block: use their intersection once, not two successive reductions. Real content is not trimmed to make a reference eligible.\n\nFull decoding of the actual video and audio in a safety-isolated environment remains required. The complete reference stays within 4 to 30 seconds, inclusive, and the intake ceiling remains 100 MiB (104857600 bytes). This does not establish universal supplier compatibility. Public API paths and request/response shapes, model routing and pricing are unchanged.",
-        "zh": "角色工作台参考视频准备的兼容性调整已上线。此前因时间记录被拒绝的原始参考素材现已通过准备检查并进入生成队列；这不代表成片生成已经完成。\n\nAAC 容器时间记录与解码音频每段最多允许一个采样点的差异，前提是时间线连续，累计漂移始终不超过一个采样点。更大的偏差、空隙或重叠仍会拒绝。末尾长度与编码补齐部分约束同一段音频，按两者交集只计算一次，不连续扣除两次，也不裁去真实内容来让素材符合要求。\n\n实际视频及音轨仍须在安全隔离环境中完整解码；完整参考素材仍限定为 4 至 30 秒，包含两个端点，接收上限仍为 100 MiB（104857600 字节）。本次不承诺所有供应商均兼容。公开接口路径、请求与响应格式、模型路由及价格均不变。"
       },
       "schema_version": 1
     }

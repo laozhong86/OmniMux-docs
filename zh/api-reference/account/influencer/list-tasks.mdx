@@ -5,7 +5,7 @@ description: "通过账号限定的创作接口列出创作任务。"
 openapi: "openapi/ops/influencer/zh/creation.json GET /api/influencer/v1/tasks"
 ---
 
-只列出本人的角色、多角度设定图和参考视频创作任务，包括网页创建的任务。此读取权限不会开放无关业务日志或全部账号任务历史。
+只列出本人的角色、多角度设定图、参考视频以及图片/视频高清修复（`image_upscale`、`video_upscale`）创作任务，包括网页创建的任务。此读取权限不会开放无关业务日志或全部账号任务历史。
 
 - 服务地址为 `https://omnimux.ai`，使用限定权限个人凭据，不使用 `sk-` 网关密钥。
 - 所需权限：`influencer_creation:read`.

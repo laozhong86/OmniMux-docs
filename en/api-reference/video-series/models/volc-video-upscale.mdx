@@ -1,0 +1,147 @@
+---
+title: "VolcEngine Video Upscale Models"
+sidebarTitle: "VolcEngine Video Upscale"
+description: "Shared video upscale contract for volc-video-upscale-gen, volc-video-upscale-standard, and volc-video-upscale-fast"
+api: "POST https://api.omnimux.ai/v1/videos"
+---
+
+- Primary endpoints: `POST /v1/videos` with `model` set to `volc-video-upscale-gen`, `volc-video-upscale-standard`, or `volc-video-upscale-fast`; compatible submission is also exposed on `POST /v1/video/generations`
+- Async polling & download: poll `GET /v1/videos/{task_id}` with the returned `id` and download the enhanced MP4 stream from `GET /v1/videos/{task_id}/content`; when submitting via `POST /v1/video/generations`, poll [Video task](/en/api-reference/tasks/video-task) with `task_id`
+- Video upscale uses a single source clip (`video_url`) and optional output resolution, short-edge ceiling, frame rate, and bitrate controls
+- Live availability and per-second tiered pricing depend on gateway configuration; relay callers (`sk-`) should inspect `GET /api/pricing`, account creation API callers (`influencer_creation:read` token) should check `GET /api/influencer/v1/options`, and web workbench sessions read `/pg/influencer/upscale/options`
+
+## Identity
+
+| Field | Value |
+| --- | --- |
+| Series | Video series |
+| Brand | VolcEngine |
+| Primary protocol | `openai_video` |
+| Models | `volc-video-upscale-gen`, `volc-video-upscale-standard`, `volc-video-upscale-fast` |
+
+## Supported Modes
+
+| Capability | Description |
+| --- | --- |
+| `video_upscale` | Single-clip video enhancement and super-resolution (`video_url` required). Do **not** send an `operation` key in the JSON request body; unknown keys are rejected with HTTP 400. |
+
+## Endpoints
+
+| Action | Method | Path | Notes |
+| --- | --- | --- | --- |
+| Create task (primary) | `POST` | `/v1/videos` | Matches contract `gateway_protocol: "openai_video"`, returns `id` |
+| Poll status (primary) | `GET` | `/v1/videos/{task_id}` | Polls progress until `status: "completed"` |
+| Download MP4 (primary) | `GET` | `/v1/videos/{task_id}/content` | Streams the enhanced MP4 output after completion |
+| Create task (compatible) | `POST` | `/v1/video/generations` | Returns `task_id` |
+| Poll status (compatible) | `GET` | `/v1/video/generations/{task_id}` | See [Video task](/en/api-reference/tasks/video-task) |
+
+Base URL: `https://api.omnimux.ai`
+
+## Authorizations
+
+| Name | In | Type | Required | Description |
+| --- | --- | --- | --- | --- |
+| `Authorization` | header | string | yes | `Bearer sk-...` (API key) |
+
+## Model Differences
+
+| Model | `resolution` | `resolution_limit` | `scene` & `enhance_style` | Input constraints |
+| --- | --- | --- | --- | --- |
+| `volc-video-upscale-gen` | `720p` (default), `1080p`, `2k`, `4k` | Unsupported | Unsupported | Requires SDR input; short side 360–1080 px, long side 360–1920 px |
+| `volc-video-upscale-standard` | `240p`, `360p`, `480p`, `540p`, `720p`, `1080p`, `2k`, `4k` | `128`–`2160` px (mutually exclusive with `resolution`) | `scene`: `common`, `ugc`, `short_series`, `aigc`, `old_film`; `enhance_style`: `hd`, `natural` | Short side 360–1440 px, long side 360–2560 px |
+| `volc-video-upscale-fast` | `240p`, `360p`, `480p`, `540p`, `720p`, `1080p`, `2k`, `4k` | `128`–`2160` px (mutually exclusive with `resolution`) | Unsupported | Short side 360–1440 px, long side 360–2560 px |
+
+Supported containers across all three models: `mp4`, `mov`, `mkv`, `avi`, `ts`, `flv`, `wmv`, `m4v` (up to 200 MiB, up to 600 seconds).
+
+## Body
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `model` | string | yes | One of `volc-video-upscale-gen`, `volc-video-upscale-standard`, or `volc-video-upscale-fast` |
+| `video_url` | string | yes | Public HTTPS URL of the input video clip |
+| `resolution` | string | no | Target resolution preset; mutually exclusive with `resolution_limit` |
+| `resolution_limit` | integer | no | Short-edge limit (`128`–`2160`, `standard` and `fast` only); mutually exclusive with `resolution` |
+| `fps` | number | no | Optional target output frame rate (`15`–`120`) |
+| `bitrate_level` | string | no | Optional bitrate preset: `low`, `medium`, or `high` |
+| `bitrate` | integer | no | Optional target bitrate in kbps (`10`–`150000`) |
+| `scene` | string | no | Optional scene preset (`common`, `ugc`, `short_series`, `aigc`, `old_film`; `standard` only) |
+| `enhance_style` | string | no | Optional enhancement style (`hd`, `natural`; `standard` only) |
+
+## Billing
+
+Pricing scales by output seconds across the 12-tier matrix of resolution bucket (`720p`, `1080p`, `2k`, `4k`) × target frame-rate bucket (`lte30`, `30_60`, `60_120`). Read live per-second rates and enablement from `GET /api/pricing` for relay callers (`sk-`), `GET /api/influencer/v1/options` for account creation API callers (`influencer_creation:read`), or `/pg/influencer/upscale/options` in web workbench sessions.
+
+## Response
+
+### 200 (create `POST /v1/videos`)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Task ID for status polling and artifact download |
+| `object` | string | Constant `"video"` |
+| `model` | string | Model ID |
+| `status` | string | Initial status (e.g. `queued` / `in_progress`) |
+| `progress` | number | Task progress percentage (`0`–`100`) |
+| `created_at` | integer | Creation Unix timestamp |
+
+Once `GET /v1/videos/{task_id}` reports `status: "completed"`, download the enhanced MP4 from `GET /v1/videos/{task_id}/content`. Compatible `POST /v1/video/generations` returns `{ "task_id", "status" }`; see [Video task](/en/api-reference/tasks/video-task) and [Error codes](/en/faqs/connection-usage).
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.omnimux.ai/v1/videos \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "model": "volc-video-upscale-standard",
+  "video_url": "https://example.com/clip.mp4",
+  "resolution": "1080p",
+  "fps": 60,
+  "scene": "short_series",
+  "enhance_style": "hd"
+}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": "task_01HXYZABCDEF",
+  "object": "video",
+  "model": "volc-video-upscale-standard",
+  "status": "queued",
+  "progress": 0,
+  "created_at": 1797384612
+}
+```
+
+```json 400
+{ "error": { "message": "Invalid request", "type": "invalid_request_error", "code": "bad_request" } }
+```
+
+```json 401
+{ "error": { "message": "Invalid token", "type": "authentication_error", "code": "unauthorized" } }
+```
+
+```json 402
+{
+  "error": {
+    "message": "Insufficient quota. Please top up your account.",
+    "type": "insufficient_quota",
+    "code": "insufficient_quota"
+  }
+}
+```
+
+```json 429
+{ "error": { "message": "Rate limit exceeded", "type": "rate_limit_error", "code": "rate_limit_exceeded" } }
+```
+
+</ResponseExample>
+
+</Panel>

@@ -399,10 +399,13 @@
               "enum": [
                 "character",
                 "multiview",
-                "video"
+                "styling",
+                "video",
+                "image_upscale",
+                "video_upscale"
               ]
             },
-            "description": "Optional. Character list still includes only reusable original character sheets."
+            "description": "Optional task category filter. Character list still includes only reusable original character sheets."
           },
           {
             "name": "status",
@@ -1212,10 +1215,13 @@
               "enum": [
                 "character",
                 "multiview",
-                "video"
+                "styling",
+                "video",
+                "image_upscale",
+                "video_upscale"
               ]
             },
-            "description": "Optional. Character list still includes only reusable original character sheets."
+            "description": "Optional task category filter. Character list still includes only reusable original character sheets."
           },
           {
             "name": "status",
@@ -2525,6 +2531,311 @@
           }
         ]
       }
+    },
+    "/api/influencer/v1/upscales": {
+      "post": {
+        "operationId": "InfluencerCreateUpscale",
+        "summary": "Upscale Image or Video",
+        "description": "Requires explicit influencer_creation:write. Valid website sessions may use the same owner-scoped route through /pg/influencer/upscale without a CLI switch. Unknown top-level fields are rejected with 400. Accepts image (nano-banana-3, volc-image-upscale) or video (volc-video-upscale-gen, volc-video-upscale-standard, volc-video-upscale-fast) inputs from either an owned source_task_id or direct HTTPS media URLs, exclusively.",
+        "x-required-scopes": [
+          "influencer_creation:write"
+        ],
+        "parameters": [
+          {
+            "name": "New-Api-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional compatibility header. Ignored for authentication and ownership; the server derives the account from the credential."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accepted or recovered task, not a delivered file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Task"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "request_id": "creator-upscale-0001",
+                    "task_id": "task_example_upscale",
+                    "kind": "video_upscale",
+                    "status": "waiting",
+                    "raw_status": "WAITING",
+                    "artifact_status": "pending",
+                    "input": {},
+                    "recovery_expires_at": 0,
+                    "created_at": 1792000000,
+                    "finished_at": 0,
+                    "artifacts": [],
+                    "replayed": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid upscale fields, unknown body fields, mutually exclusive parameter conflicts, or unsupported media/specifications.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "invalid_request",
+                  "message": "Invalid upscale fields, unknown body fields, or unsupported media specifications."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid live account credential is required. Expired, revoked or disabled-account credentials are rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "AUTH_UNAUTHORIZED",
+                  "message": "A valid live account credential is required. Expired, revoked or disabled-account credentials are rejected."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The explicit creation read/write scope is missing, or the submission was blocked by the pre-enqueue balance preflight.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "scope_denied": {
+                    "value": {
+                      "success": false,
+                      "code": "ACCESS_TOKEN_SCOPE_DENIED",
+                      "message": "The explicit creation read/write scope is missing. Old/legacy credentials do not gain access automatically."
+                    }
+                  },
+                  "insufficient_user_quota": {
+                    "value": {
+                      "success": false,
+                      "code": "insufficient_user_quota",
+                      "message": "Insufficient user quota"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Owned usable source task was not found when source_task_id is supplied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "task_not_found",
+                  "message": "creation not found"
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "Media preparation or probe timed out or was canceled before acceptance. Recover by request_id before any retry if acceptance is uncertain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "image": {
+                    "value": {
+                      "success": false,
+                      "code": "invalid_reference_image",
+                      "message": "Reference image preparation timed out or was canceled before acceptance."
+                    }
+                  },
+                  "video": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_invalid",
+                      "message": "Reference video preparation timed out or was canceled before acceptance."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request_id already exists with different content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "creation_request_conflict",
+                  "message": "request_id already used with different request content"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Recovery window expired for this request_id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "creation_request_expired",
+                  "message": "Recovery has expired or the retained task is unavailable. This ID remains reserved and cannot create another bill."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The upscale task could not be prepared.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "internal_error",
+                  "message": "The upscale task could not be prepared."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Creation infrastructure is temporarily unavailable, CLI creation is disabled, or no compatible active upscale route is configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "disabled": {
+                    "value": {
+                      "success": false,
+                      "code": "influencer_creation_disabled",
+                      "message": "new command-line creations are currently disabled; accepted requests remain recoverable"
+                    }
+                  },
+                  "image_route": {
+                    "value": {
+                      "success": false,
+                      "code": "creation_route_unavailable",
+                      "message": "a compatible image upscale route is currently unavailable"
+                    }
+                  },
+                  "video_route": {
+                    "value": {
+                      "success": false,
+                      "code": "creation_route_unavailable",
+                      "message": "a compatible video upscale route is currently unavailable"
+                    }
+                  },
+                  "records": {
+                    "value": {
+                      "success": false,
+                      "code": "generation_queue_unavailable",
+                      "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "task_read_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "task_read_unavailable",
+                      "message": "creation records are temporarily unavailable"
+                    }
+                  },
+                  "artifact_projection_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "artifact_projection_unavailable",
+                      "message": "creation artifacts are temporarily unavailable"
+                    }
+                  },
+                  "reference_video_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "reference_video_unavailable",
+                      "message": "视频准备暂不可用，请稍后重试"
+                    }
+                  },
+                  "quote_unavailable": {
+                    "value": {
+                      "success": false,
+                      "code": "generation_quote_unavailable",
+                      "message": "The pricing service is temporarily unavailable. Please try again."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-native-execution-errors": {
+          "402": {
+            "description": "Native insufficient-quota/payment-required semantics apply during queue execution. The current acceptance endpoint does not emit synchronous 402; a queued task can later fail for insufficient allowance."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpscaleRequest"
+              },
+              "example": {
+                "request_id": "creator-upscale-0001",
+                "media_type": "video",
+                "model": "volc-video-upscale-standard",
+                "video_url": "https://omnimux.ai/REPLACE_WITH_OWN_CLIP.mp4",
+                "resolution": "1080p",
+                "fps": 60,
+                "scene": "short_series",
+                "enhance_style": "hd"
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url 'https://omnimux.ai/api/influencer/v1/upscales' \\\n  --header 'Authorization: Bearer <user-access-token>' \\\n  --header 'Content-Type: application/json' \\\n  --data '{\"request_id\":\"creator-upscale-0001\",\"media_type\":\"image\",\"model\":\"nano-banana-3\",\"source_task_id\":\"task_example_character\",\"resolution\":\"4K\",\"output_format\":\"png\"}'"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2690,12 +3001,7 @@
           },
           "resolution": {
             "type": "string",
-            "enum": [
-              "480p",
-              "720p",
-              "1K",
-              "2K"
-            ]
+            "description": "Target output resolution (for example 480p/720p on character video, 2K/4K/8K on nano-banana-3 image upscale, or 240p-4k on video upscale)."
           },
           "aspect_ratio": {
             "type": "string",
@@ -2784,6 +3090,47 @@
           },
           "model_version": {
             "type": "string"
+          },
+          "resolution_limit": {
+            "type": "integer",
+            "description": "Target short-edge pixel limit (128-2160) on standard/fast video upscale."
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "source_task_id": {
+            "type": "string"
+          },
+          "image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "video_url": {
+            "type": "string"
+          },
+          "output_format": {
+            "type": "string"
+          },
+          "fps": {
+            "type": "number"
+          },
+          "bitrate_level": {
+            "type": "string"
+          },
+          "bitrate": {
+            "type": "integer"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "enhance_style": {
+            "type": "string"
           }
         }
       },
@@ -2803,8 +3150,10 @@
             "enum": [
               "character",
               "multiview",
+              "styling",
               "video",
-              "styling"
+              "image_upscale",
+              "video_upscale"
             ]
           },
           "status": {
@@ -2917,7 +3266,9 @@
             "enum": [
               "character",
               "multiview",
-              "video"
+              "video",
+              "image_upscale",
+              "video_upscale"
             ]
           },
           "status": {
@@ -3241,12 +3592,20 @@
               },
               "styling": {
                 "type": "boolean"
+              },
+              "image_upscale": {
+                "type": "boolean"
+              },
+              "video_upscale": {
+                "type": "boolean"
               }
             },
             "required": [
               "character",
               "reference_image",
-              "multiview"
+              "multiview",
+              "image_upscale",
+              "video_upscale"
             ]
           },
           "character": {
@@ -3532,6 +3891,18 @@
                     }
                   }
                 }
+              }
+            }
+          },
+          "upscale": {
+            "type": "object",
+            "description": "Image and video upscale models, defaults, parameter enums, and media limits.",
+            "properties": {
+              "image": {
+                "type": "object"
+              },
+              "video": {
+                "type": "object"
               }
             }
           }
@@ -4265,6 +4636,131 @@
           "container",
           "size_bytes"
         ]
+      },
+      "UpscaleRequest": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+            "example": "creator-upscale-0001",
+            "description": "Required account-scoped recovery identifier for /api/influencer/v1/upscales."
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ],
+            "description": "Required upscale surface: image or video."
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "nano-banana-3",
+              "volc-image-upscale",
+              "volc-video-upscale-gen",
+              "volc-video-upscale-standard",
+              "volc-video-upscale-fast"
+            ],
+            "description": "Optional model ID. Defaults to nano-banana-3 for image and volc-video-upscale-gen for video."
+          },
+          "source_task_id": {
+            "type": "string",
+            "description": "Owned completed image or video task ID to upscale. Mutually exclusive with direct URLs (image_url, image_urls, video_url)."
+          },
+          "image_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048,
+            "description": "Single public HTTPS image URL for media_type=image. Mutually exclusive with source_task_id and image_urls."
+          },
+          "image_urls": {
+            "type": "array",
+            "maxItems": 14,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "maxLength": 2048
+            },
+            "description": "1-14 public HTTPS image URLs for nano-banana-3 (volc-image-upscale accepts only a single image). Mutually exclusive with source_task_id and image_url."
+          },
+          "video_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048,
+            "description": "Public HTTPS video URL for media_type=video. Mutually exclusive with source_task_id."
+          },
+          "resolution": {
+            "type": "string",
+            "description": "nano-banana-3: 2K, 4K, or 8K (default 2K). volc-image-upscale: unsupported. volc-video-upscale-gen: 720p, 1080p, 2k, or 4k (default 720p). volc-video-upscale-standard/fast: 240p, 360p, 480p, 540p, 720p, 1080p, 2k, or 4k (mutually exclusive with resolution_limit)."
+          },
+          "resolution_limit": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 2160,
+            "description": "Short-edge pixel ceiling (128-2160) for volc-video-upscale-standard/fast only. Mutually exclusive with resolution."
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpg",
+              "jpeg"
+            ],
+            "description": "Output image container for nano-banana-3 only. Unsupported on volc-image-upscale."
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 120,
+            "description": "Optional target frame rate (15-120) for video upscale."
+          },
+          "bitrate_level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "Optional bitrate preset for video upscale."
+          },
+          "bitrate": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 150000,
+            "description": "Optional target bitrate in kbps (10-150000) for video upscale."
+          },
+          "scene": {
+            "type": "string",
+            "enum": [
+              "common",
+              "ugc",
+              "short_series",
+              "aigc",
+              "old_film"
+            ],
+            "description": "Optional enhancement scene preset for volc-video-upscale-standard only."
+          },
+          "enhance_style": {
+            "type": "string",
+            "enum": [
+              "hd",
+              "natural"
+            ],
+            "description": "Optional enhancement style for volc-video-upscale-standard only."
+          }
+        },
+        "required": [
+          "request_id",
+          "media_type"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {

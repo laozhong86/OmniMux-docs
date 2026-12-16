@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-16-volc-video-upscale",
+  "published_at": "2026-12-16",
+  "rank": 0,
+  "type": "model_launch",
+  "modality": [
+    "video"
+  ],
+  "models": [
+    "volc-video-upscale-fast",
+    "volc-video-upscale-gen",
+    "volc-video-upscale-standard"
+  ],
+  "links": [
+    {
+      "label": {
+        "zh": "火山引擎视频高清修复",
+        "en": "VolcEngine Video Upscale"
+      },
+      "href": {
+        "zh": "/zh/api-reference/video-series/models/volc-video-upscale",
+        "en": "/en/api-reference/video-series/models/volc-video-upscale"
+      }
+    }
+  ],
+  "title": {
+    "zh": "上线 VolcEngine 视频高清修复三款模型（Fast / Standard / Gen）",
+    "en": "Launched VolcEngine Video Upscale Models (Fast / Standard / Gen)"
+  },
+  "summary": {
+    "zh": "正式上线 volc-video-upscale-fast、volc-video-upscale-standard 与 volc-video-upscale-gen 三款异步视频超分辨率与画质增强模型，接入主协议 /v1/videos 与兼容端点 /v1/video/generations，开放 default 公开分组与按秒 12 档矩阵计费。",
+    "en": "Launched volc-video-upscale-fast, volc-video-upscale-standard, and volc-video-upscale-gen for async video super-resolution and quality enhancement on the default public group across /v1/videos and /v1/video/generations, with 12-tier per-second pricing."
+  },
+  "body": {
+    "zh": "正式上架三款 VolcEngine 视频高清修复模型（公开分组 `default`，支持 `auto` 分组自动可达）：\n\n- **模型阵容**：\n  - `volc-video-upscale-fast`：极速画质增强与超分模型，支持 `resolution`（`240p`–`4k`）与 `resolution_limit`（`128`–`2160` px 互斥）。\n  - `volc-video-upscale-standard`：标准画质增强与超分模型，除目标分辨率或短边上限外，支持场景预设 `scene`（`common`、`ugc`、`short_series`、`aigc`、`old_film`）与风格 `enhance_style`（`hd`、`natural`）。\n  - `volc-video-upscale-gen`：生成式视频画质增强模型，专注细节重构，支持 `720p`、`1080p`、`2k`、`4k`（仅 SDR 输入，最高支持 4K 输出）。\n- **协议接口**：主协议为 `openai_video`（`POST /v1/videos` 提交、`GET /v1/videos/{task_id}` 轮询、`GET /v1/videos/{task_id}/content` 下载 MP4 成片），同步兼容 `POST /v1/video/generations` 与 `GET /v1/video/generations/{task_id}`，也可在 [创作者修复接口](/zh/api-reference/account/influencer/create-upscale) 与 `/influencer` 工作台调用。\n- **计费标准**：按输出视频时长结合 12 档清晰度（`720p` / `1080p` / `2k` / `4k`）与目标帧率（`lte30` / `30_60` / `60_120`）分桶按秒计费，基准 `720p`（`<= 30fps`）单价分别为 `$0.000490/秒`（Fast）、`$0.001838/秒`（Standard）与 `$0.006127/秒`（Gen），实时档位以 `GET /api/pricing` 为准。\n\n详见[火山引擎视频高清修复](/zh/api-reference/video-series/models/volc-video-upscale)。",
+    "en": "Launched three VolcEngine video upscaling and quality enhancement models on the public `default` group (including `auto` group reachability):\n\n- **Model Lineup**:\n  - `volc-video-upscale-fast`: Low-latency enhancement supporting `resolution` (`240p`–`4k`) or mutually exclusive `resolution_limit` (`128`–`2160` px).\n  - `volc-video-upscale-standard`: Standard super-resolution supporting `resolution` or `resolution_limit` plus `scene` (`common`, `ugc`, `short_series`, `aigc`, `old_film`) and `enhance_style` (`hd`, `natural`).\n  - `volc-video-upscale-gen`: Diffusion detail-reconstruction upscaler for SDR inputs supporting `720p`, `1080p`, `2k`, and `4k` outputs.\n- **API Endpoints**: Served via primary `openai_video` (`POST /v1/videos`, `GET /v1/videos/{task_id}`, `GET /v1/videos/{task_id}/content`) with compatibility support on `POST /v1/video/generations` and `GET /v1/video/generations/{task_id}`, alongside [Upscale Image or Video](/en/api-reference/account/influencer/create-upscale) and the `/influencer` studio.\n- **Tiered Per-Second Pricing**: Billed by output duration across 12 resolution (`720p` / `1080p` / `2k` / `4k`) and frame-rate (`lte30` / `30_60` / `60_120`) tiers. Base `720p` (`<= 30fps`) rates are `$0.000490/s` (`fast`), `$0.001838/s` (`standard`), and `$0.006127/s` (`gen`); see `GET /api/pricing` for live tier expressions.\n\nSee [VolcEngine Video Upscale](/en/api-reference/video-series/models/volc-video-upscale) for complete parameters and limits."
+  },
+  "tags": [
+    "volcengine",
+    "upscale",
+    "video"
+  ]
+}
