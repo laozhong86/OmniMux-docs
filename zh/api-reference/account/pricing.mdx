@@ -93,6 +93,19 @@ Seedance 2.5 请求带源视频或参考视频时，`operation` 填 `video_edit`
 
 `GET /api/model_contract/:model` 返回 `data.contract`，以及整份静态契约文档的版本 `data.version`。具备视频能力视图的模型通过 `data.effective_video` 返回与定价模型行结构相同的账号分组能力。模型没有治理档案时返回 `404`。
 
+当网关连接主库运行（返回头携带 `Cache-Control: private, no-store`）时，`GET /api/model_contract/:model` 还按当前调用者的可用分组范围额外返回以下可达性字段，方便客户端区分“存在静态契约定义”与“当前账号可实际路由调用”：
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `data.served` | `boolean` | 当前调用者视角下是否至少存在一个可见的非 `"auto"` 分组正在提供该模型 |
+| `data.reachable_groups` | `string[]` | 当前调用者可见且正在提供该模型的分组列表（按字典升序排列，排除字面 `"auto"`） |
+| `data.auto_reachable` | `boolean` | 当前账户的 `auto` 自动路由候选分组是否覆盖 `reachable_groups` 中的至少一项（含自动分组非空时的 `"all"` 通配覆盖） |
+
+### 目录与分组可见性收敛
+
+- **目录过滤对齐**：`GET /api/pricing`、`GET /v1/models` 与 `GET /api/user/models` 统一过滤已禁用模型元数据（`status != 1`，涵盖精确匹配与前缀、后缀、包含规则，精确启用规则优先覆盖）以及未满足公开契约出版门禁的模型；调用 `GET /api/user/models` 且未指定 `group` 查询参数时，不会展开 `"auto"` 候选。
+- **分组过滤对齐**：`GET /api/user/groups` 与 `GET /api/user/self/groups` 仅返回至少含有一条活跃可用能力的分组；当所有可用自动分组均无活跃能力时，同时省略 `"auto"` 伪分组。
+
 下方响应节选使用脱敏固定样例中的合成模型 ID、分组与版本值。
 
 <Panel>

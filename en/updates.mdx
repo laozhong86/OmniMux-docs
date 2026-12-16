@@ -7,7 +7,43 @@ rss: true
 
 Stay up to date with OmniMux gateway model launches and platform changes. The full callable catalog is on [console pricing](https://omnimux.ai) / [Pricing](/en/api-reference/account/pricing).
 
-Pages: **Page 1** · [Page 2](/en/updates/page-2)
+Pages: **Page 1** · [Page 2](/en/updates/page-2) · [Page 3](/en/updates/page-3)
+
+<a id="2026-12-16-catalog-contract-reachability"></a>
+
+<Update label="December 16, 2026" tags={["Improvements", "Platform"]} rss={{ title: "Catalog and Group Visibility Convergence with Model Contract Reachability Fields" }}>
+
+  Aligned model discovery, group selection, and single-model contract visibility across the gateway endpoints:
+
+  - **Caller-scoped contract reachability**: When backed by the gateway database (`Cache-Control: private, no-store`), `GET /api/model_contract/:model` now includes `data.served`, `data.reachable_groups` (sorted caller-visible groups excluding literal `auto`), and `data.auto_reachable` (covering `all` when active `auto` groups are present).
+  - **Unified catalog filtering**: `GET /api/user/models` and `GET /v1/models` now apply the same disabled metadata filtering (`status != 1`, exact and wildcard rules) and public contract publication gate as `GET /api/pricing`; calling `GET /api/user/models` without a `group` query parameter omits `auto` expansion.
+  - **Active group visibility**: `GET /api/user/groups` and `GET /api/user/self/groups` omit groups with zero enabled abilities and omit `auto` when no eligible `auto` group has active abilities.
+
+  See [Get Pricing](/en/api-reference/account/pricing) for field definitions.
+
+  ### Links
+
+  - [Get Pricing and Contracts](/en/api-reference/account/pricing)
+
+</Update>
+
+<a id="2026-12-15-influencer-video-inspect"></a>
+
+<Update label="December 15, 2026" tags={["Improvements", "Video", "Platform"]} rss={{ title: "Added Zero-Billing Reference Video Preflight Endpoint (POST /api/influencer/v1/videos/inspect)" }}>
+
+  Shipped the account-scoped read-only preflight endpoint `POST /api/influencer/v1/videos/inspect` so callers can validate reference clips against server media constraints before starting generation.
+
+  - **Zero-billing read-only check**: Requires the `influencer_creation:read` scope and creates no generation task, frozen media copy, or quota charge.
+  - **Owned source resolution**: Accepts strictly one of `video_url` (an owned uploaded HTTPS clip or allowed public catalog reference video) or `video_task_id` (an owned completed influencer video task), enforcing ownership and SSRF checks.
+  - **Mode-aware duration validation**: Enforces `4–30` seconds (including visual stream duration) for `motion` (matching `POST /api/influencer/v1/videos`), `5–30` seconds for `replace` and `recreate`, and returns measured resolution, frame rate, codecs, container, and size.
+
+  See [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video) for details.
+
+  ### Links
+
+  - [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video)
+
+</Update>
 
 <a id="2026-12-15-influencer-upscale-api"></a>
 
@@ -29,6 +65,26 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
   - [Upscale Image or Video](/en/api-reference/account/influencer/create-upscale)
   - [VolcEngine Video Upscale](/en/api-reference/video-series/models/volc-video-upscale)
+
+</Update>
+
+<a id="2026-12-15-public-asset-catalog"></a>
+
+<Update label="December 15, 2026" tags={["Improvements", "Platform"]} rss={{ title: "Public Asset Catalog API" }}>
+
+  Use the Public Asset Catalog API to discover available media, filter it by category and usage, and keep a browsing session on one catalog version. Each client can have its own curated collections.
+
+  To reuse a selection, save its stable asset ID, revision, and variant key. Resolve it for the intended usage before sending the media to a creation workflow.
+
+  The catalog publishes `cn` and `non-cn` language groups. The App view lists and resolves only `cn` assets. Web, desktop, and API clients can filter item listings by `market`.
+
+  The legacy Web styling endpoint keeps its response shape and reads the same catalog presets.
+
+  ### Links
+
+  - [Get Asset Catalog](/en/api-reference/account/assets/catalog)
+  - [Resolve Asset Media](/en/api-reference/account/assets/resolve)
+  - [Create Styling Image](/en/api-reference/account/influencer/create-styling)
 
 </Update>
 
@@ -1033,56 +1089,6 @@ Pages: **Page 1** · [Page 2](/en/updates/page-2)
 
   - [Reference-video requirements](/en/faqs/features)
   - [File-upload rules](/en/api-reference/file-series/upload-stream)
-
-</Update>
-
-<a id="2026-10-12-reference-video-timing-compatibility"></a>
-
-<Update label="October 12, 2026" tags={["Improvements", "Video"]} rss={{ title: "Reference-video timing compatibility" }}>
-
-  This compatibility adjustment for reference-video preparation is live in the character workbench. The original reference that triggered a timing rejection now passes preparation and is accepted into the generation queue; this does not assert that generation has completed.
-
-  AAC container timing may differ from decoded audio by at most one sample per block, provided the timeline remains continuous and cumulative drift never exceeds one sample. Larger discrepancies, gaps and overlaps remain invalid. The container's tail length and encoder padding bound the same audio block: use their intersection once, not two successive reductions. Real content is not trimmed to make a reference eligible.
-
-  Full decoding of the actual video and audio in a safety-isolated environment remains required. The complete reference stays within 4 to 30 seconds, inclusive, and the intake ceiling remains 100 MiB (104857600 bytes). This does not establish universal supplier compatibility. Public API paths and request/response shapes, model routing and pricing are unchanged.
-
-  ### Links
-
-  - [Reference-video requirements](/en/faqs/features)
-
-</Update>
-
-<a id="2026-10-12-r2-direct-transfer"></a>
-
-<Update label="October 12, 2026" tags={["Platform"]} rss={{ title: "R2 browser direct uploads and downloads are live" }}>
-
-  R2 browser direct transfers went live on October 12, 2026. Production browser acceptance covered image/video uploads, saved image/video attachments, and video playback and seeking.
-
-  - Browser uploads reuse presign → PUT the original File with the returned required signed `upload_headers` and `credentials: "omit"` → confirm. Do not send OmniMux Bearer credentials to R2. Only the documented 501 unsupported-storage response permits multipart fallback. Signed `If-None-Match: *` prevents overwriting an existing object. Upload tickets default to 15 minutes and cannot exceed 1 hour.
-  - Uploads must be non-empty and no larger than 100 MiB (104857600 bytes). Confirmation compares R2 HEAD size with the original ticket declaration and checks matching type metadata; it does not inspect the full body or prove valid media. Only a pending, owned, unexpired record becomes active. Existing retention, quota, and separate reference-media checks remain.
-  - A recognized task-content GET can request `delivery=direct`, plus `download=1` for a final R2 attachment response. Existing authorization and an eligible storage hit precede a signed GET valid for 5 minutes via 307. Default canonical model references keep bytes; HEAD, local storage, and unsupported direct delivery keep existing behavior. Initial upstream collection and reference processing still use the server.
-  - Current public bucket URLs remain readable by their holders. Signed GET does not make public objects private or guarantee immediate revocation. No measured speed improvement is claimed.
-
-  ### Links
-
-  - [Upload rules](/en/api-reference/file-series/upload-stream)
-  - [Download and access boundaries](/en/api-reference/file-series/download)
-
-</Update>
-
-<a id="2026-10-12-motion-framing-contract"></a>
-
-<Update label="October 12, 2026" tags={["Improvements", "Video"]} rss={{ title: "Reference video and output framing contracts separated" }}>
-
-  Input media and output framing were previously coupled: the reference clip had to match one of 16:9, 9:16, or 3:4, and the same value was sent as the output ratio. That produced a misleading "unsupported aspect ratio" error for clips such as 5:4, and let the form offer 3:4 on 720p even though the bound 720p line only evidences 16:9 and 9:16.
-
-  The contracts are now separate. The clip's own ratio is input metadata, not an eligibility gate: a non-standard clip can still drive motion transfer, which gains an independent Frame setting bounded to what the bound line can produce. Object swap must preserve the reference framing, so it submits only when the clip's own ratio is standard and producible on the chosen tier — 480p allows 16:9, 9:16, 3:4; 720p allows 16:9, 9:16 — and otherwise stops before generation with an accurate reason. The workbench never crops, stretches, or letterboxes the clip silently.
-
-  The workbench now also exposes GET /pg/influencer/motion/options (session-only), so the form offers only the output framings the bound lines evidence, without revealing channel or vendor details. Server-side media inspection, duration bounds, audio extraction and native billing are unchanged.
-
-  ### Links
-
-  - [Reference-video requirements](/en/faqs/features)
 
 </Update>
 

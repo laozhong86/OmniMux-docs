@@ -19,7 +19,7 @@ openapi: "openapi/ops/influencer/zh/creation.json POST /api/influencer/v1/videos
 
 未知顶层请求字段返回 400。不要传入 `model`、`group`、`seed`、`size`。motion 与 replace 不接受 `duration_sec`（会被忽略）；`recreate` 必须原样传入拆解结果中的时长。使用同一账号的相同 `request_id` 与内容恢复原任务；改内容返回 409，恢复过期返回 410。生成开关关闭时新请求返回 503 `influencer_creation_disabled`，已受理请求的原样恢复和本人读取仍可使用。
 
-后台在受理生成前识别真实时长（4–30 秒）、画幅、帧率、尺寸、编码及声音。支持 MP4/MOV、H.264/HEVC；24–60 帧/秒；每边 300–6000 像素；总像素 407696–8295044；来源宽高比 0.4–2.5。不合格素材直接拒绝，不悄悄裁剪或补时。`recreate` 不在这里检查参考视频：4–15 秒的参考已在拆解阶段校验。
+后台在受理生成前识别真实时长（4–30 秒）、画幅、帧率、尺寸、编码及声音。支持 MP4/MOV、H.264/HEVC；24–60 帧/秒；每边 300–6000 像素；总像素 407696–8295044；来源宽高比 0.4–2.5。不合格素材直接拒绝，不悄悄裁剪或补时。可在生成前先调用[预检参考视频](/zh/api-reference/account/influencer/inspect-video)进行零计费规格校验。`recreate` 不在这里检查参考视频：参考视频已在拆解阶段校验。
 
 | 清晰度 | 支持的输出画幅 |
 | --- | --- |

@@ -2,9 +2,90 @@
   "schema_version": 1,
   "page": 1,
   "page_size": 50,
-  "total": 100,
-  "total_pages": 2,
+  "total": 103,
+  "total_pages": 3,
   "items": [
+    {
+      "id": "2026-12-16-catalog-contract-reachability",
+      "published_at": "2026-12-16",
+      "type": "capability",
+      "modality": [
+        "platform"
+      ],
+      "title": {
+        "zh": "目录与分组可见性收敛及模型契约可达性字段（/api/model_contract/:model）",
+        "en": "Catalog and Group Visibility Convergence with Model Contract Reachability Fields"
+      },
+      "summary": {
+        "zh": "统一 /api/pricing、/v1/models、/api/user/models 与 /api/user/groups 的禁用过滤与活跃能力可见性，并在 GET /api/model_contract/:model 返回调用方视角下的 served、reachable_groups 与 auto_reachable。",
+        "en": "Aligned model and group visibility across /api/pricing, /v1/models, /api/user/models, and /api/user/groups, and added caller-scoped served, reachable_groups, and auto_reachable fields to GET /api/model_contract/:model."
+      },
+      "models": [],
+      "tags": [
+        "platform",
+        "pricing",
+        "catalog",
+        "api"
+      ],
+      "links": [
+        {
+          "label": {
+            "zh": "查询定价与能力契约",
+            "en": "Get Pricing and Contracts"
+          },
+          "href": {
+            "zh": "/zh/api-reference/account/pricing",
+            "en": "/en/api-reference/account/pricing"
+          }
+        }
+      ],
+      "body": {
+        "zh": "统一网关目录枚举、分组选择与单模型契约接口的可见性与可达性判定：\n\n- **契约可达性投影**：`GET /api/model_contract/:model` 在主库可用时返回调用方视角字段 `data.served`、`data.reachable_groups`（升序可读分组并排除字面 `auto`）与 `data.auto_reachable`（含 `auto` 组非空时的 `all` 通配覆盖），响应携带 `Cache-Control: private, no-store`。\n- **模型枚举收敛**：`GET /api/user/models` 与 `GET /v1/models` 现与 `GET /api/pricing` 一致，统一过滤精确或通配禁用的模型（`status != 1`）与未通过契约出版门禁的模型；`/api/user/models` 未传 `group` 参数时不再展开 `auto`。\n- **分组与路由写入防呆**：`GET /api/user/groups` 与 `GET /api/user/self/groups` 仅展示含活跃能力的可用分组，并在可用自动分组均为空时隐藏 `auto`。\n\n详见[查询定价](/zh/api-reference/account/pricing)。",
+        "en": "Aligned model discovery, group selection, and single-model contract visibility across the gateway endpoints:\n\n- **Caller-scoped contract reachability**: When backed by the gateway database (`Cache-Control: private, no-store`), `GET /api/model_contract/:model` now includes `data.served`, `data.reachable_groups` (sorted caller-visible groups excluding literal `auto`), and `data.auto_reachable` (covering `all` when active `auto` groups are present).\n- **Unified catalog filtering**: `GET /api/user/models` and `GET /v1/models` now apply the same disabled metadata filtering (`status != 1`, exact and wildcard rules) and public contract publication gate as `GET /api/pricing`; calling `GET /api/user/models` without a `group` query parameter omits `auto` expansion.\n- **Active group visibility**: `GET /api/user/groups` and `GET /api/user/self/groups` omit groups with zero enabled abilities and omit `auto` when no eligible `auto` group has active abilities.\n\nSee [Get Pricing](/en/api-reference/account/pricing) for field definitions."
+      },
+      "schema_version": 1
+    },
+    {
+      "id": "2026-12-15-influencer-video-inspect",
+      "published_at": "2026-12-15",
+      "type": "capability",
+      "modality": [
+        "video",
+        "platform"
+      ],
+      "title": {
+        "zh": "新增参考视频零计费预检接口（POST /api/influencer/v1/videos/inspect）",
+        "en": "Added Zero-Billing Reference Video Preflight Endpoint (POST /api/influencer/v1/videos/inspect)"
+      },
+      "summary": {
+        "zh": "新增 PAT 鉴权接口 POST /api/influencer/v1/videos/inspect，可在提交角色视频生成或爆款拆解前零计费校验时长、编码、像素与帧率规格。",
+        "en": "Added POST /api/influencer/v1/videos/inspect with influencer_creation:read scope for zero-billing validation of duration, codec, dimensions, and frame rate before video generation or recreation analysis."
+      },
+      "models": [],
+      "tags": [
+        "influencer",
+        "video",
+        "preflight",
+        "api"
+      ],
+      "links": [
+        {
+          "label": {
+            "zh": "预检参考视频",
+            "en": "Inspect Reference Video"
+          },
+          "href": {
+            "zh": "/zh/api-reference/account/influencer/inspect-video",
+            "en": "/en/api-reference/account/influencer/inspect-video"
+          }
+        }
+      ],
+      "body": {
+        "zh": "新增并上线了个人访问令牌（PAT）只读预检接口 `POST /api/influencer/v1/videos/inspect`，支持在调用角色视频生成或拆解复刻前核验参考素材是否满足服务端规范。\n\n- **零计费只读**：需要 `influencer_creation:read` 权限，不创建生成任务、不冻结副本且不消耗账户额度。\n- **输入与归属校验**：严格二选一传入 `video_url`（本人已上传视频或受支持公开目录视频的 HTTPS 地址）或 `video_task_id`（本人已完成的角色视频任务），自动过滤非本人资源与不安全地址。\n- **分模式时长约束**：`mode=motion`（默认）校验容器与实际画面时长均为 `4–30` 秒（与 `POST /api/influencer/v1/videos` 保持一致）；`mode=replace` 与 `mode=recreate` 校验 `5–30` 秒，同时返回分辨率、编码、帧率、容器格式与字节数。\n\n详见[预检参考视频](/zh/api-reference/account/influencer/inspect-video)。",
+        "en": "Shipped the account-scoped read-only preflight endpoint `POST /api/influencer/v1/videos/inspect` so callers can validate reference clips against server media constraints before starting generation.\n\n- **Zero-billing read-only check**: Requires the `influencer_creation:read` scope and creates no generation task, frozen media copy, or quota charge.\n- **Owned source resolution**: Accepts strictly one of `video_url` (an owned uploaded HTTPS clip or allowed public catalog reference video) or `video_task_id` (an owned completed influencer video task), enforcing ownership and SSRF checks.\n- **Mode-aware duration validation**: Enforces `4–30` seconds (including visual stream duration) for `motion` (matching `POST /api/influencer/v1/videos`), `5–30` seconds for `replace` and `recreate`, and returns measured resolution, frame rate, codecs, container, and size.\n\nSee [Inspect Reference Video](/en/api-reference/account/influencer/inspect-video) for details."
+      },
+      "schema_version": 1
+    },
     {
       "id": "2026-12-15-influencer-upscale-api",
       "published_at": "2026-12-15",
@@ -53,6 +134,61 @@
       "body": {
         "en": "The creation API and studio workbench now support image and video upscaling alongside character design and motion video.\n\n### Account Creation API & Workbench\n\n- **`POST /api/influencer/v1/upscales`:** Accepts owned completed task references (`source_task_id`) or direct public HTTPS media inputs (`image_url`, `image_urls`, `video_url`) for `image` (`nano-banana-3`, `volc-image-upscale`) and `video` (`volc-video-upscale-gen`, `volc-video-upscale-standard`, `volc-video-upscale-fast`) modes.\n- **Website workbench (`/influencer`):** Adds the **HD upscale** tab backed by session-scoped `/pg/influencer/upscale*` endpoints, conditional parameter controls (`resolution`, `resolution_limit`, `scene`, `enhance_style`, `fps`, bitrate presets), and one-click upscale handoff from completed history previews.\n- **`GET /api/influencer/v1/options` & `/api/influencer/v1/tasks`:** Reports `availability.image_upscale`, `availability.video_upscale`, the nested `upscale` configuration block, and `image_upscale` / `video_upscale` task filters and kinds.\n\n### Video Upscale Model Contract\n\n- Published the shared specification page covering `volc-video-upscale-gen`, `volc-video-upscale-standard`, and `volc-video-upscale-fast`, mutual exclusivity between `resolution` and `resolution_limit`, and 12-tier resolution/frame-rate billing dimensions; live enablement and per-second rates follow `/api/pricing`.",
         "zh": "创作者账号接口与网页工作台现已同时支持图片与视频高清修复能力。\n\n### 创作者接口与工作台\n\n- **`POST /api/influencer/v1/upscales`：** 支持按已完成任务 ID（`source_task_id`）或公开 HTTPS 媒体链接发起图片修复（`nano-banana-3`、`volc-image-upscale`）与视频超分（`volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast`）。\n- **网页工作台（`/influencer`）：** 新增 **高清修复** 标签页，通过会话接口 `/pg/influencer/upscale*` 提供图片/视频修复模式切换、条件参数面板与历史成品一键转入修复。\n- **`GET /api/influencer/v1/options` 与 `/api/influencer/v1/tasks`：** 新增 `availability.image_upscale`、`availability.video_upscale`、`upscale` 配置段，以及 `image_upscale`、`video_upscale` 任务类型过滤与展示。\n\n### 视频超分模型合约说明\n\n- 新增 `volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast` 共用规格文档，明确 `resolution` 与 `resolution_limit` 互斥关系及 12 档清晰度/帧率计费维度；实际可用状态与实时单价以 `/api/pricing` 返回为准。"
+      },
+      "schema_version": 1
+    },
+    {
+      "id": "2026-12-15-public-asset-catalog",
+      "published_at": "2026-12-15",
+      "type": "capability",
+      "modality": [
+        "platform"
+      ],
+      "title": {
+        "en": "Public Asset Catalog API",
+        "zh": "公共素材目录 API"
+      },
+      "summary": {
+        "en": "Query the shared public asset directory and resolve a selected revision and variant for its intended use.",
+        "zh": "查询统一公共素材目录，并按使用场景解析选中的素材修订和变体。"
+      },
+      "models": [],
+      "tags": [],
+      "links": [
+        {
+          "label": {
+            "en": "Get Asset Catalog",
+            "zh": "查询公共素材目录"
+          },
+          "href": {
+            "en": "/en/api-reference/account/assets/catalog",
+            "zh": "/zh/api-reference/account/assets/catalog"
+          }
+        },
+        {
+          "label": {
+            "en": "Resolve Asset Media",
+            "zh": "解析素材媒体引用"
+          },
+          "href": {
+            "en": "/en/api-reference/account/assets/resolve",
+            "zh": "/zh/api-reference/account/assets/resolve"
+          }
+        },
+        {
+          "label": {
+            "en": "Create Styling Image",
+            "zh": "创建造型图片"
+          },
+          "href": {
+            "en": "/en/api-reference/account/influencer/create-styling",
+            "zh": "/zh/api-reference/account/influencer/create-styling"
+          }
+        }
+      ],
+      "body": {
+        "en": "Use the Public Asset Catalog API to discover available media, filter it by category and usage, and keep a browsing session on one catalog version. Each client can have its own curated collections.\n\nTo reuse a selection, save its stable asset ID, revision, and variant key. Resolve it for the intended usage before sending the media to a creation workflow.\n\nThe catalog publishes `cn` and `non-cn` language groups. The App view lists and resolves only `cn` assets. Web, desktop, and API clients can filter item listings by `market`.\n\nThe legacy Web styling endpoint keeps its response shape and reads the same catalog presets.",
+        "zh": "公共素材目录 API 支持按分类和用途查询素材，分页时可检查目录版本。各消费端可使用独立精选集合。\n\n需要复用时，保存素材的稳定 ID、修订号和变体键。提交创作之前，按实际用途解析媒体引用。\n\n公共目录按 `cn` 和 `non-cn` 发布素材。App 端仅查询和解析 `cn` 素材。Web、桌面和 API 接入方可通过 `market` 筛选素材列表。\n\nWeb 造型兼容接口保留原响应结构，并使用同一目录的预设。"
       },
       "schema_version": 1
     },
@@ -2120,131 +2256,6 @@
       "body": {
         "en": "The character workbench checks a reference video's actual input properties independently of ordinary output framing. A 5:4, 1:1, 4:3, 21:9 or other ratio within **0.4–2.5** is not rejected at selection merely because it is absent from the output menu; the clip must also meet the format, dimensions, pixel count, frame-rate and duration requirements.\n\n- Reference files support MP4/MOV with H.264/H.265, up to **200 MiB (209,715,200 bytes)**. Ordinary files and decoded Base64 uploads keep their **100 MiB** ceiling. Large video uploads must pass actual MP4/MOV container checks; a filename alone does not establish validity.\n- Motion transfer accepts **2–30-second reference input** while the output duration remains an independent **4–30 whole seconds** setting. Object swap accepts **4–30-second input** and retains the existing standard-framing workflow: 480p allows source framing matching 16:9, 9:16 or 3:4; 720p allows 16:9 or 9:16. Its actual source duration is rounded to whole seconds for the request, with existing request-duration billing. **Automatic original-video editing is not enabled.**\n- A valid 5:4 reference can be selected without an inline framing warning. If object swap cannot preserve its framing, only actual submission produces a **top notification** explaining the current service limitation. This stops before task distribution or generation billing, keeps the reference, and lets you choose motion transfer. No silent cropping, stretching, trimming or mode switching occurs.\n- Browser metadata or playback failure alone does not mark a supported reference invalid. A session-only server preflight checks without model generation or generation billing; generation validates the media again.\n- The Desert Duo preset uses its corresponding full-resolution reference instead of its small card preview. Failed candidate checks keep the last valid selection. Specific upload, media or service problems use the **top notification**, and temporary failures can be retried.\n\nThese changes concern the website workbench and file-upload limits. The internal `/pg/influencer/motion/inspect` preflight is not a public gateway-token or `/v1` API; this release does not announce new public video-generation parameters. A successful media check is not a completed generation or a guarantee of every editing capability. Existing generation billing rules remain in force.",
         "zh": "角色工作台按参考视频真实的输入属性检查，与普通成片画幅分别处理。5:4、1:1、4:3、21:9 或其他位于 **0.4 至 2.5** 内的比例，不会仅因未出现在成片选项中而在选择时被拒绝；素材还须同时满足格式、边长、总像素、帧率与时长要求。\n\n- MP4/MOV、H.264/H.265 参考视频最大 **200 MiB（209,715,200 字节）**；普通文件与 Base64 解码后文件仍为 **100 MiB**。大视频须通过真实 MP4/MOV 容器检查，文件名本身不代表合规。\n- 动作迁移接收 **2 至 30 秒参考输入**，独立设置的成片时长仍为 **4 至 30 整数秒**。对象替换接收 **4 至 30 秒输入**，保留现有标准画幅方式：480P 原片须匹配 16:9、9:16、3:4；720P 须匹配 16:9、9:16。原片真实时长四舍五入为整数秒请求，沿用按请求时长计费的规则。**本次不启用自动原片编辑。**\n- 合法 5:4 参考视频可以选入，不在素材区显示画幅红字。对象替换无法保留该画幅时，只在实际提交后通过**顶部气泡消息**说明当前服务限制；该拒绝发生在任务分发与生成扣费之前，保留素材，用户可选择动作迁移。不静默裁切、拉伸、截短或切换模式。\n- 浏览器无法读取元数据或播放，不会单独作为素材不合法的依据。登录会话使用的服务器预检不调用生成模型、不扣生成积分，正式生成仍会再次校验。\n- Desert Duo 预设改用对应高清参考片，卡片保留轻量预览。候选素材检查失败时，保留最后一次有效选择；具体上传、媒体或服务问题统一使用**顶部气泡消息**，临时失败可重试。\n\n本次调整涉及网站工作台与文件上传额度。内部 `/pg/influencer/motion/inspect` 预检不是公开网关令牌或 `/v1` 接口，本次不宣告新增公开视频生成参数。媒体检查通过不代表成片已经完成，也不代表任意编辑目标均可执行；既有生成计费规则仍然适用。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-12-reference-video-timing-compatibility",
-      "published_at": "2026-10-12",
-      "type": "capability",
-      "modality": [
-        "video"
-      ],
-      "title": {
-        "en": "Reference-video timing compatibility",
-        "zh": "参考视频时间记录兼容性"
-      },
-      "summary": {
-        "en": "Reference-video preparation now supports narrowly bounded AAC timing rounding and calculates the playable audio tail once, with full decoding, safety isolation and existing limits retained.",
-        "zh": "参考视频准备已支持 AAC 时间记录的有限舍入兼容，并按音频末尾的可播放范围只计算一次；完整解码、安全隔离和既有限制保持不变。"
-      },
-      "models": [],
-      "tags": [
-        "video"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "Reference-video requirements",
-            "zh": "参考视频要求"
-          },
-          "href": {
-            "en": "/en/faqs/features",
-            "zh": "/zh/faqs/features"
-          }
-        }
-      ],
-      "body": {
-        "en": "This compatibility adjustment for reference-video preparation is live in the character workbench. The original reference that triggered a timing rejection now passes preparation and is accepted into the generation queue; this does not assert that generation has completed.\n\nAAC container timing may differ from decoded audio by at most one sample per block, provided the timeline remains continuous and cumulative drift never exceeds one sample. Larger discrepancies, gaps and overlaps remain invalid. The container's tail length and encoder padding bound the same audio block: use their intersection once, not two successive reductions. Real content is not trimmed to make a reference eligible.\n\nFull decoding of the actual video and audio in a safety-isolated environment remains required. The complete reference stays within 4 to 30 seconds, inclusive, and the intake ceiling remains 100 MiB (104857600 bytes). This does not establish universal supplier compatibility. Public API paths and request/response shapes, model routing and pricing are unchanged.",
-        "zh": "角色工作台参考视频准备的兼容性调整已上线。此前因时间记录被拒绝的原始参考素材现已通过准备检查并进入生成队列；这不代表成片生成已经完成。\n\nAAC 容器时间记录与解码音频每段最多允许一个采样点的差异，前提是时间线连续，累计漂移始终不超过一个采样点。更大的偏差、空隙或重叠仍会拒绝。末尾长度与编码补齐部分约束同一段音频，按两者交集只计算一次，不连续扣除两次，也不裁去真实内容来让素材符合要求。\n\n实际视频及音轨仍须在安全隔离环境中完整解码；完整参考素材仍限定为 4 至 30 秒，包含两个端点，接收上限仍为 100 MiB（104857600 字节）。本次不承诺所有供应商均兼容。公开接口路径、请求与响应格式、模型路由及价格均不变。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-12-r2-direct-transfer",
-      "published_at": "2026-10-12",
-      "type": "platform",
-      "modality": [
-        "platform"
-      ],
-      "title": {
-        "en": "R2 browser direct uploads and downloads are live",
-        "zh": "R2 浏览器直传直下已上线"
-      },
-      "summary": {
-        "en": "Browser uploads and stored task previews/downloads now transfer directly with R2. Existing authorization, confirmation, retention, and media-preparation checks remain.",
-        "zh": "浏览器上传及已存任务预览、下载现可直接与 R2 传输，既有授权、确认、保留期限和媒体准备检查仍保留。"
-      },
-      "models": [],
-      "tags": [
-        "storage",
-        "r2",
-        "direct-transfer"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "Upload rules",
-            "zh": "上传规则"
-          },
-          "href": {
-            "en": "/en/api-reference/file-series/upload-stream",
-            "zh": "/zh/api-reference/file-series/upload-stream"
-          }
-        },
-        {
-          "label": {
-            "en": "Download and access boundaries",
-            "zh": "下载与访问边界"
-          },
-          "href": {
-            "en": "/en/api-reference/file-series/download",
-            "zh": "/zh/api-reference/file-series/download"
-          }
-        }
-      ],
-      "body": {
-        "en": "R2 browser direct transfers went live on October 12, 2026. Production browser acceptance covered image/video uploads, saved image/video attachments, and video playback and seeking.\n\n- Browser uploads reuse presign → PUT the original File with the returned required signed `upload_headers` and `credentials: \"omit\"` → confirm. Do not send OmniMux Bearer credentials to R2. Only the documented 501 unsupported-storage response permits multipart fallback. Signed `If-None-Match: *` prevents overwriting an existing object. Upload tickets default to 15 minutes and cannot exceed 1 hour.\n- Uploads must be non-empty and no larger than 100 MiB (104857600 bytes). Confirmation compares R2 HEAD size with the original ticket declaration and checks matching type metadata; it does not inspect the full body or prove valid media. Only a pending, owned, unexpired record becomes active. Existing retention, quota, and separate reference-media checks remain.\n- A recognized task-content GET can request `delivery=direct`, plus `download=1` for a final R2 attachment response. Existing authorization and an eligible storage hit precede a signed GET valid for 5 minutes via 307. Default canonical model references keep bytes; HEAD, local storage, and unsupported direct delivery keep existing behavior. Initial upstream collection and reference processing still use the server.\n- Current public bucket URLs remain readable by their holders. Signed GET does not make public objects private or guarantee immediate revocation. No measured speed improvement is claimed.",
-        "zh": "R2 浏览器直传直下已于 2026 年 10 月 12 日上线。生产浏览器验收已覆盖图片和视频上传、图片和视频附件保存，以及视频播放与拖动。\n\n- 浏览器上传复用申请凭证 → 携带返回的必需签名 `upload_headers`，以 `credentials: \"omit\"` PUT 原始 File → 确认。不要向 R2 发送本站 Bearer 凭证。只有明确的 501 存储不支持响应才回退表单上传；签名的 `If-None-Match: *` 防止覆盖已存在对象。上传凭证默认有效 15 分钟，最长不超过 1 小时。\n- 文件须大于零且不超过 100 MiB（104857600 字节）。确认用 R2 HEAD 比较实际大小与最初凭证声明，检查类型元数据一致，不完整读取正文，也不证明真实媒体合法。只有属于当前用户、待确认且未过期的记录转为可用；既有保留期限、配额及独立参考媒体检查仍保留。\n- 受支持的任务产物 GET 可请求 `delivery=direct`，下载再加 `download=1`，让最终 R2 响应按附件返回。既有授权和符合条件的存储命中在先，再经 307 转向有效期为 5 分钟的签名 GET。提供给模型的默认规范参考地址仍返回字节；HEAD、本地存储和不支持直下时保留既有行为。首次上游回存和参考处理仍经服务器。\n- 当前公开桶地址仍可由持有链接的人读取。签名 GET 不会让公开对象变私密，也不保证立即撤销；本条不声称已经测得速度提升。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-10-12-motion-framing-contract",
-      "published_at": "2026-10-12",
-      "type": "capability",
-      "modality": [
-        "video"
-      ],
-      "title": {
-        "en": "Reference video and output framing contracts separated",
-        "zh": "参考视频与成片画幅契约分离"
-      },
-      "summary": {
-        "en": "A reference clip no longer has to match a fixed ratio. Motion transfer offers an independent Frame setting; object swap preserves the clip's own framing when the bound line can produce it and says so honestly when it cannot.",
-        "zh": "参考视频不再必须匹配固定比例。动作迁移提供独立的成片画幅设置；对象替换在当前线路可产出时保留参考画幅，不能保留时给出准确提示。"
-      },
-      "models": [
-        "seedance-2-5"
-      ],
-      "tags": [
-        "video"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "Reference-video requirements",
-            "zh": "参考视频要求"
-          },
-          "href": {
-            "en": "/en/faqs/features",
-            "zh": "/zh/faqs/features"
-          }
-        }
-      ],
-      "body": {
-        "en": "Input media and output framing were previously coupled: the reference clip had to match one of 16:9, 9:16, or 3:4, and the same value was sent as the output ratio. That produced a misleading \"unsupported aspect ratio\" error for clips such as 5:4, and let the form offer 3:4 on 720p even though the bound 720p line only evidences 16:9 and 9:16.\n\nThe contracts are now separate. The clip's own ratio is input metadata, not an eligibility gate: a non-standard clip can still drive motion transfer, which gains an independent Frame setting bounded to what the bound line can produce. Object swap must preserve the reference framing, so it submits only when the clip's own ratio is standard and producible on the chosen tier — 480p allows 16:9, 9:16, 3:4; 720p allows 16:9, 9:16 — and otherwise stops before generation with an accurate reason. The workbench never crops, stretches, or letterboxes the clip silently.\n\nThe workbench now also exposes GET /pg/influencer/motion/options (session-only), so the form offers only the output framings the bound lines evidence, without revealing channel or vendor details. Server-side media inspection, duration bounds, audio extraction and native billing are unchanged.",
-        "zh": "此前输入素材与输出画幅是绑定的：参考视频必须匹配 16:9、9:16 或 3:4 之一，且同一值直接作为成片比例提交。这让 5:4 等素材收到误导性的“比例不支持”提示，也让表单在 720p 档位提供了其实际线路只证实 16:9、9:16 的 3:4。\n\n现在两项契约已分离：参考视频自身比例只是输入元数据，不再是准入门槛——非标准比例的素材仍可用于动作迁移，且该模式新增独立的成片画幅设置，仅提供当前线路已证实的选项。对象替换必须保留参考画幅，因此仅当参考视频自身比例是当前档位可产出的标准值时才可提交——480p 支持 16:9、9:16、3:4，720p 支持 16:9、9:16——否则在生成前以准确原因拒绝。工作台不会对特殊画幅静默裁切、拉伸或补边。\n\n工作台同时新增 GET /pg/influencer/motion/options（仅限登录会话），让表单只展示当前线路已证实的成片画幅，且不暴露渠道或供应商细节。服务端真实媒体检查、时长边界、音频提取和原生计费保持不变。"
       },
       "schema_version": 1
     }

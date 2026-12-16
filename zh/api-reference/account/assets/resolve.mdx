@@ -1,0 +1,74 @@
+---
+title: "解析素材媒体引用"
+sidebarTitle: "解析素材媒体引用"
+description: "按创作用途解析保存的素材修订和变体。"
+openapi: "openapi/ops/assets/zh/catalog.json POST /api/assets/v1/resolve"
+---
+
+访问公共素材接口无需账号凭据。
+
+解析 App 的素材时，在请求体中传入 `surface: "app"`。该视图仅解析 `cn` 素材。每条结果返回固定素材的 `market` 和请求的 `usage`。
+
+每条引用提交 `asset_id`、`revision` 和 `usage`，并用 `variant` 指定选中的变体键。省略时使用该修订的默认变体。成功结果与请求顺序一致。将返回的 `url` 用于指定用途，相对路径按 API 源站解析。
+
+解析结果的 `asset_id` 是规范 ID。提交别名且解析为不同 ID 时，`requested_asset_id` 会保留原别名。提交值与规范 ID 一致时省略此字段。
+
+普通下架后，目录历史中保留的原修订仍可解析。授权撤销后，回滚目录也无法恢复解析。素材在当前消费端或指定用途中失去使用权限时，引用也会失效。批量请求中任一条目不可解析时，整个请求失败。纯文本风格用于 `save` 时可能返回空 `url`。
+
+每批提交 1–60 条引用，JSON 请求体不超过 64 KiB（65,536 字节）。使用素材声明的用途。`browse` 只用于筛选列表，不提供媒体解析。
+
+[查询公共素材详情](/zh/api-reference/account/assets/get-item)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url 'https://omnimux.ai/api/assets/v1/resolve?market=cn' \
+  --header 'Content-Type: application/json' \
+  --data '{"surface":"app","items":[{"asset_id":"<asset-alias>","revision":"<asset-revision>","variant":"back","usage":"costume"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "items": [
+      {
+        "asset_id": "costume-new-chinese",
+        "revision": "<asset-revision>",
+        "variant": "back",
+        "market": "cn",
+        "usage": "costume",
+        "url": "/api/reference-templates/costume-new-chinese/asset/back",
+        "title": "New-Chinese silk jacket",
+        "requested_asset_id": "<asset-alias>"
+      }
+    ]
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "message": "expected 1 to 60 asset references"
+}
+```
+
+```json 404
+{
+  "success": false,
+  "message": "asset reference is unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>

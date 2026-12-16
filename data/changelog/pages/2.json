@@ -2,9 +2,134 @@
   "schema_version": 1,
   "page": 2,
   "page_size": 50,
-  "total": 100,
-  "total_pages": 2,
+  "total": 103,
+  "total_pages": 3,
   "items": [
+    {
+      "id": "2026-10-12-reference-video-timing-compatibility",
+      "published_at": "2026-10-12",
+      "type": "capability",
+      "modality": [
+        "video"
+      ],
+      "title": {
+        "en": "Reference-video timing compatibility",
+        "zh": "参考视频时间记录兼容性"
+      },
+      "summary": {
+        "en": "Reference-video preparation now supports narrowly bounded AAC timing rounding and calculates the playable audio tail once, with full decoding, safety isolation and existing limits retained.",
+        "zh": "参考视频准备已支持 AAC 时间记录的有限舍入兼容，并按音频末尾的可播放范围只计算一次；完整解码、安全隔离和既有限制保持不变。"
+      },
+      "models": [],
+      "tags": [
+        "video"
+      ],
+      "links": [
+        {
+          "label": {
+            "en": "Reference-video requirements",
+            "zh": "参考视频要求"
+          },
+          "href": {
+            "en": "/en/faqs/features",
+            "zh": "/zh/faqs/features"
+          }
+        }
+      ],
+      "body": {
+        "en": "This compatibility adjustment for reference-video preparation is live in the character workbench. The original reference that triggered a timing rejection now passes preparation and is accepted into the generation queue; this does not assert that generation has completed.\n\nAAC container timing may differ from decoded audio by at most one sample per block, provided the timeline remains continuous and cumulative drift never exceeds one sample. Larger discrepancies, gaps and overlaps remain invalid. The container's tail length and encoder padding bound the same audio block: use their intersection once, not two successive reductions. Real content is not trimmed to make a reference eligible.\n\nFull decoding of the actual video and audio in a safety-isolated environment remains required. The complete reference stays within 4 to 30 seconds, inclusive, and the intake ceiling remains 100 MiB (104857600 bytes). This does not establish universal supplier compatibility. Public API paths and request/response shapes, model routing and pricing are unchanged.",
+        "zh": "角色工作台参考视频准备的兼容性调整已上线。此前因时间记录被拒绝的原始参考素材现已通过准备检查并进入生成队列；这不代表成片生成已经完成。\n\nAAC 容器时间记录与解码音频每段最多允许一个采样点的差异，前提是时间线连续，累计漂移始终不超过一个采样点。更大的偏差、空隙或重叠仍会拒绝。末尾长度与编码补齐部分约束同一段音频，按两者交集只计算一次，不连续扣除两次，也不裁去真实内容来让素材符合要求。\n\n实际视频及音轨仍须在安全隔离环境中完整解码；完整参考素材仍限定为 4 至 30 秒，包含两个端点，接收上限仍为 100 MiB（104857600 字节）。本次不承诺所有供应商均兼容。公开接口路径、请求与响应格式、模型路由及价格均不变。"
+      },
+      "schema_version": 1
+    },
+    {
+      "id": "2026-10-12-r2-direct-transfer",
+      "published_at": "2026-10-12",
+      "type": "platform",
+      "modality": [
+        "platform"
+      ],
+      "title": {
+        "en": "R2 browser direct uploads and downloads are live",
+        "zh": "R2 浏览器直传直下已上线"
+      },
+      "summary": {
+        "en": "Browser uploads and stored task previews/downloads now transfer directly with R2. Existing authorization, confirmation, retention, and media-preparation checks remain.",
+        "zh": "浏览器上传及已存任务预览、下载现可直接与 R2 传输，既有授权、确认、保留期限和媒体准备检查仍保留。"
+      },
+      "models": [],
+      "tags": [
+        "storage",
+        "r2",
+        "direct-transfer"
+      ],
+      "links": [
+        {
+          "label": {
+            "en": "Upload rules",
+            "zh": "上传规则"
+          },
+          "href": {
+            "en": "/en/api-reference/file-series/upload-stream",
+            "zh": "/zh/api-reference/file-series/upload-stream"
+          }
+        },
+        {
+          "label": {
+            "en": "Download and access boundaries",
+            "zh": "下载与访问边界"
+          },
+          "href": {
+            "en": "/en/api-reference/file-series/download",
+            "zh": "/zh/api-reference/file-series/download"
+          }
+        }
+      ],
+      "body": {
+        "en": "R2 browser direct transfers went live on October 12, 2026. Production browser acceptance covered image/video uploads, saved image/video attachments, and video playback and seeking.\n\n- Browser uploads reuse presign → PUT the original File with the returned required signed `upload_headers` and `credentials: \"omit\"` → confirm. Do not send OmniMux Bearer credentials to R2. Only the documented 501 unsupported-storage response permits multipart fallback. Signed `If-None-Match: *` prevents overwriting an existing object. Upload tickets default to 15 minutes and cannot exceed 1 hour.\n- Uploads must be non-empty and no larger than 100 MiB (104857600 bytes). Confirmation compares R2 HEAD size with the original ticket declaration and checks matching type metadata; it does not inspect the full body or prove valid media. Only a pending, owned, unexpired record becomes active. Existing retention, quota, and separate reference-media checks remain.\n- A recognized task-content GET can request `delivery=direct`, plus `download=1` for a final R2 attachment response. Existing authorization and an eligible storage hit precede a signed GET valid for 5 minutes via 307. Default canonical model references keep bytes; HEAD, local storage, and unsupported direct delivery keep existing behavior. Initial upstream collection and reference processing still use the server.\n- Current public bucket URLs remain readable by their holders. Signed GET does not make public objects private or guarantee immediate revocation. No measured speed improvement is claimed.",
+        "zh": "R2 浏览器直传直下已于 2026 年 10 月 12 日上线。生产浏览器验收已覆盖图片和视频上传、图片和视频附件保存，以及视频播放与拖动。\n\n- 浏览器上传复用申请凭证 → 携带返回的必需签名 `upload_headers`，以 `credentials: \"omit\"` PUT 原始 File → 确认。不要向 R2 发送本站 Bearer 凭证。只有明确的 501 存储不支持响应才回退表单上传；签名的 `If-None-Match: *` 防止覆盖已存在对象。上传凭证默认有效 15 分钟，最长不超过 1 小时。\n- 文件须大于零且不超过 100 MiB（104857600 字节）。确认用 R2 HEAD 比较实际大小与最初凭证声明，检查类型元数据一致，不完整读取正文，也不证明真实媒体合法。只有属于当前用户、待确认且未过期的记录转为可用；既有保留期限、配额及独立参考媒体检查仍保留。\n- 受支持的任务产物 GET 可请求 `delivery=direct`，下载再加 `download=1`，让最终 R2 响应按附件返回。既有授权和符合条件的存储命中在先，再经 307 转向有效期为 5 分钟的签名 GET。提供给模型的默认规范参考地址仍返回字节；HEAD、本地存储和不支持直下时保留既有行为。首次上游回存和参考处理仍经服务器。\n- 当前公开桶地址仍可由持有链接的人读取。签名 GET 不会让公开对象变私密，也不保证立即撤销；本条不声称已经测得速度提升。"
+      },
+      "schema_version": 1
+    },
+    {
+      "id": "2026-10-12-motion-framing-contract",
+      "published_at": "2026-10-12",
+      "type": "capability",
+      "modality": [
+        "video"
+      ],
+      "title": {
+        "en": "Reference video and output framing contracts separated",
+        "zh": "参考视频与成片画幅契约分离"
+      },
+      "summary": {
+        "en": "A reference clip no longer has to match a fixed ratio. Motion transfer offers an independent Frame setting; object swap preserves the clip's own framing when the bound line can produce it and says so honestly when it cannot.",
+        "zh": "参考视频不再必须匹配固定比例。动作迁移提供独立的成片画幅设置；对象替换在当前线路可产出时保留参考画幅，不能保留时给出准确提示。"
+      },
+      "models": [
+        "seedance-2-5"
+      ],
+      "tags": [
+        "video"
+      ],
+      "links": [
+        {
+          "label": {
+            "en": "Reference-video requirements",
+            "zh": "参考视频要求"
+          },
+          "href": {
+            "en": "/en/faqs/features",
+            "zh": "/zh/faqs/features"
+          }
+        }
+      ],
+      "body": {
+        "en": "Input media and output framing were previously coupled: the reference clip had to match one of 16:9, 9:16, or 3:4, and the same value was sent as the output ratio. That produced a misleading \"unsupported aspect ratio\" error for clips such as 5:4, and let the form offer 3:4 on 720p even though the bound 720p line only evidences 16:9 and 9:16.\n\nThe contracts are now separate. The clip's own ratio is input metadata, not an eligibility gate: a non-standard clip can still drive motion transfer, which gains an independent Frame setting bounded to what the bound line can produce. Object swap must preserve the reference framing, so it submits only when the clip's own ratio is standard and producible on the chosen tier — 480p allows 16:9, 9:16, 3:4; 720p allows 16:9, 9:16 — and otherwise stops before generation with an accurate reason. The workbench never crops, stretches, or letterboxes the clip silently.\n\nThe workbench now also exposes GET /pg/influencer/motion/options (session-only), so the form offers only the output framings the bound lines evidence, without revealing channel or vendor details. Server-side media inspection, duration bounds, audio extraction and native billing are unchanged.",
+        "zh": "此前输入素材与输出画幅是绑定的：参考视频必须匹配 16:9、9:16 或 3:4 之一，且同一值直接作为成片比例提交。这让 5:4 等素材收到误导性的“比例不支持”提示，也让表单在 720p 档位提供了其实际线路只证实 16:9、9:16 的 3:4。\n\n现在两项契约已分离：参考视频自身比例只是输入元数据，不再是准入门槛——非标准比例的素材仍可用于动作迁移，且该模式新增独立的成片画幅设置，仅提供当前线路已证实的选项。对象替换必须保留参考画幅，因此仅当参考视频自身比例是当前档位可产出的标准值时才可提交——480p 支持 16:9、9:16、3:4，720p 支持 16:9、9:16——否则在生成前以准确原因拒绝。工作台不会对特殊画幅静默裁切、拉伸或补边。\n\n工作台同时新增 GET /pg/influencer/motion/options（仅限登录会话），让表单只展示当前线路已证实的成片画幅，且不暴露渠道或供应商细节。服务端真实媒体检查、时长边界、音频提取和原生计费保持不变。"
+      },
+      "schema_version": 1
+    },
     {
       "id": "2026-10-10-reference-media-checks",
       "published_at": "2026-10-10",
@@ -2195,136 +2320,6 @@
       "body": {
         "en": "## Claude Opus 4.7 and DeepSeek V4\n\nNew language models are available on OmniMux Chat Completions.\n\n### New models\n\n| Model ID | Brand |\n| --- | --- |\n| `claude-opus-4-7` | Claude |\n| `deepseek-v4-flash` | DeepSeek |\n| `deepseek-v4-pro` | DeepSeek |\n\n### API\n\n- **Endpoint:** `https://api.omnimux.ai/v1` (Chat Completions)",
         "zh": "## Claude Opus 4.7 与 DeepSeek V4\n\n新的语言模型已通过 Chat Completions 在 OmniMux 可调用。\n\n### 新模型\n\n| 模型 ID | 品牌 |\n| --- | --- |\n| `claude-opus-4-7` | Claude |\n| `deepseek-v4-flash` | DeepSeek |\n| `deepseek-v4-pro` | DeepSeek |\n\n### 调用\n\n- **端点：** `https://api.omnimux.ai/v1`（Chat Completions）"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-04-28-gpt-image-2",
-      "published_at": "2026-04-28",
-      "type": "model_launch",
-      "modality": [
-        "image"
-      ],
-      "title": {
-        "en": "GPT Image 2",
-        "zh": "GPT Image 2"
-      },
-      "summary": {
-        "en": "GPT Image 2 and HD tier on OmniMux.",
-        "zh": "GPT Image 2 及 HD 档已在 OmniMux 可调用。"
-      },
-      "models": [
-        "gpt-image-2",
-        "gpt-image-2-hd"
-      ],
-      "tags": [
-        "image"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "GPT Image 2",
-            "zh": "GPT Image 2"
-          },
-          "href": {
-            "en": "/en/api-reference/image-series/models/gpt-image-2",
-            "zh": "/zh/api-reference/image-series/models/gpt-image-2"
-          }
-        },
-        {
-          "label": {
-            "en": "GPT Image 2 HD",
-            "zh": "GPT Image 2 HD"
-          },
-          "href": {
-            "en": "/en/api-reference/image-series/models/gpt-image-2-hd",
-            "zh": "/zh/api-reference/image-series/models/gpt-image-2-hd"
-          }
-        }
-      ],
-      "body": {
-        "en": "## GPT Image 2\n\n**GPT Image 2** is now available on OmniMux.\n\n### New models\n\n- **Model IDs:** `gpt-image2`, `gpt-image2-hd`\n- **Modality:** image generation\n\nSee model docs for size / quality parameters.",
-        "zh": "## GPT Image 2\n\n**GPT Image 2** 现已在 OmniMux 可调用。\n\n### 新模型\n\n- **模型 ID：** `gpt-image2`、`gpt-image2-hd`\n- **模态：** 图像生成\n\n尺寸 / 画质等参数见模型文档。"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-03-08-minimax-m2-5",
-      "published_at": "2026-03-08",
-      "type": "model_launch",
-      "modality": [
-        "text"
-      ],
-      "title": {
-        "en": "MiniMax M2.5",
-        "zh": "MiniMax M2.5"
-      },
-      "summary": {
-        "en": "MiniMax M2.5 language model on OmniMux.",
-        "zh": "MiniMax M2.5 语言模型已在 OmniMux 可调用。"
-      },
-      "models": [
-        "minimax-m2.5",
-        "minimax-m2.7"
-      ],
-      "tags": [
-        "text"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "MiniMax complete",
-            "zh": "MiniMax 完整参数"
-          },
-          "href": {
-            "en": "/en/api-reference/text-series/minimax/complete",
-            "zh": "/zh/api-reference/text-series/minimax/complete"
-          }
-        }
-      ],
-      "body": {
-        "en": "## MiniMax M2.5\n\n**MiniMax M2.5** (and related MiniMax text IDs) are available on OmniMux.\n\n### New models\n\n- **Model IDs:** `minimax-m2.5`, `minimax-m2.7`\n- **API:** Chat Completions",
-        "zh": "## MiniMax M2.5\n\n**MiniMax M2.5**（及同族文本 ID）已在 OmniMux 可调用。\n\n### 新模型\n\n- **模型 ID：** `minimax-m2.5`、`minimax-m2.7`\n- **API：** Chat Completions"
-      },
-      "schema_version": 1
-    },
-    {
-      "id": "2026-03-06-gpt-5-4",
-      "published_at": "2026-03-06",
-      "type": "model_launch",
-      "modality": [
-        "text"
-      ],
-      "title": {
-        "en": "GPT-5.4 series",
-        "zh": "GPT-5.4 系列"
-      },
-      "summary": {
-        "en": "GPT-5.4 and GPT-5.4 Mini on OmniMux.",
-        "zh": "GPT-5.4 与 GPT-5.4 Mini 已在 OmniMux 可调用。"
-      },
-      "models": [
-        "gpt-5.4",
-        "gpt-5.4-mini"
-      ],
-      "tags": [
-        "text"
-      ],
-      "links": [
-        {
-          "label": {
-            "en": "GPT complete",
-            "zh": "GPT 完整参数"
-          },
-          "href": {
-            "en": "/en/api-reference/text-series/gpt/complete",
-            "zh": "/zh/api-reference/text-series/gpt/complete"
-          }
-        }
-      ],
-      "body": {
-        "en": "## GPT-5.4\n\n**GPT-5.4** series models are available on OmniMux Chat Completions.\n\n### New models\n\n- **Model IDs:** `gpt-5.4`, `gpt-5.4-mini`\n- **API:** `https://api.omnimux.ai/v1`\n\nLater GPT-5.x IDs (for example `gpt-5.5`, `gpt-5.6-terra`) may also appear on live pricing — always pin the ID from the console.",
-        "zh": "## GPT-5.4\n\n**GPT-5.4** 系列模型已通过 Chat Completions 在 OmniMux 可调用。\n\n### 新模型\n\n- **模型 ID：** `gpt-5.4`、`gpt-5.4-mini`\n- **API：** `https://api.omnimux.ai/v1`\n\n后续 GPT-5.x ID（如 `gpt-5.5`、`gpt-5.6-terra`）也可能出现在线上定价——请始终以控制台 ID 为准。"
       },
       "schema_version": 1
     }

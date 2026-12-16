@@ -1,0 +1,63 @@
+---
+title: "查询素材精选集合"
+sidebarTitle: "查询素材精选集合"
+description: "获取指定消费端的素材精选。"
+openapi: "openapi/ops/assets/zh/catalog.json GET /api/assets/v1/collections"
+---
+
+访问公共素材接口无需账号凭据。
+
+App 精选只包含 `cn` 素材，没有可见条目的集合会被省略。
+
+按返回顺序展示集合条目。条目可指定集合内的展示名称、首选变体及用途。使用前查询素材详情，取得修订号和媒体信息。App 可使用单独的精选条目和排序。
+
+[查询公共素材详情](/zh/api-reference/account/assets/get-item)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/collections?surface=app&market=cn'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 示例
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "collections": [
+      {
+        "id": "app-costume",
+        "title": "App 服饰精选",
+        "surfaces": [
+          "app"
+        ],
+        "items": [
+          {
+            "asset_id": "costume-new-chinese",
+            "variant": "back",
+            "usage": "costume"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json 409
+{
+  "success": false,
+  "message": "asset catalog has changed"
+}
+```
+
+</ResponseExample>
+
+</Panel>

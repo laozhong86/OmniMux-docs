@@ -1,0 +1,107 @@
+---
+title: "Create Styling Image"
+sidebarTitle: "Create Styling Image"
+description: "Create an image styling task with subject photos and optional pinned catalog references."
+openapi: "openapi/ops/influencer/en/creation.json POST /api/influencer/v1/styling"
+---
+
+Use a personal access token with the `influencer_creation:write` permission. See [device login](/en/api-reference/account/device-login) for scoped credentials.
+
+Check `creation_enabled`, `availability.styling`, and the model limits in [Get Creation Options](/en/api-reference/account/influencer/options) before submitting. Provide 1–3 subject image URLs. Uploads and reusable task artifacts must belong to the current account. Include a prompt, a styling selection, or a reference image.
+
+App clients set `surface` to `app` and select `cn` assets from the App catalog. Omitting `surface` selects `cli`. For a pinned catalog item, copy its usage into `references[].slot` and its asset ID into `references[].template_id`. Include the selected `revision` and optional `variant`. Each slot accepts one reference. The server resolves the media again at submission and before dispatch.
+
+A pinned reference can omit `url`. If supplied, it must match the URL returned by [Resolve Asset Media](/en/api-reference/account/assets/resolve) exactly. For a selected preset, send its styling options and references explicitly. `preset_id` records the preset identifier.
+
+The website may pin catalog portraits in its session-only flow. In this API, put URLs for your subject portraits in `subject_images`. Sending `subject_pins` returns HTTP 400.
+
+<Note>
+HTTP 200 returns a queued task or the matching recovered task. Poll [Get Creation Task](/en/api-reference/account/influencer/get-task) for the result. When acceptance is uncertain, use the same request ID and the same inputs, or [recover the request](/en/api-reference/account/influencer/get-request). HTTP 403 can indicate either missing permission or insufficient quota. Read the error code.
+</Note>
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url 'https://omnimux.ai/api/influencer/v1/styling' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"request_id":"creator-styling-example-0001","surface":"app","subject_images":["<uploaded-subject-url>"],"references":[{"slot":"costume","template_id":"costume-new-chinese","revision":"<asset-revision>","variant":"back"}]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 Illustrative example
+{
+  "success": true,
+  "data": {
+    "request_id": "creator-styling-example-0001",
+    "task_id": "task_example_styling",
+    "kind": "styling",
+    "status": "waiting",
+    "raw_status": "WAITING",
+    "artifact_status": "pending",
+    "input": {
+      "subject_images": [
+        "<uploaded-subject-url>"
+      ],
+      "references": [
+        {
+          "slot": "costume",
+          "template_id": "costume-new-chinese",
+          "revision": "<asset-revision>",
+          "variant": "back",
+          "url": "/api/reference-templates/costume-new-chinese/asset/back"
+        }
+      ],
+      "framing": "half_body",
+      "aspect_ratio": "3:4"
+    },
+    "recovery_expires_at": 0,
+    "created_at": 1792000000,
+    "finished_at": 0,
+    "artifacts": [],
+    "replayed": false
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "code": "invalid_reference_image",
+  "message": "asset revision unavailable for costume"
+}
+```
+
+```json 403
+{
+  "success": false,
+  "code": "insufficient_user_quota",
+  "message": "Insufficient user quota"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "code": "creation_request_conflict",
+  "message": "request_id already belongs to different creation inputs"
+}
+```
+
+```json 503
+{
+  "success": false,
+  "code": "reference_route_unavailable",
+  "message": "styling image route is unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>

@@ -1,0 +1,101 @@
+---
+title: "List Legacy Styling Presets"
+sidebarTitle: "List Legacy Styling Presets"
+description: "Read the current Web styling presets and motion styles in the legacy response format."
+openapi: "openapi/ops/assets/en/catalog.json GET /api/influencer/styles"
+---
+
+This public endpoint preserves the earlier presentation for clients using the Web styling lookbook. Styling presets come from the [current Web asset catalog](/en/api-reference/account/assets/catalog). Delisted presets disappear. If any reference is revoked, the entire preset is removed.
+
+Use `kind=styling` for `data.styling_presets`, `kind=motion` for `data.motion_styles`, or omit `kind` for both. Styling `references` is an object keyed by slot. Its values include the resolved `url` and, when supplied, `template_id`, `revision`, and `variant`. `data.version` is the legacy schema version.
+
+The matching built-in combinations retain their bundled covers under `/images/influencer/styling/preset-*.webp`. Other covers use the thumbnail of the first referenced asset. Resolve relative `cover_url` and reference `url` values against the API origin.
+
+Cache successful responses for up to 60 seconds. Send the same URL and its previous `ETag` in `If-None-Match`. A `304` has no response body. The validator for responses containing styling presets changes with the Web catalog. Store the ETag separately for each request URL.
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/influencer/styles?kind=styling'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 Illustrative example
+{
+  "success": true,
+  "data": {
+    "version": 1,
+    "styling_presets": [
+      {
+        "id": "styling-new-chinese-chic",
+        "title": "New Chinese courtyard",
+        "cover_url": "/images/influencer/styling/preset-new-chinese-chic.webp",
+        "framing": "half_body",
+        "aspect_ratio": "3:4",
+        "selection": {
+          "makeup": [
+            "soft_glam"
+          ],
+          "hair": [
+            "low_bun"
+          ],
+          "accessory": [
+            "hair_clip"
+          ],
+          "scene": [
+            "garden_courtyard"
+          ],
+          "style": [
+            "magazine_editorial"
+          ]
+        },
+        "references": {
+          "costume": {
+            "slot": "costume",
+            "template_id": "costume-new-chinese",
+            "revision": "<asset-revision>",
+            "variant": "front",
+            "url": "/api/reference-templates/costume-new-chinese/asset/front"
+          },
+          "pose": {
+            "slot": "pose",
+            "template_id": "pose-stand-front",
+            "revision": "<asset-revision>",
+            "variant": "mannequin",
+            "url": "/api/reference-templates/pose-stand-front/asset/mannequin"
+          }
+        }
+      }
+    ]
+  },
+  "etag": "\"illustrative-styles-etag\""
+}
+```
+
+```json 400
+{
+  "error": {
+    "message": "kind must be all, styling, or motion",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_request"
+  }
+}
+```
+
+```json 503
+{
+  "success": false,
+  "message": "asset catalog is unavailable"
+}
+```
+
+</ResponseExample>
+
+</Panel>

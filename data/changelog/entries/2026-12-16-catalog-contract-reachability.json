@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-16-catalog-contract-reachability",
+  "published_at": "2026-12-16",
+  "rank": 1,
+  "type": "capability",
+  "modality": [
+    "platform"
+  ],
+  "models": [],
+  "links": [
+    {
+      "label": {
+        "zh": "查询定价与能力契约",
+        "en": "Get Pricing and Contracts"
+      },
+      "href": {
+        "zh": "/zh/api-reference/account/pricing",
+        "en": "/en/api-reference/account/pricing"
+      }
+    }
+  ],
+  "title": {
+    "zh": "目录与分组可见性收敛及模型契约可达性字段（/api/model_contract/:model）",
+    "en": "Catalog and Group Visibility Convergence with Model Contract Reachability Fields"
+  },
+  "summary": {
+    "zh": "统一 /api/pricing、/v1/models、/api/user/models 与 /api/user/groups 的禁用过滤与活跃能力可见性，并在 GET /api/model_contract/:model 返回调用方视角下的 served、reachable_groups 与 auto_reachable。",
+    "en": "Aligned model and group visibility across /api/pricing, /v1/models, /api/user/models, and /api/user/groups, and added caller-scoped served, reachable_groups, and auto_reachable fields to GET /api/model_contract/:model."
+  },
+  "body": {
+    "zh": "统一网关目录枚举、分组选择与单模型契约接口的可见性与可达性判定：\n\n- **契约可达性投影**：`GET /api/model_contract/:model` 在主库可用时返回调用方视角字段 `data.served`、`data.reachable_groups`（升序可读分组并排除字面 `auto`）与 `data.auto_reachable`（含 `auto` 组非空时的 `all` 通配覆盖），响应携带 `Cache-Control: private, no-store`。\n- **模型枚举收敛**：`GET /api/user/models` 与 `GET /v1/models` 现与 `GET /api/pricing` 一致，统一过滤精确或通配禁用的模型（`status != 1`）与未通过契约出版门禁的模型；`/api/user/models` 未传 `group` 参数时不再展开 `auto`。\n- **分组与路由写入防呆**：`GET /api/user/groups` 与 `GET /api/user/self/groups` 仅展示含活跃能力的可用分组，并在可用自动分组均为空时隐藏 `auto`。\n\n详见[查询定价](/zh/api-reference/account/pricing)。",
+    "en": "Aligned model discovery, group selection, and single-model contract visibility across the gateway endpoints:\n\n- **Caller-scoped contract reachability**: When backed by the gateway database (`Cache-Control: private, no-store`), `GET /api/model_contract/:model` now includes `data.served`, `data.reachable_groups` (sorted caller-visible groups excluding literal `auto`), and `data.auto_reachable` (covering `all` when active `auto` groups are present).\n- **Unified catalog filtering**: `GET /api/user/models` and `GET /v1/models` now apply the same disabled metadata filtering (`status != 1`, exact and wildcard rules) and public contract publication gate as `GET /api/pricing`; calling `GET /api/user/models` without a `group` query parameter omits `auto` expansion.\n- **Active group visibility**: `GET /api/user/groups` and `GET /api/user/self/groups` omit groups with zero enabled abilities and omit `auto` when no eligible `auto` group has active abilities.\n\nSee [Get Pricing](/en/api-reference/account/pricing) for field definitions."
+  },
+  "tags": [
+    "platform",
+    "pricing",
+    "catalog",
+    "api"
+  ]
+}

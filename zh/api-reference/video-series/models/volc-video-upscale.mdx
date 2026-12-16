@@ -2,11 +2,11 @@
 title: "火山引擎视频高清修复模型"
 sidebarTitle: "VolcEngine 视频超分"
 description: "volc-video-upscale-gen、volc-video-upscale-standard 与 volc-video-upscale-fast 的通用视频修复合约"
-api: "POST https://api.omnimux.ai/v1/video/generations"
+api: "POST https://api.omnimux.ai/v1/videos"
 ---
 
-- 创建：`POST /v1/video/generations`，`model` 传入 `volc-video-upscale-gen`、`volc-video-upscale-standard` 或 `volc-video-upscale-fast`
-- 异步任务：用返回的 `task_id` 查询 [查询视频任务](/zh/api-reference/tasks/video-task)
+- 主协议接口：`POST /v1/videos`，`model` 传入 `volc-video-upscale-gen`、`volc-video-upscale-standard` 或 `volc-video-upscale-fast`；同步支持兼容提交接口 `POST /v1/video/generations`
+- 异步查询与结果下载：主协议使用返回的 `id` 轮询 `GET /v1/videos/{task_id}` 并通过 `GET /v1/videos/{task_id}/content` 下载 MP4 成片；通过 `POST /v1/video/generations` 提交时可用返回的 `task_id` 查询 [查询视频任务](/zh/api-reference/tasks/video-task)
 - 视频超分仅接收单个输入视频链接（`video_url`），支持输出分辨率、短边上限、帧率与码率参数
 - 模型实时开通状态与按秒阶梯定价以站点部署配置为准；通过 `sk-` 调用请先查询 `GET /api/pricing`，个人账号创作接口（`influencer_creation:read` 凭据）请查询 `GET /api/influencer/v1/options`，网页工作台会话则通过 `/pg/influencer/upscale/options` 获取
 
@@ -16,20 +16,24 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 | --- | --- |
 | 系列 | 视频系列 |
 | 品牌 | VolcEngine |
+| 网关主协议 | `openai_video` |
 | 模型 | `volc-video-upscale-gen`、`volc-video-upscale-standard`、`volc-video-upscale-fast` |
 
 ## 支持模式
 
 | 能力模式 | 说明 |
 | --- | --- |
-| `video_upscale` | 单视频画质修复与超分辨率增强（`video_url` 必填）。注意：调用 `POST /v1/video/generations` 时**切勿**在 JSON 请求体传入 `operation` 字段，未声明字段将返回 HTTP 400。 |
+| `video_upscale` | 单视频画质修复与超分辨率增强（`video_url` 必填）。调用时**切勿**在 JSON 请求体传入 `operation` 字段，未声明字段将返回 HTTP 400。 |
 
 ## 接口
 
-| 方法 | 路径 |
-| --- | --- |
-| `POST` | `/v1/video/generations` |
-| `GET` | `/v1/video/generations/{task_id}` |
+| 用途 | 方法 | 路径 | 说明 |
+| --- | --- | --- | --- |
+| 创建任务（主协议） | `POST` | `/v1/videos` | 对应契约 `gateway_protocol: "openai_video"`，返回 `id` |
+| 查询状态（主协议） | `GET` | `/v1/videos/{task_id}` | 轮询任务进度与 `completed` 终态 |
+| 下载成片（主协议） | `GET` | `/v1/videos/{task_id}/content` | 任务完成后直接获取修复后的 MP4 视频流 |
+| 创建任务（兼容） | `POST` | `/v1/video/generations` | 返回 `task_id` |
+| 查询状态（兼容） | `GET` | `/v1/video/generations/{task_id}` | 详见 [查询视频任务](/zh/api-reference/tasks/video-task) |
 
 Base URL：`https://api.omnimux.ai`
 
@@ -69,14 +73,18 @@ Base URL：`https://api.omnimux.ai`
 
 ## 响应
 
-### 200（创建）
+### 200（创建 `POST /v1/videos`）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `task_id` | string | 任务 ID，用于轮询结果 |
-| `status` | string | 初始状态（如 `pending` / `queued` / `processing`） |
+| `id` | string | 任务 ID（用于查询状态与下载结果） |
+| `object` | string | 固定为 `"video"` |
+| `model` | string | 模型名称 |
+| `status` | string | 初始状态（如 `queued` / `in_progress`） |
+| `progress` | number | 任务进度（`0`–`100`） |
+| `created_at` | integer | 创建时间 Unix 时间戳 |
 
-轮询字段见 [查询视频任务](/zh/api-reference/tasks/video-task)，错误详情见 [错误码](/zh/faqs/connection-usage)。
+通过 `GET /v1/videos/{task_id}` 轮询至 `status: "completed"` 后，调用 `GET /v1/videos/{task_id}/content` 获取结果 MP4 视频流。兼容端点 `POST /v1/video/generations` 返回 `{ "task_id", "status" }`，轮询字段见 [查询视频任务](/zh/api-reference/tasks/video-task)，错误详情见 [错误码](/zh/faqs/connection-usage)。
 
 <Panel>
 
@@ -84,7 +92,7 @@ Base URL：`https://api.omnimux.ai`
 
 ```bash cURL
 curl --request POST \
-  --url https://api.omnimux.ai/v1/video/generations \
+  --url https://api.omnimux.ai/v1/videos \
   --header 'Authorization: Bearer <token>' \
   --header 'Content-Type: application/json' \
   --data '{
@@ -103,8 +111,12 @@ curl --request POST \
 
 ```json 200
 {
-  "task_id": "task_01HXYZABCDEF",
-  "status": "queued"
+  "id": "task_01HXYZABCDEF",
+  "object": "video",
+  "model": "volc-video-upscale-standard",
+  "status": "queued",
+  "progress": 0,
+  "created_at": 1797384612
 }
 ```
 

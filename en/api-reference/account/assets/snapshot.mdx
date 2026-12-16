@@ -1,0 +1,125 @@
+---
+title: "Get Asset Snapshot"
+sidebarTitle: "Get Asset Snapshot"
+description: "Fetch the full desktop catalog snapshot for local caching."
+openapi: "openapi/ops/assets/en/catalog.json GET /api/assets/v1/snapshot"
+---
+
+This public catalog endpoint accepts requests without account credentials.
+
+Pass `surface=desktop`. The response includes every item visible to the desktop client. Store the snapshot and its ETag together. For refresh, send the saved ETag in `If-None-Match` with the same URL. A `304` has an empty body and allows reuse of the saved snapshot.
+
+The snapshot also contains the desktop collections and styling presets. Refresh them together with the items.
+
+When rendering a picker online, use the paginated list. For a creation workflow, resolve selected items again before submission so serving rules are checked against the active catalog.
+
+To check for an updated release, omit `version`. If you provide a `version` that differs from the active catalog, the server returns `409`.
+
+[List Public Assets](/en/api-reference/account/assets/items)
+
+<Panel>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://omnimux.ai/api/assets/v1/snapshot?surface=desktop'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 Illustrative example
+{
+  "success": true,
+  "data": {
+    "version": "<catalog-version>",
+    "categories": [
+      {
+        "id": "costume",
+        "zh": "服饰",
+        "en": "Clothing",
+        "sub_categories": [
+          {
+            "id": "chinese",
+            "zh": "中式经典",
+            "en": "Traditional Chinese"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "costume-new-chinese",
+        "market": "cn",
+        "revision": "<asset-revision>",
+        "title": "New-Chinese silk jacket",
+        "category": "costume",
+        "sub_category": "chinese",
+        "media_type": "image",
+        "surfaces": [
+          "web",
+          "desktop",
+          "app",
+          "cli"
+        ],
+        "usages": [
+          "preview",
+          "costume"
+        ],
+        "slot": "costume",
+        "tags": [],
+        "facets": {
+          "category": "chinese",
+          "gender": "female"
+        },
+        "aspect": "3:4",
+        "safety": "sfw",
+        "origin": "original",
+        "sort_order": 10,
+        "thumb_url": "/api/reference-templates/costume-new-chinese/asset/front",
+        "default_variant": "front",
+        "variants": [
+          {
+            "key": "front",
+            "url": "/api/reference-templates/costume-new-chinese/asset/front",
+            "width": 512,
+            "height": 682,
+            "format": "webp",
+            "angle": "front"
+          },
+          {
+            "key": "back",
+            "url": "/api/reference-templates/costume-new-chinese/asset/back",
+            "width": 512,
+            "height": 682,
+            "format": "webp",
+            "angle": "back"
+          }
+        ]
+      }
+    ],
+    "collections": [],
+    "presets": []
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "message": "desktop surface required"
+}
+```
+
+```json 409
+{
+  "success": false,
+  "message": "asset catalog has changed"
+}
+```
+
+</ResponseExample>
+
+</Panel>

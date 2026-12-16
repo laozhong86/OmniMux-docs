@@ -7,7 +7,57 @@ rss: true
 
 Stay up to date with OmniMux gateway model launches and platform changes. The full callable catalog is on [console pricing](https://omnimux.ai) / [Pricing](/en/api-reference/account/pricing).
 
-Pages: [Page 1](/en/updates) · **Page 2**
+Pages: [Page 1](/en/updates) · **Page 2** · [Page 3](/en/updates/page-3)
+
+<a id="2026-10-12-reference-video-timing-compatibility"></a>
+
+<Update label="October 12, 2026" tags={["Improvements", "Video"]} rss={{ title: "Reference-video timing compatibility" }}>
+
+  This compatibility adjustment for reference-video preparation is live in the character workbench. The original reference that triggered a timing rejection now passes preparation and is accepted into the generation queue; this does not assert that generation has completed.
+
+  AAC container timing may differ from decoded audio by at most one sample per block, provided the timeline remains continuous and cumulative drift never exceeds one sample. Larger discrepancies, gaps and overlaps remain invalid. The container's tail length and encoder padding bound the same audio block: use their intersection once, not two successive reductions. Real content is not trimmed to make a reference eligible.
+
+  Full decoding of the actual video and audio in a safety-isolated environment remains required. The complete reference stays within 4 to 30 seconds, inclusive, and the intake ceiling remains 100 MiB (104857600 bytes). This does not establish universal supplier compatibility. Public API paths and request/response shapes, model routing and pricing are unchanged.
+
+  ### Links
+
+  - [Reference-video requirements](/en/faqs/features)
+
+</Update>
+
+<a id="2026-10-12-r2-direct-transfer"></a>
+
+<Update label="October 12, 2026" tags={["Platform"]} rss={{ title: "R2 browser direct uploads and downloads are live" }}>
+
+  R2 browser direct transfers went live on October 12, 2026. Production browser acceptance covered image/video uploads, saved image/video attachments, and video playback and seeking.
+
+  - Browser uploads reuse presign → PUT the original File with the returned required signed `upload_headers` and `credentials: "omit"` → confirm. Do not send OmniMux Bearer credentials to R2. Only the documented 501 unsupported-storage response permits multipart fallback. Signed `If-None-Match: *` prevents overwriting an existing object. Upload tickets default to 15 minutes and cannot exceed 1 hour.
+  - Uploads must be non-empty and no larger than 100 MiB (104857600 bytes). Confirmation compares R2 HEAD size with the original ticket declaration and checks matching type metadata; it does not inspect the full body or prove valid media. Only a pending, owned, unexpired record becomes active. Existing retention, quota, and separate reference-media checks remain.
+  - A recognized task-content GET can request `delivery=direct`, plus `download=1` for a final R2 attachment response. Existing authorization and an eligible storage hit precede a signed GET valid for 5 minutes via 307. Default canonical model references keep bytes; HEAD, local storage, and unsupported direct delivery keep existing behavior. Initial upstream collection and reference processing still use the server.
+  - Current public bucket URLs remain readable by their holders. Signed GET does not make public objects private or guarantee immediate revocation. No measured speed improvement is claimed.
+
+  ### Links
+
+  - [Upload rules](/en/api-reference/file-series/upload-stream)
+  - [Download and access boundaries](/en/api-reference/file-series/download)
+
+</Update>
+
+<a id="2026-10-12-motion-framing-contract"></a>
+
+<Update label="October 12, 2026" tags={["Improvements", "Video"]} rss={{ title: "Reference video and output framing contracts separated" }}>
+
+  Input media and output framing were previously coupled: the reference clip had to match one of 16:9, 9:16, or 3:4, and the same value was sent as the output ratio. That produced a misleading "unsupported aspect ratio" error for clips such as 5:4, and let the form offer 3:4 on 720p even though the bound 720p line only evidences 16:9 and 9:16.
+
+  The contracts are now separate. The clip's own ratio is input metadata, not an eligibility gate: a non-standard clip can still drive motion transfer, which gains an independent Frame setting bounded to what the bound line can produce. Object swap must preserve the reference framing, so it submits only when the clip's own ratio is standard and producible on the chosen tier — 480p allows 16:9, 9:16, 3:4; 720p allows 16:9, 9:16 — and otherwise stops before generation with an accurate reason. The workbench never crops, stretches, or letterboxes the clip silently.
+
+  The workbench now also exposes GET /pg/influencer/motion/options (session-only), so the form offers only the output framings the bound lines evidence, without revealing channel or vendor details. Server-side media inspection, duration bounds, audio extraction and native billing are unchanged.
+
+  ### Links
+
+  - [Reference-video requirements](/en/faqs/features)
+
+</Update>
 
 <a id="2026-10-10-reference-media-checks"></a>
 
@@ -1209,68 +1259,6 @@ Pages: [Page 1](/en/updates) · **Page 2**
 
   - [Claude complete](/en/api-reference/text-series/claude/complete)
   - [DeepSeek complete](/en/api-reference/text-series/deepseek/complete)
-
-</Update>
-
-<a id="2026-04-28-gpt-image-2"></a>
-
-<Update label="April 28, 2026" tags={["New models", "Image"]} rss={{ title: "GPT Image 2" }}>
-
-  ## GPT Image 2
-
-  **GPT Image 2** is now available on OmniMux.
-
-  ### New models
-
-  - **Model IDs:** `gpt-image2`, `gpt-image2-hd`
-  - **Modality:** image generation
-
-  See model docs for size / quality parameters.
-
-  ### Links
-
-  - [GPT Image 2](/en/api-reference/image-series/models/gpt-image-2)
-  - [GPT Image 2 HD](/en/api-reference/image-series/models/gpt-image-2-hd)
-
-</Update>
-
-<a id="2026-03-08-minimax-m2-5"></a>
-
-<Update label="March 8, 2026" tags={["New models", "Text"]} rss={{ title: "MiniMax M2.5" }}>
-
-  ## MiniMax M2.5
-
-  **MiniMax M2.5** (and related MiniMax text IDs) are available on OmniMux.
-
-  ### New models
-
-  - **Model IDs:** `minimax-m2.5`, `minimax-m2.7`
-  - **API:** Chat Completions
-
-  ### Links
-
-  - [MiniMax complete](/en/api-reference/text-series/minimax/complete)
-
-</Update>
-
-<a id="2026-03-06-gpt-5-4"></a>
-
-<Update label="March 6, 2026" tags={["New models", "Text"]} rss={{ title: "GPT-5.4 series" }}>
-
-  ## GPT-5.4
-
-  **GPT-5.4** series models are available on OmniMux Chat Completions.
-
-  ### New models
-
-  - **Model IDs:** `gpt-5.4`, `gpt-5.4-mini`
-  - **API:** `https://api.omnimux.ai/v1`
-
-  Later GPT-5.x IDs (for example `gpt-5.5`, `gpt-5.6-terra`) may also appear on live pricing — always pin the ID from the console.
-
-  ### Links
-
-  - [GPT complete](/en/api-reference/text-series/gpt/complete)
 
 </Update>
 

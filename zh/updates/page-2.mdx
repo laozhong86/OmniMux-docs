@@ -7,7 +7,57 @@ rss: true
 
 跟踪 OmniMux 网关的模型上新与平台变更。完整可调用模型以[控制台定价](https://omnimux.ai) / [定价与账户](/zh/api-reference/account/pricing)为准。
 
-分页：[第 1 页](/zh/updates) · **第 2 页**
+分页：[第 1 页](/zh/updates) · **第 2 页** · [第 3 页](/zh/updates/page-3)
+
+<a id="2026-10-12-reference-video-timing-compatibility"></a>
+
+<Update label="2026 年 10 月 12 日" tags={["能力更新", "视频"]} rss={{ title: "参考视频时间记录兼容性" }}>
+
+  角色工作台参考视频准备的兼容性调整已上线。此前因时间记录被拒绝的原始参考素材现已通过准备检查并进入生成队列；这不代表成片生成已经完成。
+
+  AAC 容器时间记录与解码音频每段最多允许一个采样点的差异，前提是时间线连续，累计漂移始终不超过一个采样点。更大的偏差、空隙或重叠仍会拒绝。末尾长度与编码补齐部分约束同一段音频，按两者交集只计算一次，不连续扣除两次，也不裁去真实内容来让素材符合要求。
+
+  实际视频及音轨仍须在安全隔离环境中完整解码；完整参考素材仍限定为 4 至 30 秒，包含两个端点，接收上限仍为 100 MiB（104857600 字节）。本次不承诺所有供应商均兼容。公开接口路径、请求与响应格式、模型路由及价格均不变。
+
+  ### 链接
+
+  - [参考视频要求](/zh/faqs/features)
+
+</Update>
+
+<a id="2026-10-12-r2-direct-transfer"></a>
+
+<Update label="2026 年 10 月 12 日" tags={["平台"]} rss={{ title: "R2 浏览器直传直下已上线" }}>
+
+  R2 浏览器直传直下已于 2026 年 10 月 12 日上线。生产浏览器验收已覆盖图片和视频上传、图片和视频附件保存，以及视频播放与拖动。
+
+  - 浏览器上传复用申请凭证 → 携带返回的必需签名 `upload_headers`，以 `credentials: "omit"` PUT 原始 File → 确认。不要向 R2 发送本站 Bearer 凭证。只有明确的 501 存储不支持响应才回退表单上传；签名的 `If-None-Match: *` 防止覆盖已存在对象。上传凭证默认有效 15 分钟，最长不超过 1 小时。
+  - 文件须大于零且不超过 100 MiB（104857600 字节）。确认用 R2 HEAD 比较实际大小与最初凭证声明，检查类型元数据一致，不完整读取正文，也不证明真实媒体合法。只有属于当前用户、待确认且未过期的记录转为可用；既有保留期限、配额及独立参考媒体检查仍保留。
+  - 受支持的任务产物 GET 可请求 `delivery=direct`，下载再加 `download=1`，让最终 R2 响应按附件返回。既有授权和符合条件的存储命中在先，再经 307 转向有效期为 5 分钟的签名 GET。提供给模型的默认规范参考地址仍返回字节；HEAD、本地存储和不支持直下时保留既有行为。首次上游回存和参考处理仍经服务器。
+  - 当前公开桶地址仍可由持有链接的人读取。签名 GET 不会让公开对象变私密，也不保证立即撤销；本条不声称已经测得速度提升。
+
+  ### 链接
+
+  - [上传规则](/zh/api-reference/file-series/upload-stream)
+  - [下载与访问边界](/zh/api-reference/file-series/download)
+
+</Update>
+
+<a id="2026-10-12-motion-framing-contract"></a>
+
+<Update label="2026 年 10 月 12 日" tags={["能力更新", "视频"]} rss={{ title: "参考视频与成片画幅契约分离" }}>
+
+  此前输入素材与输出画幅是绑定的：参考视频必须匹配 16:9、9:16 或 3:4 之一，且同一值直接作为成片比例提交。这让 5:4 等素材收到误导性的“比例不支持”提示，也让表单在 720p 档位提供了其实际线路只证实 16:9、9:16 的 3:4。
+
+  现在两项契约已分离：参考视频自身比例只是输入元数据，不再是准入门槛——非标准比例的素材仍可用于动作迁移，且该模式新增独立的成片画幅设置，仅提供当前线路已证实的选项。对象替换必须保留参考画幅，因此仅当参考视频自身比例是当前档位可产出的标准值时才可提交——480p 支持 16:9、9:16、3:4，720p 支持 16:9、9:16——否则在生成前以准确原因拒绝。工作台不会对特殊画幅静默裁切、拉伸或补边。
+
+  工作台同时新增 GET /pg/influencer/motion/options（仅限登录会话），让表单只展示当前线路已证实的成片画幅，且不暴露渠道或供应商细节。服务端真实媒体检查、时长边界、音频提取和原生计费保持不变。
+
+  ### 链接
+
+  - [参考视频要求](/zh/faqs/features)
+
+</Update>
 
 <a id="2026-10-10-reference-media-checks"></a>
 
@@ -1209,68 +1259,6 @@ rss: true
 
   - [Claude 完整参数](/zh/api-reference/text-series/claude/complete)
   - [DeepSeek 完整参数](/zh/api-reference/text-series/deepseek/complete)
-
-</Update>
-
-<a id="2026-04-28-gpt-image-2"></a>
-
-<Update label="2026 年 4 月 28 日" tags={["新模型", "图像"]} rss={{ title: "GPT Image 2" }}>
-
-  ## GPT Image 2
-
-  **GPT Image 2** 现已在 OmniMux 可调用。
-
-  ### 新模型
-
-  - **模型 ID：** `gpt-image2`、`gpt-image2-hd`
-  - **模态：** 图像生成
-
-  尺寸 / 画质等参数见模型文档。
-
-  ### 链接
-
-  - [GPT Image 2](/zh/api-reference/image-series/models/gpt-image-2)
-  - [GPT Image 2 HD](/zh/api-reference/image-series/models/gpt-image-2-hd)
-
-</Update>
-
-<a id="2026-03-08-minimax-m2-5"></a>
-
-<Update label="2026 年 3 月 8 日" tags={["新模型", "文本"]} rss={{ title: "MiniMax M2.5" }}>
-
-  ## MiniMax M2.5
-
-  **MiniMax M2.5**（及同族文本 ID）已在 OmniMux 可调用。
-
-  ### 新模型
-
-  - **模型 ID：** `minimax-m2.5`、`minimax-m2.7`
-  - **API：** Chat Completions
-
-  ### 链接
-
-  - [MiniMax 完整参数](/zh/api-reference/text-series/minimax/complete)
-
-</Update>
-
-<a id="2026-03-06-gpt-5-4"></a>
-
-<Update label="2026 年 3 月 6 日" tags={["新模型", "文本"]} rss={{ title: "GPT-5.4 系列" }}>
-
-  ## GPT-5.4
-
-  **GPT-5.4** 系列模型已通过 Chat Completions 在 OmniMux 可调用。
-
-  ### 新模型
-
-  - **模型 ID：** `gpt-5.4`、`gpt-5.4-mini`
-  - **API：** `https://api.omnimux.ai/v1`
-
-  后续 GPT-5.x ID（如 `gpt-5.5`、`gpt-5.6-terra`）也可能出现在线上定价——请始终以控制台 ID 为准。
-
-  ### 链接
-
-  - [GPT 完整参数](/zh/api-reference/text-series/gpt/complete)
 
 </Update>
 

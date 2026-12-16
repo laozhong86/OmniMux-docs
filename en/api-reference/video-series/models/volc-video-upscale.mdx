@@ -2,11 +2,11 @@
 title: "VolcEngine Video Upscale Models"
 sidebarTitle: "VolcEngine Video Upscale"
 description: "Shared video upscale contract for volc-video-upscale-gen, volc-video-upscale-standard, and volc-video-upscale-fast"
-api: "POST https://api.omnimux.ai/v1/video/generations"
+api: "POST https://api.omnimux.ai/v1/videos"
 ---
 
-- Create: `POST /v1/video/generations` with `model` set to `volc-video-upscale-gen`, `volc-video-upscale-standard`, or `volc-video-upscale-fast`
-- Async: poll [Video task](/en/api-reference/tasks/video-task) with the returned `task_id`
+- Primary endpoints: `POST /v1/videos` with `model` set to `volc-video-upscale-gen`, `volc-video-upscale-standard`, or `volc-video-upscale-fast`; compatible submission is also exposed on `POST /v1/video/generations`
+- Async polling & download: poll `GET /v1/videos/{task_id}` with the returned `id` and download the enhanced MP4 stream from `GET /v1/videos/{task_id}/content`; when submitting via `POST /v1/video/generations`, poll [Video task](/en/api-reference/tasks/video-task) with `task_id`
 - Video upscale uses a single source clip (`video_url`) and optional output resolution, short-edge ceiling, frame rate, and bitrate controls
 - Live availability and per-second tiered pricing depend on gateway configuration; relay callers (`sk-`) should inspect `GET /api/pricing`, account creation API callers (`influencer_creation:read` token) should check `GET /api/influencer/v1/options`, and web workbench sessions read `/pg/influencer/upscale/options`
 
@@ -16,20 +16,24 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 | --- | --- |
 | Series | Video series |
 | Brand | VolcEngine |
+| Primary protocol | `openai_video` |
 | Models | `volc-video-upscale-gen`, `volc-video-upscale-standard`, `volc-video-upscale-fast` |
 
 ## Supported Modes
 
 | Capability | Description |
 | --- | --- |
-| `video_upscale` | Single-clip video enhancement and super-resolution (`video_url` required). Do **not** send an `operation` key in the `POST /v1/video/generations` JSON body; unknown keys are rejected with HTTP 400. |
+| `video_upscale` | Single-clip video enhancement and super-resolution (`video_url` required). Do **not** send an `operation` key in the JSON request body; unknown keys are rejected with HTTP 400. |
 
 ## Endpoints
 
-| Method | Path |
-| --- | --- |
-| `POST` | `/v1/video/generations` |
-| `GET` | `/v1/video/generations/{task_id}` |
+| Action | Method | Path | Notes |
+| --- | --- | --- | --- |
+| Create task (primary) | `POST` | `/v1/videos` | Matches contract `gateway_protocol: "openai_video"`, returns `id` |
+| Poll status (primary) | `GET` | `/v1/videos/{task_id}` | Polls progress until `status: "completed"` |
+| Download MP4 (primary) | `GET` | `/v1/videos/{task_id}/content` | Streams the enhanced MP4 output after completion |
+| Create task (compatible) | `POST` | `/v1/video/generations` | Returns `task_id` |
+| Poll status (compatible) | `GET` | `/v1/video/generations/{task_id}` | See [Video task](/en/api-reference/tasks/video-task) |
 
 Base URL: `https://api.omnimux.ai`
 
@@ -69,14 +73,18 @@ Pricing scales by output seconds across the 12-tier matrix of resolution bucket 
 
 ## Response
 
-### 200 (create)
+### 200 (create `POST /v1/videos`)
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `task_id` | string | Task ID for polling |
-| `status` | string | Initial status (e.g. `pending` / `queued` / `processing`) |
+| `id` | string | Task ID for status polling and artifact download |
+| `object` | string | Constant `"video"` |
+| `model` | string | Model ID |
+| `status` | string | Initial status (e.g. `queued` / `in_progress`) |
+| `progress` | number | Task progress percentage (`0`–`100`) |
+| `created_at` | integer | Creation Unix timestamp |
 
-See [Video task](/en/api-reference/tasks/video-task) and [Error codes](/en/faqs/connection-usage).
+Once `GET /v1/videos/{task_id}` reports `status: "completed"`, download the enhanced MP4 from `GET /v1/videos/{task_id}/content`. Compatible `POST /v1/video/generations` returns `{ "task_id", "status" }`; see [Video task](/en/api-reference/tasks/video-task) and [Error codes](/en/faqs/connection-usage).
 
 <Panel>
 
@@ -84,7 +92,7 @@ See [Video task](/en/api-reference/tasks/video-task) and [Error codes](/en/faqs/
 
 ```bash cURL
 curl --request POST \
-  --url https://api.omnimux.ai/v1/video/generations \
+  --url https://api.omnimux.ai/v1/videos \
   --header 'Authorization: Bearer <token>' \
   --header 'Content-Type: application/json' \
   --data '{
@@ -103,8 +111,12 @@ curl --request POST \
 
 ```json 200
 {
-  "task_id": "task_01HXYZABCDEF",
-  "status": "queued"
+  "id": "task_01HXYZABCDEF",
+  "object": "video",
+  "model": "volc-video-upscale-standard",
+  "status": "queued",
+  "progress": 0,
+  "created_at": 1797384612
 }
 ```
 
