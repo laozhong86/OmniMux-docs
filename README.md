@@ -7,7 +7,7 @@ Built with [Mintlify](https://mintlify.com). Content lives in this repository on
 ## Local development
 
 ```bash
-git clone https://github.com/laozhong86/OmniMux-docs.git
+git clone https://github.com/omnimux-ai/OmniMux-docs.git
 cd OmniMux-docs
 npm i -g mint   # optional; or use npx
 mint dev
