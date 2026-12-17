@@ -5,7 +5,7 @@
   "actual_product_release": {
     "timestamp": "2026-10-10T04:03:45Z",
     "date": "2026-10-10",
-    "evidence": "/Users/x/Desktop/Project/OmniMux/.agent-reports/influencer-reference-release-20261010/production-acceptance.md",
+    "evidence": "private-ops-acceptance-2026-10-10",
     "product_commit": "66ba1fb07bff060a30692373b5f0e8b7bcb693d8"
   },
   "type": "capability",
