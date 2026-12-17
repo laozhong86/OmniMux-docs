@@ -42,8 +42,8 @@ class PublicBoundaryTests(unittest.TestCase):
     def test_blocks_private_repo_and_infra_refs(self) -> None:
         for snippet in (
             "Checked against " + "omnimux" + "-ops gate.",
-            "See https://github.com/laozhong86/" + "OmniMux/issues/1",
-            "Host at /data/opt/" + "geminix",
+            "Backup at /Volumes/nas/cold/backups/agent/",
+            "Token railway-verify=" + ("a" * 32),
             "Record railway-" + "verify=" + ("a" * 64),
         ):
             hits = BOUNDARY.inspect_text_content("README.md", snippet)
