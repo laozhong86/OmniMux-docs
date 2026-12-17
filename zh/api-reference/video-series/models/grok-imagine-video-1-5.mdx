@@ -24,7 +24,7 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 | 模式 (`operation`) | 输入要求 | 画面比例与约束 |
 | --- | --- | --- |
 | `text_to_video` | `prompt` | `1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3` |
-| `video_multi_ref` | `prompt` + `image_urls`（支持音频参考的路由可附带 `audio_urls`） | `image_urls` 支持 JPEG/PNG/WebP URL（APIMart 渠道要求公开 `https://`）；`audio_urls` 最多 3 段且单段 `<= 15` 秒（仅图片参考渠道不接收音频）；不支持 `video_urls` |
+| `video_multi_ref` | `prompt` + `image_urls`（支持音频参考的路由可附带 `audio_urls`） | `image_urls` 支持 JPEG/PNG/WebP URL（部分路由要求公开 `https://` URL）；`audio_urls` 最多 3 段且单段 `<= 15` 秒（仅图片参考渠道不接收音频）；不支持 `video_urls` |
 
 ## 接口
 

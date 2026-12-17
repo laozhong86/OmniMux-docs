@@ -35,7 +35,7 @@ Do **not** invent IA. Do **not** follow stale chat memory over that skill.
 | --- | --- |
 | `sk-` | Gateway Bearer only |
 | access token + `New-Api-User` | User APIs (publishing, device login follow-up) |
-| 社交数据 | TikHub-backed read models on `/v1/chat/completions` |
+| 社交数据 | Managed social-data read models on `/v1/chat/completions` |
 | 社媒发布 | `/api/social/v1` connect / posts / media |
 | API Updates | Public developer changelog at `/en/updates` · `/zh/updates` |
 
@@ -50,8 +50,13 @@ npx mint dev
 # http://localhost:3000
 ```
 
+## Public repository boundary
+
+- Never commit private ops docs (`OPS.md`), local home paths, Apple signing identities/Team IDs, Keychain service names, internal channel IDs, reseller names in customer API docs, or commercial margin/cost notes.
+- Local commit gate: `git config core.hooksPath .githooks` enforces `.githooks/pre-commit` (`scripts/check-public-boundary.py --staged`).
+- Full check: `python3 scripts/check-public-boundary.py` and `python3 -m unittest discover -s scripts -p 'test_*.py'`.
+
 ## Ops notes
 
-- Human ops checklist: `OPS.md`
 - OpenAPI sync helper: `scripts/sync-openapi.py` (when present)
 - Changelog: skill reference `references/changelog.md`

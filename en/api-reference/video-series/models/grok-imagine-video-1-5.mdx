@@ -24,7 +24,7 @@ api: "POST https://api.omnimux.ai/v1/video/generations"
 | Mode (`operation`) | Input Requirements | Aspect Ratio & Limits |
 | --- | --- | --- |
 | `text_to_video` | `prompt` | `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` |
-| `video_multi_ref` | `prompt` + `image_urls` (optional `audio_urls` on supported routes) | `image_urls` accepts JPEG/PNG/WebP URLs (`https://` required on APIMart routes); `audio_urls` accepts up to 3 clips (`<= 15s` each; not accepted on image-only upstream routes); `video_urls` is not supported |
+| `video_multi_ref` | `prompt` + `image_urls` (optional `audio_urls` on supported routes) | `image_urls` accepts JPEG/PNG/WebP URLs (`https://` required on supported routes); `audio_urls` accepts up to 3 clips (`<= 15s` each; not accepted on image-only upstream routes); `video_urls` is not supported |
 
 ## Endpoint
 
