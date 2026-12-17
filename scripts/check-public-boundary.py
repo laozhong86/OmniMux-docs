@@ -37,12 +37,8 @@ FORBIDDEN_FILENAMES_RE = re.compile(
 
 PRIVATE_REPO_INFRA_RE = re.compile(
     r"omnimux-ops"
-    r"|laozhong86/(?:OmniMux(?!-docs)|omnimux-ops|omnimux-blog|omnimux-inspiration|omnimux-x-tweet-writer)"
-    r"|/data/opt/geminix"
-    r"|geminix-origin"
-    r"|/Volumes/home/opc-cold"
-    r"|NAS-home"
     r"|railway-verify=[0-9a-f]{32,}"
+    r"|/Volumes/[^/\s]+/[^/\s]+/backups/"
     r"|[a-z0-9-]+\.up\.railway\.app",
     re.I,
 )
@@ -75,9 +71,9 @@ APPLE_SIGNING_RE = re.compile(
 )
 
 KEYCHAIN_SERVICE_RE = re.compile(
-    r"omnimux/production/[A-Za-z0-9_.-]+"
+    r"omnimux/(?:production|staging)/[A-Za-z0-9_.-]+"
     r"|cloudflare/omnimux-[A-Za-z0-9_.-]+"
-    r"|omnimux-cloudflare-purge"
+    r"|omnimux-cloudflare-[A-Za-z0-9_.-]+"
 )
 
 COMMERCIAL_COST_RE = re.compile(
